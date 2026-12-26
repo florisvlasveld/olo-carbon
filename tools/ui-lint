@@ -1,0 +1,118 @@
+#!/usr/bin/python3
+"""Olo's layout lint (tools/dev/ui-lint in the Olo checkout), for Carbon.
+
+  tools/ui-lint [the options of Olo's ui-lint] [ENTRY...]
+
+Each entry is a window of Carbon in a state worth a look, with invented
+meetings of its own. It lints the checkout that tools/build made (OLO_TREE,
+or work/olo-TAG), its debug build, and keeps nothing between runs. `--list`
+names the entries, `--help` says the options. The runs before a release:
+
+  tools/ui-lint --review --screen 2560x1600 --scales 1,1.25,1.5,1.75,2
+  tools/ui-lint --tiles --screen 2560x1600 --scales 2
+
+It needs Olo's app_server and olo-fakesound built beside Carbon.
+"""
+import atexit, importlib.machinery, importlib.util, os, shutil, signal, subprocess, sys, tempfile
+from pathlib import Path
+
+desk = importlib.util.module_from_spec(importlib.util.spec_from_loader("desk", importlib.machinery.SourceFileLoader("desk", str(Path(__file__).resolve().parent / "desk"))))
+desk.__spec__.loader.exec_module(desk)
+
+# What was invented (None: nothing), and what is done in the window before
+# it is looked at. A command with a number shows that recording.
+ENTRIES = {
+    "A Transcript": (["--google"], []),
+    "Two Transcripts": (["--local", "--second"], []),
+    "Trouble": (["--google", "--trouble"], [1]),
+    "Not Transcribed Yet": (["--google"], [2]),
+    "No Model Yet": ([], [2]),
+    "Sound Deleted": (["--local"], [5]),
+    "Nothing Yet": (None, []),
+    "Models": (["--google"], ["models"]),
+    "Models Without Any": (None, ["models"]),
+    "Set Up Google": (["--google"], ["set-up:google"]),
+    "Set Up Azure": (["--google"], ["set-up:azure"]),
+    "Set Up With a Warning": (["--google"], ["set-up:elevenlabs"]),
+    "Costs": (["--google"], ["costs"]),
+    "No Costs": (["--local"], ["costs"]),
+    "Your Voice": (["--local"], ["voice"]),
+    "Your Voice Known": (["--local", "--voice"], ["voice"]),
+    "Rename": (["--local"], ["rename"]),
+    "Names and Terms": (["--local"], ["names"]),
+    "Who Is This": (["--local"], ["who:1"]),
+}
+OPENS = {"models", "costs", "rename", "names", "voice", "who:1"}
+desk.DESKS.mkdir(mode=0o700, parents=True, exist_ok=True)
+WORK = Path(tempfile.mkdtemp(prefix="ui-lint-", dir=desk.DESKS))
+TO_DO = {}
+
+
+def environ(pid):
+    return dict(e.split("=", 1) for e in Path(f"/proc/{pid}/environ").read_text().split("\0") if "=" in e)
+
+
+def end():
+    # (Carbon's service outlives its window.)
+    for p in Path("/proc").glob("[0-9]*"):
+        try:
+            if (p / "exe").resolve().name.startswith("carbon") and environ(p.name).get("XDG_DATA_HOME", "").startswith(str(WORK)):
+                os.kill(int(p.name), signal.SIGTERM)
+        except OSError:
+            pass
+    shutil.rmtree(WORK, ignore_errors=True)
+
+
+def entry(name):
+    made, todo = ENTRIES[name]
+    here = WORK / name.lower().replace(" ", "-")
+    env = {"XDG_DATA_HOME": str(here / "data"), "XDG_CONFIG_HOME": str(here / "config")}
+    here.mkdir()
+    if made is not None:
+        subprocess.run([desk.BIN / "examples/invent", *made], env=os.environ | env | {"HOME": str(here)}, check=True, timeout=60)
+    ids = sorted((p.name for p in (here / "data/carbon/recordings").glob("*")), reverse=True)
+    TO_DO[env["XDG_DATA_HOME"]] = [f"show:{ids[c]}" if isinstance(c, int) else c for c in todo]
+    return (name, ["carbon"], env, False)
+
+
+def begin(lint, pid):
+    """Runs an entry's commands, once, in the window that has just opened,
+    and waits for the one they open."""
+    for c in TO_DO.pop(environ(pid).get("XDG_DATA_HOME"), []):
+        window = (lint.ask_app(pid, {"tree": True}) or [])[0]
+        desk.until(f"{c} to be possible", lambda: (lint.ask_app(pid, {"invoke_in": {"surface": window["surface"], "command": c}}) or {}).get("ok"))
+        if c in OPENS:
+            desk.until(f"the window of {c}", lambda: len(lint.ask_app(pid, {"tree": True}) or []) > 1)
+
+
+def main():
+    path = desk.TREE / "tools/dev/ui-lint"
+    # (It reads which build it looks at while it loads.)
+    sys.argv[:] = [str(path), "--dev", *sys.argv[1:]]
+    os.environ["TSESSION_DIR"] = str(WORK / "sessions")
+    lint = importlib.util.module_from_spec(importlib.util.spec_from_loader("olo_ui_lint", importlib.machinery.SourceFileLoader("olo_ui_lint", str(path))))
+    lint.__spec__.loader.exec_module(lint)
+    # (Olo's own results, in the person's home, stay as they are.)
+    lint.CACHE = str(WORK / "cache.json")
+    atexit.register(end)
+    said = [a for a in sys.argv[1:] if a in ENTRIES]
+    listed = {"--list", "--help", "-h"} & set(sys.argv)
+    made = [(n, ["carbon"], {}, False) for n in ENTRIES] if listed else [entry(n) for n in said or ENTRIES]
+    lint.apps = lambda home: made
+    drawn = lint.drawn
+
+    def ours(pid, *a, **k):
+        """Without what isn't Carbon's to mend: Olo's keyboard profiles list
+        Olo's own apps alone."""
+        found = drawn(pid, *a, **k)
+        if found is not None and TO_DO:
+            begin(lint, pid)
+            found = drawn(pid, *a, **k)
+        return found and [(t, f) for t, f in found if not (f["kind"] == "menus" and "keyboard profile" in f["text"])]
+
+    lint.drawn = ours
+    return lint.main()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

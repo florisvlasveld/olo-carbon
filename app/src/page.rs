@@ -1,0 +1,410 @@
+//! The right side of the window: one recording, with its transcript.
+
+use std::{rc::Rc, sync::Arc};
+
+use carbon_core::{
+    models,
+    player::Player,
+    recorder::Trouble,
+    service::{Ask, Doing},
+    store::{Recording, State, When},
+    transcript::{Transcript, clock},
+};
+use olo_kit::{
+    ClickEvent, Cx, Element, FontWeight, Hsla, InteractiveElement as _, IntoElement as _, Menu, ParentElement as _, ScrollHandle, SharedString, Styled as _, WindowCx, canvas, div, metrics as m, palette::Hue, px,
+    style, theme, tip,
+    widgets::{Button, EmptyState, SCROLL_BAR, ScrollView, StatusBar, StringView, alert_card, banner::Tone},
+};
+
+use crate::{
+    say,
+    win::{Main, Msg},
+};
+
+/// The width of the times beside the lines.
+const TIME: f32 = 52.0;
+/// Over a line where someone else begins.
+const APART: f32 = 12.0;
+/// Between a name, which can be pressed, and what they say.
+const UNDER: f32 = 2.0;
+
+/// A transcript as it was read from the disk.
+#[derive(Default)]
+pub struct Read {
+    pub id: String,
+    pub text: Option<Arc<Transcript>>,
+    pub second: Option<Arc<Transcript>>,
+}
+
+/// What is shown, and how its lines are laid out.
+#[derive(Default)]
+pub struct Page {
+    pub read: Read,
+    /// Another one for each text that is shown.
+    pub turn: u64,
+    /// The new one of two is shown.
+    pub new: bool,
+    pub scroll: ScrollHandle,
+    pub playing: Option<Playing>,
+    /// Width and scale that the tops are for.
+    laid: (u64, u32, u32),
+    tops: Rc<[f32]>,
+}
+
+pub struct Playing {
+    pub player: Player,
+    pub line: Option<usize>,
+}
+
+impl Page {
+    /// An empty one after this one.
+    pub fn next(&self) -> Page {
+        Page { turn: self.turn + 1, ..Page::default() }
+    }
+
+    pub fn text(&self) -> Option<&Arc<Transcript>> {
+        self.read.second.as_ref().filter(|_| self.new).or(self.read.text.as_ref())
+    }
+
+    /// The line that is spoken at a moment.
+    pub fn line_at(&self, ms: i64) -> Option<usize> {
+        let t = self.text()?;
+        t.lines.iter().rposition(|l| l.from <= ms + 100)
+    }
+
+    fn lay(&mut self, wide: f32, scale: f32) {
+        let key = (self.turn * 2 + u64::from(self.new), wide.to_bits(), scale.to_bits());
+        if self.laid == key {
+            return;
+        }
+        let tops = self.text().map(|t| {
+            let high = |i: usize| {
+                let words = words(t, i).lines_at(wide - TIME) as f32 * line_height();
+                words + over(t, i) + if names(t, i) { style::line_row(style::PLAIN_SIZE) + UNDER } else { 0.0 }
+            };
+            olo_kit::row_tops((0..t.lines.len()).map(high))
+        });
+        self.tops = tops.unwrap_or_default();
+        self.laid = key;
+    }
+}
+
+fn line_height() -> f32 {
+    style::PLAIN_SIZE * style::LINE_HEIGHT
+}
+
+/// Whether a line says who speaks: someone else than in the one before.
+fn names(t: &Transcript, i: usize) -> bool {
+    i == 0 || t.lines[i - 1].who != t.lines[i].who
+}
+
+/// The room over a line.
+fn over(t: &Transcript, i: usize) -> f32 {
+    match i {
+        0 => 0.0,
+        _ if names(t, i) => APART,
+        _ => m::TIGHT,
+    }
+}
+
+fn words(t: &Transcript, i: usize) -> StringView {
+    let l = &t.lines[i];
+    let s = if l.lost { StringView::new(format!("{} here could not be transcribed.", say::length(l.to - l.from))) } else { StringView::new(l.text()) };
+    s.wrap(true).line(line_height()).dim(l.lost)
+}
+
+/// Everyone keeps a colour: the same one in every line.
+pub fn ink(t: &Transcript, who: &str) -> Hsla {
+    const ALL: [Hue; 8] = [Hue::Blue, Hue::Orange, Hue::Green, Hue::Purple, Hue::Teal, Hue::Pink, Hue::Brown, Hue::Red];
+    let n = t.speakers.iter().position(|s| s.id == who).unwrap_or(0);
+    style::c(theme::palette().hue_text(ALL[n % ALL.len()]))
+}
+
+fn spaced() -> Element {
+    div().flex().flex_row().flex_wrap().items_center().gap(px(m::TIGHT))
+}
+
+fn does(cx: &Cx<Main>, command: &'static str) -> impl Fn(&ClickEvent, &mut WindowCx) + 'static {
+    cx.listener(move |v: &mut Main, _: &ClickEvent, cx| _ = v.does(command, cx))
+}
+
+fn button(cx: &Cx<Main>, label: impl Into<SharedString>, command: &'static str) -> Button {
+    Button::new(label).id(command).on_click(does(cx, command))
+}
+
+/// The models to choose from, with how good they are and what this one
+/// would cost.
+pub fn models_menu(v: &Main, r: &Recording, title: &'static str) -> Menu {
+    let files = &v.book.files;
+    let sound = r.ms * if r.room { 1 } else { 2 };
+    let spoken = files.spoken();
+    let mut menu = Menu::new(title);
+    for model in &models::catalogue().models {
+        let here = model.cloud.is_some() || files.there.contains(&model.id);
+        let good = model.quality(&spoken).map(|q| format!("{} of 5", q.dots));
+        let price = match (&model.cloud, here) {
+            (Some(_), _) => say::dollars(model.cost(sound, files.names(r))),
+            (_, true) => files.speeds.get(&model.id).map_or_else(|| "free".into(), |s| format!("free, {}", say::length(s.takes(r.ms)))),
+            _ => "not downloaded".into(),
+        };
+        let detail = good.into_iter().chain([price]).collect::<Vec<_>>().join(", ");
+        menu = menu.item(model.name.clone(), format!("with:{}", model.id)).detail(detail).enabled(here && !r.silent).checked(files.settings.model.as_ref() == Some(&model.id));
+    }
+    menu.separator().item("Models…", "models")
+}
+
+fn facts(v: &Main, r: &Recording, t: Option<&Transcript>) -> String {
+    let begun = say::moment(say::unix(&r.started));
+    if r.state == State::Recording {
+        return begun;
+    }
+    let mut said = vec![begun, say::length(r.ms)];
+    if r.room {
+        said.push("in a room".into());
+    }
+    if let Some(t) = t {
+        said.push(t.model.clone());
+        if r.cost > 0.0 {
+            said.push(say::dollars(r.cost));
+        }
+    }
+    said.push(match (r.silent, r.done, v.book.files.settings.keep_days) {
+        (true, ..) => "sound deleted".into(),
+        (_, Some(done), Some(days)) => format!("sound kept until {}", say::day(done + i64::from(days) * 86_400)),
+        (_, None, Some(_)) => "sound kept until it is transcribed".into(),
+        _ => "sound kept".into(),
+    });
+    said.join("  ·  ")
+}
+
+/// The title, what is known about it, and what can be done with it.
+fn head(v: &Main, r: &Recording, cx: &mut Cx<Main>) -> Element {
+    let t = v.page.text().cloned();
+    let title = StringView::new(r.title.clone()).size(style::LEAD_SIZE).bold(true).wrap(true);
+    let title = div().id("title").w_full().on_click(cx.listener(|v: &mut Main, e: &ClickEvent, cx| {
+        if e.click_count() == 2 {
+            v.does("rename", cx);
+        }
+    })).child(title);
+    let mut all = div().w_full().flex().flex_col().gap(px(m::TIGHT)).child(title).child(StringView::new(facts(v, r, t.as_deref())).small(true).dim(true).wrap(true));
+    if t.is_none() {
+        return all.into_element();
+    }
+    let mut row = spaced().mt(px(m::TIGHT));
+    if !r.silent {
+        row = row.child(match &v.page.playing {
+            Some(p) => button(cx, format!("Stop  {}", clock(p.player.at())), "play").min_width(96.0),
+            None if v.book.now.live.is_some() => button(cx, "Play", "play").min_width(96.0).enabled(false).tip("Not while you record: it would be in the new recording too"),
+            None => button(cx, "Play", "play").min_width(96.0),
+        });
+        let menu = cx.listener(|v: &mut Main, e: &ClickEvent, cx| v.choose_model(e, cx));
+        row = row.child(Button::new("Transcribe Again").id("again").menu().on_click(menu));
+    }
+    row = row.child(button(cx, "Copy", "copy").tip("Copy the whole transcript"));
+    if r.file.is_some() {
+        row = row.child(button(cx, "Open File", "open-file"));
+    } else if v.book.files.settings.when == When::Approved && r.second.is_none() {
+        row = row.child(button(cx, "Done", "approve").default(true).tip("The names are right: put the transcript in the folder"));
+    }
+    all = all.child(row);
+    all.into_element()
+}
+
+/// A card about something that needs an answer.
+fn cards(v: &Main, r: &Recording, cx: &mut Cx<Main>) -> Vec<Element> {
+    let mut out = Vec::new();
+    if let (Some(second), Some(first)) = (&v.page.read.second, &v.page.read.text) {
+        let row = spaced()
+            .child(button(cx, if v.page.new { "Show the First" } else { "Show the New One" }, "other").into_element())
+            .child(button(cx, format!("Keep {}", first.model), "keep-first").into_element())
+            .child(button(cx, format!("Keep {}", second.model), "keep-new").default(true).into_element());
+        let said = format!("One by {} and a new one by {}. You see the {} one. The other is deleted when you choose.", first.model, second.model, if v.page.new { "new" } else { "first" });
+        out.push(alert_card(Tone::Note, "There are two transcripts", said, row.into_element()));
+    }
+    if let (Some(f), Some(_)) = (&r.trouble, v.page.text()) {
+        let (title, command) = if r.wants.is_some() { ("It wasn’t transcribed again", "again") } else { ("It isn’t in the folder", "approve") };
+        out.push(alert_card(Tone::Warning, title, say::fault(f), spaced().child(button(cx, "Try Again", command)).into_element()));
+    }
+    out
+}
+
+fn progress(d: &Doing, cx: &mut Cx<Main>) -> Element {
+    let (said, part) = say::step(d.step);
+    let bar = part.map_or_else(|| StringView::new(said.clone()).into_element(), |p| StatusBar::new(p).label(said.clone()).into_element());
+    let name = models::model(&d.model).map_or("", |m| &m.name);
+    div()
+        .w_full()
+        .flex()
+        .flex_col()
+        .gap(px(m::TIGHT))
+        .child(bar)
+        .child(div().flex().items_center().gap(px(m::SPACING)).child(div().flex_1().min_w_0().child(StringView::new(format!("With {name}")).small(true).dim(true))).child(button(cx, "Cancel", "cancel")))
+        .into_element()
+}
+
+/// What stands where the transcript will be. In a low window it is a card,
+/// which has its button beside it or right under it.
+fn nothing_yet(v: &Main, r: &Recording, low: bool, cx: &mut Cx<Main>) -> Element {
+    let files = &v.book.files;
+    let model = r.wants.as_ref().or(files.settings.model.as_ref()).and_then(|id| models::model(id));
+    let sound = r.ms * if r.room { 1 } else { 2 };
+    let (title, icon, detail, action) = match (model, &r.trouble) {
+        _ if r.silent => ("No transcript", "text", "The sound was deleted before it was transcribed.".to_owned(), None),
+        (None, _) => ("Recorded, and not transcribed yet", "text", "Choose what writes the transcript: a model on this computer, or one in the cloud.".into(), Some(("Choose a Model…", "models"))),
+        (_, Some(f)) => ("It isn’t transcribed yet", "warning", say::fault(f), Some(("Try Again", "again"))),
+        (Some(model), None) => {
+            let what = match (&model.cloud, files.speeds.get(&model.id)) {
+                (Some(_), _) => format!("{} does it for about {}.", model.name, say::dollars(model.cost(sound, files.names(r)))),
+                (_, Some(s)) => format!("{} does it here, in about {}.", model.name, say::length(s.takes(r.ms))),
+                _ => format!("{} does it on this computer.", model.name),
+            };
+            ("Not transcribed yet", "text", what, Some(("Transcribe", "again")))
+        }
+    };
+    let tone = if icon == "warning" { Tone::Warning } else { Tone::Note };
+    match action {
+        Some((label, command)) if low => alert_card(tone, title, detail, spaced().child(button(cx, label, command)).into_element()),
+        None if low => olo_kit::widgets::alert_card_plain(tone, title, detail).into_element(),
+        Some((label, command)) => EmptyState::new(title).icon(icon).detail(detail).action(label, does(cx, command)).into_element(),
+        None => EmptyState::new(title).icon(icon).detail(detail).into_element(),
+    }
+}
+
+fn row(t: &Transcript, i: usize, lit: bool, (across, high): (f32, f32), target: &olo_kit::Messenger<Msg>) -> Element {
+    let l = &t.lines[i];
+    let p = theme::palette();
+    let named = names(t, i);
+    let mut said = div().w(px(across - TIME)).flex_shrink_0().flex().flex_col();
+    if named {
+        let (who, to) = (l.who.clone(), target.clone());
+        let name = StringView::new(t.name(&l.who).to_owned()).bold(true).color(ink(t, &l.who)).height(style::line_row(style::PLAIN_SIZE));
+        let name = div().id("name").flex_shrink_0().cursor_pointer().child(name).on_click(move |_: &ClickEvent, cx| {
+            // (Not also the line, which would play.)
+            cx.stop_propagation();
+            to.send(Msg::Who(who.clone()));
+        });
+        said = said.child(div().w_full().pb(px(UNDER)).flex().flex_row().child(tip::on(name.into_element(), format!("name-{i}"), "Change this name")));
+    }
+    let time = StringView::new(clock(l.from)).small(true).dim(true).beside(style::PLAIN_SIZE).height(if named { style::line_row(style::PLAIN_SIZE) } else { line_height() });
+    let (from, target) = (l.from, target.clone());
+    let mut row = div().id(i).relative().w_full().h(px(high)).pt(px(over(t, i))).flex().flex_row().items_start();
+    if lit {
+        let mark = canvas(move |g, b| style::fill_rect(g, b, style::c(olo_kit::palette::mix(p.document_background, p.hue(Hue::Yellow), 0.25)))).paint_key(1).absolute().inset_0();
+        row = row.child(mark);
+    }
+    row.on_click(move |_: &ClickEvent, _| _ = target.send(Msg::PlayFrom(from)))
+    .child(div().w(px(TIME)).flex_shrink_0().child(time))
+    .child(said.child(words(t, i)))
+    .into_element()
+}
+
+/// The page, in a room so wide and so high.
+pub fn view(v: &mut Main, wide: f32, high: f32, cx: &mut Cx<Main>) -> Element {
+    let p = theme::palette();
+    let low = high < 300.0;
+    let ground = |e: Element| div().size_full().bg(style::c(p.document_background)).child(e).into_element();
+    let Some(r) = v.chosen().cloned() else {
+        let e = if v.book.files.recordings.is_empty() {
+            let detail = "Carbon records your microphone and what the computer plays, and writes down who said what. Nothing is sent anywhere unless you choose a cloud model.";
+            EmptyState::new("No recordings yet").icon("microphone").detail(detail).action("Record a Call", does(cx, "record"))
+        } else {
+            EmptyState::new("No recording chosen").icon("microphone").detail("Choose one from the list to read what was said.")
+        };
+        return ground(e.compact(low).into_element());
+    };
+    let inner = (wide - 2.0 * m::WINDOW_INSET).max(120.0);
+    let mut all = div().w_full().flex().flex_col().gap(px(m::SPACING)).px(px(m::WINDOW_INSET)).pt(px(m::WINDOW_INSET)).pb(px(m::SECTION)).child(head(v, &r, cx));
+    if let Some(live) = v.book.now.live.as_ref().filter(|l| l.id == r.id) {
+        for t in live.trouble.iter().filter(|t| !matches!(t, Trouble::Heard(_) | Trouble::Back(_) | Trouble::Chosen)) {
+            let (said, more) = say::trouble(t);
+            all = all.child(olo_kit::widgets::alert_card_plain(Tone::Warning, said, more));
+        }
+        all = all.child(StringView::new("The transcript is made after you stop. Everything that is heard is on the disk already.").dim(true).wrap(true));
+        return ground(ScrollView::new(&v.page.scroll).border(false).auto_hide(true).background(p.document_background).child(all).into_element());
+    }
+    let doing = v.book.now.tasks.iter().find(|t| t.id == r.id).cloned();
+    if let Some(d) = &doing {
+        all = all.child(progress(d, cx));
+    }
+    for c in cards(v, &r, cx) {
+        all = all.child(c);
+    }
+    let loaded = v.page.read.id == r.id;
+    let Some(t) = v.page.text().cloned().filter(|_| loaded) else {
+        if doing.is_some() || !loaded || r.state == State::Done {
+            return ground(all.into_element());
+        }
+        if low {
+            all = all.child(nothing_yet(v, &r, low, cx));
+            return ground(ScrollView::new(&v.page.scroll).border(false).auto_hide(true).background(p.document_background).child(all).into_element());
+        }
+        return ground(div().size_full().flex().flex_col().child(all).child(div().flex_1().min_h_0().w_full().child(nothing_yet(v, &r, low, cx))).into_element());
+    };
+    if t.lines.is_empty() {
+        all = all.child(StringView::new("Nobody says anything in this recording.").dim(true));
+        return ground(all.into_element());
+    }
+    // (Beside the scroll bar, whether there is one or not: what is measured
+    // is as wide as what is drawn.)
+    let across = inner - SCROLL_BAR;
+    v.page.lay(across, cx.scale_factor());
+    let (tops, target) = (v.page.tops.clone(), cx.messenger());
+    let lit = v.page.playing.as_ref().and_then(|p| p.line);
+    let make = {
+        let tops = tops.clone();
+        move |near: std::ops::Range<usize>| near.map(|i| row(&t, i, lit == Some(i), (across, tops[i + 1] - tops[i]), &target)).collect()
+    };
+    let turn = v.page.laid;
+    let rows = olo_kit::sized_rows(tops, make).row_key_by::<Main>(move |_, i| style::key((turn, i, lit == Some(i))));
+    all = all.child(rows);
+    ground(ScrollView::new(&v.page.scroll).border(false).auto_hide(true).background(p.document_background).child(all).into_element())
+}
+
+/// How loud something is, now.
+pub fn level(i: usize, level: f32, name: Option<&'static str>, tells: &'static str) -> Element {
+    let bar = canvas(move |g, b| {
+        let p = theme::palette();
+        olo_kit::widgets::level_bar(g, b, level, Some(style::c(p.success)), &p);
+    })
+    .paint_key(style::key((level * 60.0) as u32))
+    .w(px(64.0))
+    .h(px(10.0));
+    let bar = tip::on(bar.into_element(), format!("level-{i}"), tells);
+    let mut e = div().flex().flex_row().items_center().gap(px(m::TIGHT)).flex_shrink_0();
+    if let Some(name) = name {
+        e = e.child(StringView::new(name).small(true).dim(true));
+    }
+    e.child(bar).into_element()
+}
+
+/// The two levels: yours, and the call's.
+pub fn levels(levels: [f32; 2], room: bool, names: bool) -> Element {
+    let named = |n: &'static str| names.then_some(n);
+    let mut all = div().flex().flex_row().items_center().gap(px(m::SPACING)).flex_shrink_0().child(level(0, levels[0], named(if room { "Room" } else { "You" }), "Your microphone"));
+    if !room {
+        all = all.child(level(1, levels[1], named("Call"), "What the computer plays"));
+    }
+    all.into_element()
+}
+
+/// The clock of a recording, with a red light.
+pub fn light(ms: i64, paused: bool) -> Element {
+    let p = theme::palette();
+    let ink = if paused { style::secondary_text(&p) } else { style::c(p.hue(Hue::Red)) };
+    let dot = canvas(move |g, b| style::dot(g, b.center(), 10.0, ink)).paint_key(u64::from(paused)).w(px(12.0)).h(px(12.0)).flex_shrink_0();
+    let said = if paused { format!("{} paused", clock(ms)) } else { clock(ms) };
+    div().flex().flex_row().items_center().gap(px(m::TIGHT)).flex_shrink_0().child(dot).child(div().font_weight(FontWeight::BOLD).child(StringView::new(said).bold(true))).into_element()
+}
+
+/// What a command on the page asks of the service.
+pub fn ask(command: &str, r: &Recording) -> Option<Ask> {
+    let id = r.id.clone();
+    Some(match command {
+        "again" => Ask::Transcribe { id, model: r.wants.clone(), over: false },
+        "cancel" => Ask::Cancel(id),
+        "approve" => Ask::Approve(id),
+        "keep-first" => Ask::Choose { id, new: false },
+        "keep-new" => Ask::Choose { id, new: true },
+        _ => Ask::Transcribe { id, model: Some(command.strip_prefix("with:")?.into()), over: false },
+    })
+}

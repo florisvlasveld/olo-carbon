@@ -1,0 +1,139 @@
+# The windows, and what each does
+
+[DESIGN.md](DESIGN.md) has the inside. The pictures are of the app on a test
+desktop, with invented meetings. `tools/pictures` makes them.
+
+## The main window
+
+![A transcript](pictures/transcript.png)
+
+A bar over the whole width, the recordings at the left and one of them at the
+right.
+
+| Part | Points |
+| --- | --- |
+| Window | 900 × 560 when it first opens |
+| List | 232 wide, from 180 by dragging its edge |
+| Smallest window | 411 × 230. With its frame that is a third of a 1280 × 800 screen |
+| Times beside the lines | 52 wide |
+
+- **The bar** has Record a Call and Record in a Room, and at the right what this
+  month cost. A click on that opens Costs.
+- **A row** has a second line with the time, and its length or what is going on:
+  "transcribing 40%", "no transcript", "needs attention", "two transcripts".
+- **A line** plays from there when it is clicked. The line being spoken is
+  marked. Space plays and stops.
+- **A name** opens "Who Is This?" when it is clicked. The new name holds for every
+  line of that speaker, and for the file. Each speaker keeps a colour. The people
+  who were invited stand below the field, up to six. One click takes a name, and
+  typing leaves the ones that fit.
+- **What can't be transcribed** stands in the text as a grey line that says how
+  long it is.
+- In a narrow window the list and the transcript take turns.
+
+![A narrow window](pictures/narrow.png)
+
+## While recording
+
+![While recording](pictures/recording.png)
+
+The bar shows a red light, the time, the title, a level for each track, Pause and
+Stop. The new recording is what the window shows, and later its text will come
+there. Every other recording can still be opened and read, and the window can be
+closed: the service records. Playing is off, because what the computer plays is
+recorded.
+
+Record ▸ Microphone has a list of the microphones, with "The One Olo Uses" first.
+One that was chosen and isn't connected stays in the list and says so.
+
+A sign in the Deskbar shows a red light and both levels. The time is in its tip,
+because the Deskbar shows only a picture. Its menu has Pause, Stop, Don't Keep
+This One and Open Carbon.
+
+## Your Voice
+
+![Your Voice](pictures/voice.png)
+
+Carbon ▸ Your Voice… says whether Carbon knows it and where it learnt it.
+
+- **Talk for 30 Seconds** shows something to read aloud, in Dutch and English when
+  Dutch is one of your languages, with the time and your level. What is said is
+  deleted afterwards. Closing the window ends it.
+- **Learn from a Call** takes your side of the newest call that still has its
+  sound. Its tip names the call.
+- When it heard too little, or more than one voice, it says so and learns nothing.
+- "Who Is This?" for a speaker in a room has "Me" as its first name. The first time,
+  Carbon asks whether it should remember your voice from there.
+
+## Notifications
+
+![Around a call](pictures/asks.png)
+
+| When | Buttons |
+| --- | --- |
+| A call began: "“Weekly Standup” has started. Record it?" | Record, Not Now |
+| A call began within 10 minutes after the last recording: "“Weekly Standup” goes on. Go on in the same recording?" | Go On, New Recording, Not Now |
+| The recorded call is over. It counts down 10 seconds and stops | Keep Recording, Stop Now |
+| The program listens again in those seconds: "Is this another meeting?" | New Recording, Same Meeting |
+| Nobody can tell whether the call is over. The recording goes on | Keep Recording, Stop Recording |
+| The transcript is ready | Show |
+| A track is silent or gone, or the disk is almost full | |
+| The recording ended by itself, or was cut off by a crash | Show |
+| It isn't transcribed: why, and what to do | Try Again, Show |
+| It would pass the limit | Transcribe Anyway, Show |
+| No model is chosen | Choose a Model |
+
+That a recording was cut off has a notification of its own. The one about its
+transcript took its place at first, and nobody would have seen it.
+
+## Two transcripts
+
+![Two transcripts](pictures/two-dark.png)
+
+Transcribe Again keeps the first result. A card says there are two, shows either
+one, and keeps the one that is chosen.
+
+## Models
+
+![Models](pictures/models.png)
+
+One row for each model. The dots are for the languages chosen at the top, and
+pointing at them gives the figure and its source. Cloud models have their price
+for an hour of a call and where the sound goes. Local ones have the time for a
+meeting of 90 minutes, measured on this computer after the download, their size
+and their memory. Under 640 points the figures stand under the name.
+
+- **Set Up…** is there for a cloud model that Carbon can't use yet, and **Change…**
+  for one that it can. Choosing a model that isn't set up opens it too.
+- **A warning** stands under the chosen model when its provider may train on the sound and
+  Carbon can't switch that off or see it. While it isn't chosen its small line says
+  "May train on your sound". Set Up has the warning too, above the key.
+- **The price** counts the list of names, for those that want more money for it.
+
+## Set Up
+
+![Set Up](pictures/set-up.png)
+
+What the provider does with the sound comes first. Then the key, and for Google
+the project, for Azure the name of the resource. Save asks the provider whether it is
+right, and keeps nothing when it isn't. A key is never shown again: another one
+can be typed over it, and Remove takes it out of the login keyring.
+
+## Costs
+
+![Costs](pictures/costs.png)
+
+- **The month** is chosen at the top or by clicking a bar. "All months" adds
+  everything up.
+- **The total** stands beside the limit, if there is one. The limit is set at the
+  bottom.
+- **The table** has a line for each meeting and model: when it was, the sound
+  that was sent, and the cost. Opening a line shows the recording.
+- **Both sides of a call are sent, without the long silences.** So the sound can be
+  more or less than the length of the meeting.
+- **A recording that was deleted** stays in the list without its title.
+- **Save as CSV** writes what the table shows. A title that a spreadsheet would
+  take for a formula is made plain text.
+
+The amounts are worked out from the price list, without tax. The provider's bill
+is what counts, and the window says so.

@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# The pictures of docs/: the app itself, on test desktops, with invented
+# meetings. Run tools/build TAG first, and build the example `invent`.
+#
+#   tools/pictures
+set -eu
+cd "$(dirname "$0")/.."
+out=docs/pictures
+mkdir -p "$out"
+desk() { tools/desk "$@" > /dev/null; }
+go() { desk do "$@"; sleep .7; }
+shot() { desk shot "$1" "$out/$2.png" "${@:3}"; }
+begin() { desk start "$@"; tools/desk app "$1"; sleep .5; }
+all=(30 24 950 620)
+
+main() {
+    begin pic1 2560x1600 --light --scale 2 --google
+    trap 'tools/desk stop pic1 > /dev/null' EXIT
+    shot pic1 transcript "${all[@]}"
+    go pic1 costs; shot pic1 costs "${all[@]}"; go pic1 close Costs
+    go pic1 voice; shot pic1 voice "${all[@]}"; go pic1 close "Your Voice"
+    go pic1 models; shot pic1 models 30 24 950 776; go pic1 close Models
+    go pic1 set-up:elevenlabs; shot pic1 set-up "${all[@]}"; go pic1 close "Set Up"
+    go pic1 record; tools/desk talk pic1 core/src/sample.opus mic; tools/desk talk pic1 core/src/sample.opus call
+    # (Both talk now. Later the picture can fall in a pause.)
+    sleep 1.4; shot pic1 recording "${all[@]}"
+    tools/desk app pic1 --stop > /dev/null
+}
+dark() {
+    begin pic2 2560x1600 --dark --scale 2 --local --second
+    trap 'tools/desk stop pic2 > /dev/null' EXIT
+    shot pic2 two-dark "${all[@]}"
+}
+small() {
+    begin pic3 900x600 --light --scale 2 --google
+    trap 'tools/desk stop pic3 > /dev/null' EXIT
+    go pic3 "show:$(tools/desk app pic3 --list | cut -f1 | head -1)"; shot pic3 narrow
+}
+asks() {
+    # The notifications around a call, side by side.
+    /usr/bin/python3 -B - "$out/asks.png" << 'END'
+import importlib.machinery, importlib.util, sys, tempfile, time
+from PIL import Image
+loader = importlib.machinery.SourceFileLoader("app_test", "tools/app-test")
+tests = importlib.util.module_from_spec(importlib.util.spec_from_loader("app_test", loader))
+loader.exec_module(tests)
+t = tests.T("pic4", "--empty", size="1280x1000")
+try:
+    t.calendar("Weekly Standup")
+    tests.subprocess.run([tests.HERE / "tools/desk", "shell", t.name], capture_output=True, timeout=60)
+    t.start("--service")
+    t.wait("the service", t.service)
+    ends, cards = t.calls(), []
+    def card(said):
+        n = t.asked(said)
+        time.sleep(0.8)
+        with tempfile.NamedTemporaryFile(suffix=".png", dir="/var/tmp") as f:
+            t.ts("shot", f.name)
+            cards.append(Image.open(f.name).convert("RGB").crop((880, 600, 1280, 1000)))
+        return n
+    t.answer(card("has started"), "Record")
+    t.wait("the recording", t.recordings)
+    time.sleep(1)
+    ends()
+    card("The call is over")
+    t.calls()
+    card("Is this another meeting?")
+finally:
+    t.end()
+out = Image.new("RGB", (1200, 400))
+for i, c in enumerate(cards):
+    out.paste(c, (400 * i, 0))
+out.save(sys.argv[1])
+END
+}
+main & a=$!
+dark & b=$!
+small & c=$!
+asks & d=$!
+wait $a && wait $b && wait $c && wait $d

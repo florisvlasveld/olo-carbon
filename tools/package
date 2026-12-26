@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Packs a built Carbon as an archive to install.
+#
+#   tools/package BIN TREE RELEASE ARCH OUT
+#
+# BIN      the folder with what tools/build made (target/release)
+# TREE     the Olo checkout they were built in (for Olo's licence and tag)
+# RELEASE  the Carbon release it is for, such as v2026.12.23-1
+# ARCH     x86_64 or aarch64
+# OUT      the folder the archive and its SHA-256 go into
+#
+# The archive, carbon-RELEASE-ARCH.tar.zst (RELEASE without its v), holds one
+# folder, carbon/: bin/carbon and bin/carbon-engine without their debug
+# information (their symbols kept, so a crash report names functions), the
+# desktop entry and the icon under share/, install.sh, uninstall.sh, the
+# README, the licences of Carbon, Olo and transcribe.cpp, and BUILT-FOR: the
+# Olo release tag and commit.
+set -euo pipefail
+[ $# -eq 5 ] || { echo "usage: tools/package BIN TREE RELEASE ARCH OUT" >&2; exit 2; }
+BIN=$1 TREE=$2 REL=$3 ARCH=$4 OUT=$5
+REPO=$(cd "$(dirname "$0")/.." && pwd)
+ID=io.github.florisvlasveld.Carbon
+STAGE=$(mktemp -d "${TMPDIR:-/var/tmp}/carbon-package.XXXXXX")
+trap 'rm -rf "$STAGE"' EXIT
+P="$STAGE/carbon"
+for program in carbon carbon-engine; do
+    install -Dm755 "$BIN/$program" "$P/bin/$program"
+    objcopy --strip-debug "$P/bin/$program"
+done
+install -Dm644 "$REPO/data/$ID.desktop" "$P/share/applications/$ID.desktop"
+install -Dm644 "$REPO/data/$ID.svg" "$P/share/icons/hicolor/scalable/apps/$ID.svg"
+install -Dm755 "$REPO/tools/install.sh" "$P/install.sh"
+install -Dm755 "$REPO/tools/uninstall.sh" "$P/uninstall.sh"
+install -Dm644 "$REPO/README.md" "$P/README.md"
+install -Dm644 "$REPO/LICENSE" "$P/LICENSE"
+install -Dm644 "$TREE/LICENSE" "$P/LICENSE-OLO"
+install -Dm644 "$BIN/LICENSE-TRANSCRIBE-CPP" "$P/LICENSE-TRANSCRIBE-CPP"
+printf 'Olo %s %s\n' "$(git -C "$TREE" describe --tags --exact-match HEAD 2> /dev/null || echo unknown)" "$(git -C "$TREE" rev-parse HEAD)" > "$P/BUILT-FOR"
+mkdir -p "$OUT"
+NAME="carbon-${REL#v}-$ARCH.tar.zst"
+tar -C "$STAGE" --owner=0 --group=0 --numeric-owner -cf - carbon | zstd -"${ZSTD_LEVEL:-19}" -T0 -q -o "$OUT/$NAME" -f
+(cd "$OUT" && sha256sum "$NAME" > "$NAME.sha256")
+echo "$OUT/$NAME"

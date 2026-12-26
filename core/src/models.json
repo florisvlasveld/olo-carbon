@@ -1,0 +1,293 @@
+{
+ "prices_of": "2026-12-26",
+ "models": [
+  {
+   "id": "google-transcribe-1",
+   "name": "Google Transcribe 1",
+   "languages": {
+    "ar": 3.5,
+    "bn": 12.7,
+    "zh": 6.8,
+    "de": 3.0,
+    "en": 2.7,
+    "es": 2.0,
+    "fr": 3.8,
+    "hi": 6.1,
+    "id": 2.4,
+    "it": 1.4,
+    "ja": 3.0,
+    "ko": 4.3,
+    "mr": 12.0,
+    "nl": 4.2,
+    "pl": 3.1,
+    "pt": 2.7,
+    "ro": 3.6,
+    "ru": 3.6,
+    "ta": 17.8,
+    "te": 14.9,
+    "th": 3.5,
+    "tr": 3.6,
+    "uk": 3.4,
+    "vi": 2.8
+   },
+   "source": "Google, FLEURS test, December 2026",
+   "names": 1000,
+   "about": "Needs a Google Cloud project of your own",
+   "cloud": {
+    "provider": "google",
+    "per_hour": 0.19,
+    "where": "EU",
+    "longest_min": 10
+   }
+  },
+  {
+   "id": "mai-transcribe-2.5",
+   "name": "Azure MAI-Transcribe 2.5",
+   "languages": {
+    "en": 2.7,
+    "de": 1.8,
+    "fr": 5.1,
+    "es": 2.0,
+    "it": 0.8,
+    "nl": 3.6,
+    "tr": 2.1,
+    "ar": 4.0
+   },
+   "source": "FLEURS test by Techsy, December 2026, with only 12 sentences for each language",
+   "names": 1000,
+   "about": "Microsoft calls it a preview, and its price may go up",
+   "cloud": {
+    "provider": "azure",
+    "per_hour": 0.1,
+    "where": "Your region",
+    "longest_min": 10
+   }
+  },
+  {
+   "id": "assemblyai-stt-3-7",
+   "name": "AssemblyAI STT 3.7",
+   "languages": {
+    "es": 4.0,
+    "fr": 4.8,
+    "de": 4.8,
+    "it": 3.6,
+    "pt": 5.3,
+    "nl": 5.6,
+    "da": 11.4,
+    "sv": 6.2,
+    "fi": 9.9,
+    "ru": 7.0,
+    "tr": 8.0,
+    "ar": 11.2,
+    "hi": 7.4,
+    "vi": 11.3,
+    "ja": 3.8,
+    "zh": 7.3,
+    "ko": 2.9,
+    "en": 3.8
+   },
+   "source": "FLEURS test by AssemblyAI, November 2026, of the version for live sound; English by Techsy, of the version before",
+   "names": 1000,
+   "about": "Costs a little more when you have a list of names",
+   "cloud": {
+    "provider": "assemblyai",
+    "per_hour": 0.21,
+    "where": "EU",
+    "longest_min": 10,
+    "names_per_hour": 0.05
+   }
+  },
+  {
+   "id": "elevenlabs-scribe-v3",
+   "name": "ElevenLabs Scribe v3",
+   "languages": {
+    "es": 3.9,
+    "fr": 5.8,
+    "de": 5.5,
+    "it": 3.6,
+    "pt": 5.5,
+    "nl": 5.1,
+    "da": 9.0,
+    "sv": 7.7,
+    "fi": 7.8,
+    "ru": 7.3,
+    "tr": 5.9,
+    "ar": 7.6,
+    "hi": 9.3,
+    "vi": 5.9,
+    "ja": 3.4,
+    "zh": 5.5,
+    "ko": 2.4,
+    "en": 4.5
+   },
+   "source": "FLEURS test by AssemblyAI, November 2026, of the version for live sound; English by Techsy, of the version before",
+   "names": 1000,
+   "about": "Costs a little more when you have a list of names",
+   "cloud": {
+    "provider": "elevenlabs",
+    "per_hour": 0.2,
+    "where": "US",
+    "longest_min": 10,
+    "names_per_hour": 0.05
+   }
+  },
+  {
+   "id": "deepgram-nova-3",
+   "name": "Deepgram Nova-3",
+   "languages": {
+    "es": 6.7,
+    "fr": 10.9,
+    "de": 12.1,
+    "it": 8.3,
+    "pt": 11.9,
+    "nl": 11.8,
+    "da": 27.0,
+    "sv": 18.3,
+    "fi": 20.0,
+    "ru": 10.6,
+    "tr": 15.5,
+    "ar": 22.9,
+    "hi": 20.4,
+    "vi": 15.2,
+    "ja": 10.7,
+    "zh": 10.7,
+    "ko": 6.3,
+    "en": 6.8
+   },
+   "source": "FLEURS test by AssemblyAI, November 2026, for live sound; English by Techsy",
+   "names": 40,
+   "about": "Takes about the first 40 of your names, and costs a little more then",
+   "cloud": {
+    "provider": "deepgram",
+    "per_hour": 0.312,
+    "where": "EU",
+    "longest_min": 10,
+    "names_per_hour": 0.078
+   }
+  },
+  {
+   "id": "cohere-transcribe-2.0",
+   "name": "Cohere Transcribe 2",
+   "licence": "Apache-2.0",
+   "languages": {
+    "en": 3.3,
+    "fr": 3.7,
+    "de": 3.3,
+    "it": 2.0,
+    "es": 2.9,
+    "pt": 3.5,
+    "el": 5.3,
+    "nl": 4.5,
+    "pl": 3.7,
+    "zh": 7.6,
+    "ja": 3.1,
+    "ko": 4.0,
+    "vi": 4.2,
+    "ar": 9.2
+   },
+   "source": "transcribe.cpp, FLEURS test, December 2026",
+   "names": 0,
+   "about": "The best on this computer",
+   "local": {
+    "url": "https://huggingface.co/handy-computer/cohere-transcribe-2.0-gguf/resolve/c5ee570b152bafdede71a08da15a10526d889209/cohere-transcribe-2.0-Q8_0.gguf",
+    "file": "cohere-transcribe-2.0-Q8_0.gguf",
+    "bytes": 2352361856,
+    "sha256": "5541edf296d1c2eac72aa299d653ad750dc1161c8986e1a3df560c3f1507d9ca",
+    "memory_mb": 2600
+   }
+  },
+  {
+   "id": "cohere-transcribe-2.0-nano",
+   "name": "Cohere Transcribe 2 Nano",
+   "licence": "Apache-2.0",
+   "languages": {
+    "en": 4.0,
+    "fr": 4.9,
+    "de": 4.4,
+    "it": 2.2,
+    "es": 3.3,
+    "pt": 4.2,
+    "el": 8.1,
+    "nl": 5.4,
+    "pl": 6.3,
+    "zh": 10.0,
+    "ja": 4.6,
+    "ko": 4.8,
+    "vi": 6.7,
+    "ar": 10.4
+   },
+   "source": "transcribe.cpp, FLEURS test, December 2026",
+   "names": 0,
+   "about": "Small and fast",
+   "local": {
+    "url": "https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf/resolve/e964315c3683c5c767418452ccce0819f455ac11/cohere-transcribe-2.0-nano-Q8_0.gguf",
+    "file": "cohere-transcribe-2.0-nano-Q8_0.gguf",
+    "bytes": 527797280,
+    "sha256": "2afb16bce03e75f2c25aefc3dbc0eaba8734a98a6ddb3bba50147d6b6fcbcd89",
+    "memory_mb": 800
+   }
+  },
+  {
+   "id": "parakeet-ultra",
+   "name": "Parakeet Ultra",
+   "licence": "CC-BY-4.0",
+   "languages": {
+    "en": 4.3,
+    "de": 4.6,
+    "fr": 4.7,
+    "es": 3.1,
+    "it": 2.3,
+    "pt": 4.2,
+    "ru": 5.6,
+    "uk": 5.7,
+    "hr": 11.3,
+    "sl": 19.0,
+    "lv": 18.0,
+    "lt": 17.1,
+    "et": 14.4,
+    "fi": 11.1,
+    "sv": 12.8,
+    "da": 16.0,
+    "nl": 6.7,
+    "pl": 6.2,
+    "cs": 11.0,
+    "sk": 7.8,
+    "hu": 13.1,
+    "ro": 10.1,
+    "bg": 11.0,
+    "el": 32.2,
+    "mt": 17.0
+   },
+   "source": "transcribe.cpp, FLEURS test, December 2026",
+   "names": 200,
+   "about": "Takes your list of names",
+   "local": {
+    "url": "https://huggingface.co/handy-computer/parakeet-ultra-gguf/resolve/a1539be1b849ea7463b88343e5277b373d0c4ea9/parakeet-ultra-Q8_0.gguf",
+    "file": "parakeet-ultra-Q8_0.gguf",
+    "bytes": 740363168,
+    "sha256": "007a59761e9258779f189df396b50d12b83bb5b79e66df4b955c230d2f2a0a59",
+    "memory_mb": 1200
+   }
+  }
+ ],
+ "helpers": {
+  "detector": {
+   "url": "https://huggingface.co/handy-computer/silero-vad-v6.2-gguf/resolve/a9b2d61c20ae4ddf3644edb34969e8185a485448/silero-vad-v6.2-F32.gguf",
+   "file": "silero-vad-v6.2-F32.gguf",
+   "bytes": 1241056,
+   "sha256": "0d871a800c420fdd5d1b17a3aea4296d1c39608f0ff4a9295eb76457eb1c88e6"
+  },
+  "diarizer": {
+   "url": "https://huggingface.co/handy-computer/Nemotron-3-Diarization-gguf/resolve/dfb4385f5adcd8a108821404b787dbf3835b4590/Nemotron-3-Diarization-Q8_0.gguf",
+   "file": "Nemotron-3-Diarization-Q8_0.gguf",
+   "bytes": 108664384,
+   "sha256": "8bb6dbb3de10c94f2b413e83e0219f6a7c4a86e3a9be3074e2b46e17b9770028"
+  },
+  "voice": {
+   "url": "https://huggingface.co/Wespeaker/wespeaker-voxceleb-resnet34-LM/resolve/f0c48c298fd835726c27956a5d617bad7115627e/voxceleb_resnet34_LM.onnx",
+   "file": "voxceleb_resnet34_LM.onnx",
+   "bytes": 26530309,
+   "sha256": "7bb2f06e9df17cdf1ef14ee8a15ab08ed28e8d0ef5054ee135741560df2ec068"
+  }
+ }
+}

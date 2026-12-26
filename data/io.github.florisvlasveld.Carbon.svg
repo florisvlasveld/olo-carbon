@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<!-- Carbon: a voice in a speech bubble, and before it the same in words. -->
+<style>.o{paint-order:stroke;stroke:#1b1b1f;stroke-width:2.2;stroke-linejoin:round}</style>
+<defs>
+<radialGradient id="shadow" cx="34" cy="60" r="24" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 52.2) scale(1 .13)"><stop offset="0" stop-opacity=".32"/><stop offset="1" stop-opacity="0"/></radialGradient>
+<linearGradient id="blue" x1="0" y1="0" x2="43" y2="27" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#62b1ff"/><stop offset="0.5" stop-color="#2380f4"/><stop offset="1" stop-color="#1259d0"/></linearGradient>
+<linearGradient id="white" x1="0" y1="0" x2="36" y2="21" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#f4f5f9"/><stop offset="1" stop-color="#d9dde8"/></linearGradient>
+</defs>
+<ellipse cx="34" cy="60" rx="24" ry="3.4" fill="url(#shadow)"/>
+<g transform="matrix(1 -.25 0 1 8 18.5)"><path class="o" fill="#0b3f9c" d="M6 0H37Q43 0 43 6V21Q43 27 37 27H14L5 34L6 27H6Q0 27 0 21V6Q0 0 6 0Z" transform="translate(-3 -2.25)"/><path class="o" fill="url(#blue)" d="M6 0H37Q43 0 43 6V21Q43 27 37 27H14L5 34L6 27H6Q0 27 0 21V6Q0 0 6 0Z"/><path stroke="#fff" stroke-width="3.6" stroke-linecap="round" d="M8 9.3V13.7"/><path stroke="#fff" stroke-width="3.6" stroke-linecap="round" d="M14.5 5.5V17.5"/><path stroke="#fff" stroke-width="3.6" stroke-linecap="round" d="M21 8.1V14.9"/><path stroke="#fff" stroke-width="3.6" stroke-linecap="round" d="M27.5 3.9V19.1"/><path stroke="#fff" stroke-width="3.6" stroke-linecap="round" d="M34 8.5V14.5"/></g>
+<g transform="matrix(1 -.25 0 1 24 38)"><path class="o" fill="#8d93a3" d="M5 0H31Q36 0 36 5V16Q36 21 31 21H29L30 27.5L21 21H5Q0 21 0 16V5Q0 0 5 0Z" transform="translate(-2.6 -1.95)"/><path class="o" fill="url(#white)" d="M5 0H31Q36 0 36 5V16Q36 21 31 21H29L30 27.5L21 21H5Q0 21 0 16V5Q0 0 5 0Z"/><path stroke="#5d6579" stroke-width="3.4" stroke-linecap="round" d="M6.5 7H29"/><path stroke="#5d6579" stroke-width="3.4" stroke-linecap="round" d="M6.5 13.8H21"/></g>
+</svg>

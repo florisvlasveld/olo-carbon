@@ -1,0 +1,31 @@
+[package]
+name = "carbon-core"
+description = "Carbon's library: the recordings, the models, the providers, the joining of words and speakers, and stand-ins for tests"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+base64 = "0.22"
+futures-lite = "2"
+jiff = "0.2"
+olo-net.workspace = true
+olo-pqc = { workspace = true, features = ["tls"] }
+olo-sync.workspace = true
+olo-system.workspace = true
+olo-xdg.workspace = true
+pulseaudio = "0.3.2"
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std"] }
+rustls-platform-verifier = "0.7"
+rustix = { version = "1", features = ["fs"] }
+sha2 = "0.10"
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "platform-verifier"] }
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+# Ogg Opus, written and read, in Rust: both are in Olo's lock file.
+rusty-opus = "1"
+opus-decoder = "0.1"
+
+[dev-dependencies]
+tempfile = "3"

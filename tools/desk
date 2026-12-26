@@ -1,0 +1,220 @@
+#!/usr/bin/python3
+"""The app on a headless Olo desktop, with invented meetings.
+
+  desk start NAME [WxH] [--light|--dark] [--scale N] [--empty] [--local] [--google]
+                    [--second] [--trouble] [--room] [--voice]
+                    [--models DIR]
+                    DIR: a folder with models that were downloaded before
+  desk app NAME [ARGS...]           starts carbon (what has no window prints here)
+  desk do NAME COMMAND [WINDOW]     a menu command, in the window with this in its title
+  desk windows NAME                 the windows: title and size
+  desk tree NAME [WINDOW]           what a window shows, as its tree
+  desk menus NAME                   the menu commands and whether they can be chosen
+  desk shot NAME OUT.png [X Y W H]  a picture
+  desk talk NAME FILE.wav [mic|call]  someone speaks, or the call plays
+  desk shell NAME                   starts Olo's notifications and Deskbar there (build them in
+                                    the checkout first: cargo build -p olo-notifications -p olo-deskbar)
+  desk quit NAME                    closes the app; the desktop stays
+  desk stop NAME
+  desk ANYTHING NAME ...            goes to tsession (click, key, type, theme, scale, review)
+
+Nothing of it reaches the person's session, files, sound or Google
+sign-in: the desktop has a home, a bus and a runtime folder of its own, and
+a sound server without any hardware.
+OLO_TREE names the Olo checkout that tools/build made (work/olo-TAG).
+"""
+import json, os, shutil, signal, socket, subprocess, sys, time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parents[1]
+TREE = Path(os.environ.get("OLO_TREE") or sorted((HERE / "work").glob("olo-v*"))[-1])
+# (Each in a place of its own: desktops that share one share its runtime
+# folder, and so Carbon's service.)
+DESKS = Path("/var/tmp/olo-carbon-desk")
+BIN = TREE / "target" / os.environ.get("TSESSION_PROFILE", "debug")
+APP = "io.github.florisvlasveld.Carbon"
+OWN = ("HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS")
+
+
+def ts(command, name, *args, **more):
+    (DESKS / name).mkdir(mode=0o700, parents=True, exist_ok=True)
+    env = {**os.environ, "TSESSION_DIR": str(DESKS / name)}
+    return subprocess.run(["/usr/bin/python3", str(TREE / "tools/dev/tsession"), command, name, *map(str, args)], text=True, timeout=90, env=env, **more)
+
+
+def until(what, read, seconds=20):
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        if found := read():
+            return found
+        time.sleep(0.05)
+    sys.exit(f"desk: {what} didn't come")
+
+
+class Desk:
+    def __init__(self, name):
+        self.name = name
+        self.dir = DESKS / name / "desks" / name
+        self.room = DESKS / name / "rooms" / name
+
+    def sound(self, verb):
+        return subprocess.run([TREE / "tools/dev/pw-sandbox", self.room, verb], text=True, timeout=60, capture_output=True, check=verb == "start")
+
+    def env(self):
+        own = json.loads((self.dir / "env.json").read_text())
+        for k in OWN:
+            assert own.get(k) and own[k] != os.environ.get(k), f"the desktop has no {k} of its own"
+        # (Neither Google's sign-in nor a sound server of the person's.)
+        mine = ("LC_ALL", "PIPEWIRE_REMOTE", "PIPEWIRE_RUNTIME_DIR", "PULSE_RUNTIME_PATH")
+        e = {k: v for k, v in os.environ.items() if k not in mine and not k.startswith(("GOOGLE_", "CLOUDSDK_"))}
+        e |= {k: v for k, v in own.items() if isinstance(v, str)}
+        e |= {"LC_TIME": "en_GB.UTF-8", "OLO_SESSION": "1", "PULSE_SERVER": f"unix:{self.room}/run/pulse/native"}
+        return e
+
+    def ask(self, pid, question, seconds=10):
+        path = Path(self.env()["XDG_RUNTIME_DIR"]) / f"olo-menus-{pid}.sock"
+        with socket.socket(socket.AF_UNIX) as s:
+            s.settimeout(seconds)
+            s.connect(str(path))
+            s.sendall((json.dumps(question) + "\n").encode())
+            return json.loads(s.makefile().readline())
+
+    def windows(self):
+        r = json.loads(ts("ipc", self.name, '{"type":"list_windows"}', capture_output=True).stdout)
+        return [w for w in r["windows"] if w.get("app_id", "").startswith(APP)]
+
+    def window(self, title=""):
+        found = [w for w in self.windows() if title.lower() in w["title"].lower()]
+        return next((w for w in found if w.get("focused")), found[0] if found else None)
+
+    def services(self):
+        """The service of this desktop: the one that holds its lock."""
+        out = []
+        for p in Path("/proc").glob("[0-9]*"):
+            try:
+                program, what = [*(p / "cmdline").read_bytes().split(b"\0"), b"", b""][:2]
+                if program.endswith(b"/carbon") and what == b"--service" and f"HOME={self.env()['HOME']}\0".encode() in (p / "environ").read_bytes():
+                    out.append(int(p.name))
+            except OSError:
+                pass
+        return out
+
+
+def start(name, args):
+    mine = [a for a in ("--local", "--google", "--second", "--trouble", "--room", "--voice") if a in args]
+    empty, models = "--empty" in args, None
+    if "--models" in args:
+        i = args.index("--models")
+        models = Path(args[i + 1]).resolve()
+        del args[i : i + 2]
+    rest = [a for a in args if a not in mine and a != "--empty"]
+    d = Desk(name)
+    # (tsession leaves a stopped desktop's folder: its logs. The next one
+    # starts with an empty home.)
+    if d.dir.exists():
+        stop(d)
+        shutil.rmtree(d.dir)
+    if ts("start", name, *rest, "--owner", "none").returncode:
+        sys.exit(1)
+    d.room.mkdir(parents=True, exist_ok=True)
+    d.sound("start")
+    e = d.env()
+    data = Path(e["XDG_DATA_HOME"])
+    for f in (HERE / "data").iterdir() if (HERE / "data").is_dir() else ():
+        to = data / ("applications" if f.suffix == ".desktop" else "icons/hicolor/scalable/apps")
+        to.mkdir(parents=True, exist_ok=True)
+        (to / f.name).write_text(f.read_text().replace("Exec=carbon", f"Exec={BIN / 'carbon'}"))
+    if models:
+        there = data / "carbon/models"
+        there.mkdir(parents=True, exist_ok=True)
+        for f in [*models.glob("*.gguf"), *models.glob("*.onnx")]:
+            (there / f.name).symlink_to(f)
+    if not empty:
+        subprocess.run([BIN / "examples/invent", *mine], env=e, timeout=60, check=True)
+
+
+def program(d, args):
+    e = d.env()
+    if args and args[0] not in ("--show", "--service"):
+        sys.exit(subprocess.run([BIN / "carbon", *args], env=e, timeout=90).returncode)
+    log = open(d.dir / "carbon.log", "a")
+    before = len(d.windows())
+    subprocess.Popen([BIN / "carbon", *args], env=e, stdout=log, stderr=log, stdin=subprocess.DEVNULL, start_new_session=True)
+    if not args:
+        until("the window", lambda: len(d.windows()) > before)
+        time.sleep(0.6)
+
+
+def show(node, depth=0):
+    words = [node.get("role", "?")]
+    if node.get("name"):
+        words.append(json.dumps(node["name"], ensure_ascii=False))
+    if node.get("value"):
+        words.append("= " + json.dumps(node["value"], ensure_ascii=False))
+    words += [k for k in ("checked", "selected", "focused") if node.get(k)]
+    if node.get("enabled") is False:
+        words.append("off")
+    print("  " * depth + " ".join(words))
+    for c in node.get("children", []):
+        show(c, depth + 1)
+
+
+def stop(d):
+    if (d.dir / "env.json").exists():
+        for pid in d.services():
+            os.kill(pid, signal.SIGTERM)
+    ts("stop", d.name, capture_output=True)
+    if d.room.exists():
+        d.sound("stop")
+        shutil.rmtree(d.room)
+
+
+def main():
+    if len(sys.argv) < 3 or sys.argv[1] in ("-h", "--help"):
+        sys.exit(__doc__)
+    verb, name, args = sys.argv[1], sys.argv[2], sys.argv[3:]
+    d = Desk(name)
+    if verb == "start":
+        start(name, args)
+    elif verb == "app":
+        program(d, args)
+    elif verb == "do":
+        w = d.window(args[1] if len(args) > 1 else "") or sys.exit("desk: no such window")
+        r = d.ask(w["pid"], {"invoke_in": {"surface": w["surface"], "command": args[0]}})
+        time.sleep(0.4)
+        if not r.get("ok"):
+            sys.exit(f"desk: {args[0]}: {r}")
+    elif verb == "windows":
+        for w in d.windows():
+            print(w["title"], {k: w[k] for k in ("pid", "x", "y", "width", "height", "focused") if k in w})
+    elif verb == "tree":
+        w = d.window(args[0] if args else "") or sys.exit("desk: no such window")
+        for t in d.ask(w["pid"], {"tree": True}):
+            if t.get("title") == w["title"]:
+                for n in t.get("nodes") or t.get("children") or []:
+                    show(n)
+    elif verb == "menus":
+        w = d.window() or sys.exit("desk: no window")
+        for m in d.ask(w["pid"], {"menus_in": w["surface"]}).get("entries", []):
+            print(("" if m.get("enabled") else "- ") + " ▸ ".join(filter(None, [m.get("menu"), m.get("label")])), m.get("command"), m.get("shortcut") or "")
+    elif verb == "talk":
+        to = "speakers" if args[1:] == ["call"] else "talk"
+        log = open(d.dir / "talk.log", "a")
+        e = d.env() | {"XDG_RUNTIME_DIR": f"{d.room}/run", "PIPEWIRE_RUNTIME_DIR": f"{d.room}/run"}
+        subprocess.Popen(["pw-cat", "--playback", "--target", to, args[0]], env=e, stdout=log, stderr=log, stdin=subprocess.DEVNULL, start_new_session=True)
+    elif verb == "shell":
+        ts("run", name, BIN / "olo-notifications", "--bus", d.env()["DBUS_SESSION_BUS_ADDRESS"], stdout=subprocess.DEVNULL)
+        ts("run", name, BIN / "olo-deskbar", stdout=subprocess.DEVNULL)
+        time.sleep(1)
+    elif verb == "quit":
+        for w in d.windows():
+            ts("ipc", name, json.dumps({"type": "close", "id": w["id"]}), capture_output=True)
+        until("the end of the app", lambda: not d.windows())
+    elif verb == "stop":
+        stop(d)
+    else:
+        sys.exit(ts(verb, name, *args).returncode)
+
+
+if __name__ == "__main__":
+    main()

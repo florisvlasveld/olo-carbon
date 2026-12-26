@@ -1,0 +1,25 @@
+[package]
+name = "carbon-engine"
+description = "Runs Carbon's local models in a process of its own"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "carbon-engine"
+path = "src/main.rs"
+
+[features]
+# The graphics chip. Needs glslc to build.
+vulkan = ["transcribe-cpp/vulkan"]
+
+[dependencies]
+carbon-core = { path = "../../crates/carbon-core" }
+realfft = "3"
+rustix = { version = "1", features = ["process"] }
+serde_json.workspace = true
+# As Olo has it for its own small models.
+tract-onnx = "0.23"
+# C++ (ggml) underneath, built by its own build script with CMake. A young
+# library: the version is pinned. Its default feature is Apple's Metal.
+transcribe-cpp = { version = "=0.6.0", default-features = false }

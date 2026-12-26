@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# The recorder's tests, on a private sound server without any hardware
+# (Olo's tools/dev/pw-sandbox): the person's own sound isn't touched.
+#
+#   tools/sound-test TAG [FILTER]
+#
+# TAG is the Olo release Carbon was built in (tools/build TAG --core).
+set -euo pipefail
+REPO=$(cd "$(dirname "$0")/.." && pwd)
+TREE=$REPO/work/olo-${1:?an Olo release tag}
+# (Copies what changed into the tree, and builds it.)
+"$REPO/tools/build" "$1" --core > /dev/null 2>&1 || { echo "sound-test: it does not build: tools/build $1 --core says why" >&2; exit 1; }
+export CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-8} CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0
+cd "$TREE"
+TEST=$(cargo test -q -p carbon-core --test recorder --no-run --message-format=json 2> /dev/null | sed -n 's/.*"executable":"\([^"]*recorder[^"]*\)".*/\1/p' | tail -1)
+[ -x "$TEST" ] || { echo "sound-test: the tests didn't build: tools/build $1 --core --test says why" >&2; exit 1; }
+# Each test has a room of its own, so they run at the same time.
+one() {
+    ROOM=$(mktemp -d /var/tmp/carbon-room.XXXXXX)
+    trap '"$TREE/tools/dev/pw-sandbox" "$ROOM" stop; rm -rf "$ROOM"' EXIT
+    "$TREE/tools/dev/pw-sandbox" "$ROOM" start > /dev/null
+    eval "$("$TREE/tools/dev/pw-sandbox" "$ROOM" env)"
+    CARBON_ROOM=$ROOM "$TEST" --include-ignored --exact "$1" 2>&1 | grep -v "^$\|^running\|^failures:\|^test result: ok"
+    return "${PIPESTATUS[0]}"
+}
+jobs=()
+for t in $("$TEST" --include-ignored --list 2> /dev/null | sed -n 's/: test$//p' | grep "${2:-.}"); do
+    (one "$t") & jobs+=($!)
+done
+bad=0
+for j in "${jobs[@]}"; do wait "$j" || bad=1; done
+[ $bad = 0 ] && echo "sound-test: all ${#jobs[@]} passed" || echo "sound-test: FAILED"
+exit $bad

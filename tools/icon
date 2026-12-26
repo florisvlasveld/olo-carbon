@@ -1,0 +1,43 @@
+#!/usr/bin/python3
+"""Draws Carbon's icon: a voice in a blue speech bubble, and before it the same
+in words.
+
+  tools/icon > data/io.github.florisvlasveld.Carbon.svg
+
+It follows docs/ICONS.md of Olo: seen at an angle (the front rises 1 in 4), lit
+from the top left, on the desk with a soft shadow. Olo shows another program's
+icon as this one drawing at every size, from 16 pixels up, so the outline, the
+bars and the lines are thicker than in Olo's own. To see it as Olo draws it, in
+the Olo checkout:
+
+  cargo run -p olo-xdg --example svgicon -- --plain IN.svg OUT.png 16 24 32 64
+"""
+BARS = [(8, 2.2), (14.5, 6), (21, 3.4), (27.5, 7.6), (34, 3)]     # where each bar is, and half its height
+LINES = [(29, 7), (21, 13.8)]                                     # where each line ends, and how low it is
+n = lambda v: f"{v:.2f}".rstrip("0").rstrip(".")
+
+
+def bubble(w, h, r, left, right, x, y):
+    """A bubble's outline, its tail between `left` and `right` pointing at (x, y) under it."""
+    return f"M{r} 0H{w - r}Q{w} 0 {w} {r}V{h - r}Q{w} {h} {w - r} {h}H{right}L{x} {n(h + y)}L{left} {h}H{r}Q0 {h} 0 {h - r}V{r}Q0 0 {r} 0Z"
+
+
+def shade(id, w, h, *stops):
+    return f'<linearGradient id="{id}" x1="0" y1="0" x2="{w}" y2="{h}" gradientUnits="userSpaceOnUse">' + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in stops) + "</linearGradient>"
+
+
+voice, words = bubble(43, 27, 6, 6, 14, 5, 7), bubble(36, 21, 5, 21, 29, 30, 6.5)
+bars = "".join(f'<path stroke="#fff" stroke-width="3.6" stroke-linecap="round" d="M{n(x)} {n(11.5 - h)}V{n(11.5 + h)}"/>' for x, h in BARS)
+lines = "".join(f'<path stroke="#5d6579" stroke-width="3.4" stroke-linecap="round" d="M6.5 {n(y)}H{x}"/>' for x, y in LINES)
+print(f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<!-- Carbon: a voice in a speech bubble, and before it the same in words. -->
+<style>.o{{paint-order:stroke;stroke:#1b1b1f;stroke-width:2.2;stroke-linejoin:round}}</style>
+<defs>
+<radialGradient id="shadow" cx="34" cy="60" r="24" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 52.2) scale(1 .13)"><stop offset="0" stop-opacity=".32"/><stop offset="1" stop-opacity="0"/></radialGradient>
+{shade("blue", 43, 27, (0, "#62b1ff"), (.5, "#2380f4"), (1, "#1259d0"))}
+{shade("white", 36, 21, (0, "#ffffff"), (.6, "#f4f5f9"), (1, "#d9dde8"))}
+</defs>
+<ellipse cx="34" cy="60" rx="24" ry="3.4" fill="url(#shadow)"/>
+<g transform="matrix(1 -.25 0 1 8 18.5)"><path class="o" fill="#0b3f9c" d="{voice}" transform="translate(-3 -2.25)"/><path class="o" fill="url(#blue)" d="{voice}"/>{bars}</g>
+<g transform="matrix(1 -.25 0 1 24 38)"><path class="o" fill="#8d93a3" d="{words}" transform="translate(-2.6 -1.95)"/><path class="o" fill="url(#white)" d="{words}"/>{lines}</g>
+</svg>''')

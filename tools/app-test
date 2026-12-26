@@ -1,0 +1,858 @@
+#!/usr/bin/python3
+"""Tests of the whole program: carbon itself, on headless Olo desktops with
+a sound server without hardware. Each test is a fault a person would meet.
+
+  tools/app-test [--jobs N] [--list] [NAME...]
+
+Run tools/build TAG first, and build Olo's own programs for the desktop in
+the same checkout: cargo build -p app_server -p olo-bus -p olo-session
+-p olo-notifications. Each test has a desktop, a home, a bus and a sound
+server of its own (see tools/desk), so several run at once.
+
+The tests that transcribe use the small local model. It is looked for in
+work/models (docs/HACKING.md says how it gets there). Without it they are
+skipped, and the last line says so.
+
+A wait looks for what should have happened and gives up after its
+deadline. How long something took is never a result.
+"""
+import concurrent.futures, contextlib, importlib.machinery, importlib.util, io, json, os, signal, subprocess, sys, time, traceback
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parents[1]
+loader = importlib.machinery.SourceFileLoader("desk", str(HERE / "tools/desk"))
+desk = importlib.util.module_from_spec(importlib.util.spec_from_loader("desk", loader))
+loader.exec_module(desk)
+MODELS = HERE / "work/models"
+SPEECH = HERE / "core/src/sample.opus"
+ENTER, ESC, SPACE = 28, 1, 57
+
+
+class Skip(Exception):
+    pass
+
+
+class T:
+    """A desktop with Carbon, and what a test asks of it."""
+
+    def __init__(self, name, *start, size="2400x1440", models=False, google=False, real=False):
+        self.name, self.d, self.more = "t-" + name, desk.Desk("t-" + name), {}
+        self.procs = []
+        self.carbon = desk.BIN / "carbon"
+        if not real:
+            # (A release build would meet the real providers. Here nobody
+            # answers, and there are no keys and no login.)
+            no = self.d.dir / "nobody"
+            self.more = {"CARBON_CLOUD": "http://127.0.0.1:9", "CARBON_MODELS": "http://127.0.0.1:9", "CARBON_GOOGLE_LOGIN": str(no / "login.json"), "CARBON_KEYS": str(no / "keys")}
+        if models and not (MODELS / "cohere-transcribe-2.0-nano-Q8_0.gguf").exists():
+            raise Skip
+        start = [*start, *(["--models", MODELS] if models else [])]
+        r = subprocess.run([HERE / "tools/desk", "start", self.name, size, "--light", "--scale", "2", *map(str, start)], capture_output=True, text=True, timeout=90)
+        assert r.returncode == 0, r.stdout + r.stderr
+        kept = json.loads(self.ts("ipc", '{"type":"get_settings"}'))["settings"]
+        kept["keyboard"]["repeat_rate_hz"] = 0
+        self.ts("ipc", json.dumps({"type": "set_settings", "settings": kept}))
+        if google:
+            g = self.d.dir / "google"
+            g.mkdir()
+            self.procs.append(subprocess.Popen([desk.BIN / "examples/standin", g], stdin=subprocess.PIPE))
+            self.wait("the stand-in", lambda: (g / "address").exists() and (g / "address").read_text())
+            self.more |= {"CARBON_CLOUD": (g / "address").read_text(), "CARBON_GOOGLE_LOGIN": str(g / "login.json"), "CARBON_KEYS": str(g / "keys")}
+
+    # What it starts.
+
+    def env(self):
+        return self.d.env() | self.more
+
+    def start(self, *args):
+        log = open(self.d.dir / "carbon.log", "a")
+        p = subprocess.Popen([self.carbon, *args], env=self.env(), stdout=log, stderr=log, stdin=subprocess.DEVNULL, start_new_session=True)
+        self.procs.append(p)
+        return p
+
+    def app(self, *args):
+        p = self.start(*args)
+        self.drawn(self.wait("the window", lambda: self.d.window("Carbon")))
+        return p
+
+    def cli(self, *args, ok=True):
+        r = subprocess.run([self.carbon, *args], env=self.env(), capture_output=True, text=True, timeout=60)
+        assert (r.returncode == 0) == ok, f"{args}: {r.returncode} {r.stdout}{r.stderr}"
+        return (r.stdout + r.stderr).strip()
+
+    def talk(self, to="mic", what=SPEECH):
+        subprocess.run([HERE / "tools/desk", "talk", self.name, what, to], check=True, timeout=30)
+
+    def ts(self, *args):
+        r = desk.ts(args[0], self.name, *args[1:], capture_output=True)
+        assert r.returncode == 0, r.stdout + r.stderr
+        assert args[0] != "ipc" or json.loads(r.stdout).get("type") != "error", f"{args[1:]}: {r.stdout}"
+        return r.stdout
+
+    # What it sees.
+
+    def wait(self, what, read, seconds=20):
+        end = time.monotonic() + seconds
+        while time.monotonic() < end:
+            with contextlib.suppress(OSError, StopIteration, ValueError):
+                if found := read():
+                    return found
+            time.sleep(0.05)
+        raise AssertionError(f"{what} didn't come")
+
+    def nodes(self, title="Carbon"):
+        w = self.d.window(title)
+        return [n for t in self.d.ask(w["pid"], {"tree": True}) if t["title"] == w["title"] for n in t["nodes"]] if w else []
+
+    def node(self, role, name, title="Carbon"):
+        return next((n for n in self.nodes(title) if n["role"] == role and name in (n.get("name") or "")), None)
+
+    def text(self, title="Carbon"):
+        return "\n".join(f"{n.get('name') or ''} {n.get('value') or ''}" for n in self.nodes(title))
+
+    def sees(self, *words, title="Carbon", seconds=20):
+        for said in words:
+            self.wait(f"“{said}”", lambda: said in self.text(title), seconds)
+
+    def misses(self, said, title="Carbon"):
+        self.wait(f"an end to “{said}”", lambda: said not in self.text(title))
+
+    def recordings(self):
+        return [l.split("\t") for l in self.cli("--list").splitlines()]
+
+    def folder(self):
+        return Path(self.env()["XDG_DATA_HOME"]) / "carbon"
+
+    def written(self):
+        """The transcripts in the person's folder."""
+        return {p.name: p.read_text() for p in (Path(self.env()["HOME"]) / "Documents/Carbon").glob("*.md")}
+
+    def service(self):
+        return self.wait("the service", lambda: self.d.services())
+
+    # What a person does.
+
+    def do(self, command, title="Carbon", ok=True):
+        w = self.wait("the window", lambda: self.d.window(title))
+        r = self.d.ask(w["pid"], {"invoke_in": {"surface": w["surface"], "command": command}})
+        assert r.get("ok") or not ok, f"{command}: {r}"
+        return r
+
+    def drawn(self, w):
+        """A window answers before its first picture is on the screen, and a
+        click then goes past it."""
+        self.wait("the window's picture", lambda: self.d.ask(w["pid"], {"window_picture": w["surface"]}).get("ready"))
+
+    def press(self, role, name, title="Carbon"):
+        last = [None]
+        def still():
+            n = self.node(role, name, title)
+            same, last[0] = n and last[0] and (n["x"], n["y"]) == (last[0]["x"], last[0]["y"]), n
+            time.sleep(0.08)
+            return n if same else None
+        n = self.wait(f"{role} {name}", still)
+        w = self.d.window(title)
+        self.drawn(w)
+        self.ts("ipc", json.dumps({"type": "activate", "id": w["id"]}))
+        self.wait("the window in front", lambda: self.d.window(title)["focused"])
+        c = next(v for v in json.loads(self.ts("ipc", '{"type":"list_windows"}'))["windows"] if v["id"] == w["id"])["content"]
+        self.ts("click", c["x"] + n["x"] + n["width"] / 2, c["y"] + n["y"] + n["height"] / 2)
+
+    def close(self, title="Carbon"):
+        self.ts("ipc", json.dumps({"type": "close", "id": self.d.window(title)["id"]}))
+
+    def key(self, *codes):
+        self.ts("key", *codes)
+
+    def notifications(self):
+        bus = self.env()["DBUS_SESSION_BUS_ADDRESS"]
+        self.ts("run", desk.BIN / "olo-notifications", "--bus", bus)
+        self.wait("the notification server", lambda: self.noted() is not None)
+
+    def noted(self):
+        r = subprocess.run([desk.BIN / "olo-notifications", "--bus", self.env()["DBUS_SESSION_BUS_ADDRESS"], "--list", "--json"], env=self.env(), capture_output=True, text=True, timeout=20)
+        with contextlib.suppress(ValueError):
+            return json.loads(r.stdout)["notifications"]
+        return None
+
+    def note(self, title):
+        return self.wait(f"the notification “{title}”", lambda: next((n for n in self.noted() if title in n["summary"]), None), 40)
+
+    def answer(self, note, word):
+        key = next(k for k, said in note["actions"] if said == word)
+        subprocess.run([desk.BIN / "olo-notifications", "--bus", self.env()["DBUS_SESSION_BUS_ADDRESS"], "--invoke", str(note["id"]), key], env=self.env(), capture_output=True, timeout=20, check=True)
+
+    # Calls: programs that listen and are heard, as Chrome does it.
+
+    def calls(self, pid=4242, listens=True, heard=True):
+        """A call begins in Google Chrome. Gives what ends it."""
+        def stream(kind, name, file):
+            p = subprocess.Popen(["pacat", f"--{kind}", f"--client-name={name}", f"--property=application.process.id={pid}", "--raw", file], env=self.env(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            self.procs.append(p)
+            return p
+        on = [stream("record", "Google Chrome input", "/dev/null")] if listens else []
+        on += [stream("playback", "Google Chrome", "/dev/zero")] if heard else []
+        return lambda: [p.kill() for p in on]
+
+    def pactl(self, *args):
+        return subprocess.run(["pactl", *args], env=self.env(), capture_output=True, text=True, timeout=20, check=True).stdout.strip()
+
+    def plug(self, name, label):
+        """A second microphone. What has to be taken away to unplug it."""
+        sink = self.pactl("load-module", "module-null-sink", f"sink_name={name}-in")
+        source = self.pactl("load-module", "module-remap-source", f"source_name={name}", f"master={name}-in.monitor", "source_properties=device.description=" + label.replace(" ", "\\ "))
+        return source, sink
+
+    def sources(self):
+        """The microphones that Carbon records now."""
+        names = {l.split("\t")[0]: l.split("\t")[1] for l in self.pactl("list", "short", "sources").splitlines()}
+        out = json.loads(self.pactl("--format=json", "list", "source-outputs") or "[]")
+        return [names.get(str(o["source"])) for o in out if "your microphone" in json.dumps(o["properties"])]
+
+    def menus(self):
+        r = subprocess.run([HERE / "tools/desk", "menus", self.name], capture_output=True, text=True, timeout=30)
+        return r.stdout
+
+    def calendar(self, title, began=2, minutes=30, guests=()):
+        """A Datebook that has one meeting, which began so many minutes ago."""
+        def at(m):
+            return time.strftime("%Y-%m-%dT%H:%M:%S+00:00[UTC]", time.gmtime(time.time() + m * 60))
+        people = [{"address": f"{g.split()[0].lower()}@example.com", "name": g, "reply": "yes"} for g in guests]
+        event = {"key": "k", "title": title, "account": "me@example.com", "calendar": "Work", "start": at(-began), "end": at(minutes - began), "all_day": False, "video": "https://meet.example/abc", "guests": people}
+        program = Path(self.env()["HOME"]) / ".local/bin/datebook"
+        program.parent.mkdir(parents=True, exist_ok=True)
+        program.write_text(f"#!/bin/sh\n[ \"$*\" = --print ] || exit 1\ncat <<'END'\n{json.dumps([event])}\nEND\n")
+        program.chmod(0o755)
+
+    def gone(self, title):
+        """No notification says this any more."""
+        self.wait(f"an end to the notification “{title}”", lambda: not any(title in n["summary"] and n["live"] for n in self.noted()), 40)
+
+    def asked(self, title):
+        return self.wait(f"the question “{title}”", lambda: next((n for n in self.noted() if title in n["summary"] and n["live"]), None), 40)
+
+    def wakes(self, pids):
+        """How often these programs woke up until now."""
+        n = 0
+        for pid in pids:
+            for task in Path(f"/proc/{pid}/task").iterdir():
+                with contextlib.suppress(OSError):
+                    n += next(int(l.split()[1]) for l in (task / "status").read_text().splitlines() if l.startswith("voluntary"))
+        return n
+
+    def end(self):
+        subprocess.run([HERE / "tools/desk", "stop", self.name], capture_output=True, timeout=60)
+        for p in self.procs:
+            with contextlib.suppress(ProcessLookupError):
+                p.kill()
+            p.wait(10)
+
+
+TESTS = {}
+
+
+def test(f):
+    TESTS[f.__name__.replace("_", "-")] = f
+    return f
+
+
+@test
+def a_call_becomes_a_transcript():
+    """From the button to the file in the folder, with a notification."""
+    t = yield T("call", "--local", models=True)
+    t.notifications()
+    t.app()
+    t.press("Button", "Record a Call")
+    t.sees("Stop", "The transcript is made after you stop")
+    t.talk("mic")
+    t.talk("call")
+    id = t.wait("the recording", lambda: next(r[0] for r in t.recordings() if r[2] == "recording"))
+    t.wait("ten seconds of it", lambda: int(t.cli("--status").split()[2].split(":")[1]) >= 10)
+    t.close()
+    t.cli("--stop")
+    n = t.note("Meeting")
+    assert "ready" in n["text"], n
+    text = t.cli("--print", id)
+    assert "\nMe: " in text and "\nSpeaker 1: " in text, text
+    assert text in [w.strip() for w in t.written().values()]
+    # (Its button opens the window on this one.)
+    t.answer(n, "Show")
+    t.sees("Transcribe Again", next(l for l in text.splitlines() if l.startswith("Me: "))[4:30])
+
+
+@test
+def a_call_is_asked_about_and_ends_its_recording():
+    t = yield T("asks", "--empty")
+    t.notifications()
+    t.calendar("Weekly Standup", guests=["Mona Visser"])
+    t.start("--service")
+    t.wait("the service", t.service)
+    ends = t.calls()
+    n = t.asked("“Weekly Standup” has started")
+    assert "up to you" in n["text"], n
+    assert not t.recordings(), "it records without an answer"
+    t.answer(n, "Record")
+    t.wait("the recording", lambda: [r[2:] for r in t.recordings()] == [["recording", "Weekly Standup"]])
+    t.gone("has started")
+    r = json.loads(next((t.folder() / "recordings").glob("*/recording.json")).read_text())
+    assert r["guests"] == ["Mona Visser"], r
+    ends()
+    # It counts down, and ends by itself.
+    said = set()
+    def over():
+        said.update(n["text"] for n in t.noted() if n["summary"] == "The call is over" and n["live"])
+        return t.recordings()[0][2] == "no transcript"
+    t.wait("the end", over, 40)
+    assert len(said) > 3 and all(s.startswith("The recording stops in ") for s in said), said
+    t.gone("The call is over")
+    # The call comes back, and goes on in the same recording.
+    long = t.recordings()[0][1]
+    t.calls()
+    t.answer(t.asked("“Weekly Standup” goes on"), "Go On")
+    t.wait("the same recording", lambda: [r[2] for r in t.recordings()] == ["recording"])
+    t.wait("more of it", lambda: (now := t.cli("--status").split())[0] == "recording" and now[2] > long)
+
+
+@test
+def a_call_can_be_refused_and_a_recording_kept():
+    t = yield T("keeps", "--empty")
+    t.notifications()
+    t.start("--service")
+    t.wait("the service", t.service)
+    ends = t.calls()
+    t.answer(t.asked("A call in Google Chrome"), "Not Now")
+    t.gone("A call in")
+    time.sleep(7)
+    assert not t.recordings() and not any(n["live"] for n in t.noted())
+    ends()
+    time.sleep(3)
+    ends = t.calls()
+    t.answer(t.asked("A call in Google Chrome"), "Record")
+    t.wait("the recording", lambda: t.recordings())
+    ends()
+    t.answer(t.asked("The call is over"), "Keep Recording")
+    t.gone("The call is over")
+    time.sleep(12)
+    assert t.recordings()[0][2] == "recording", t.recordings()
+
+
+@test
+def the_next_meeting_gets_a_recording_of_its_own():
+    t = yield T("next", "--empty")
+    t.notifications()
+    t.calendar("Weekly Standup")
+    t.start("--service")
+    t.wait("the service", t.service)
+    ends = t.calls()
+    t.answer(t.asked("has started"), "Record")
+    t.wait("the recording", lambda: t.recordings())
+    ends()
+    t.asked("The call is over")
+    t.calendar("Roadmap")
+    ends = t.calls()
+    t.answer(t.asked("Is this another meeting?"), "New Recording")
+    t.wait("the second", lambda: [r[2:] for r in t.recordings()] == [["recording", "Roadmap"], ["no transcript", "Weekly Standup"]])
+    t.gone("another meeting")
+    # Of another meeting there is nothing to go on with, and the person knows
+    # by now that telling the others is up to them.
+    t.cli("--stop")
+    ends()
+    t.calendar("Interview")
+    time.sleep(3)
+    t.calls()
+    assert t.asked("“Interview” has started")["text"] == "Record it?"
+
+
+@test
+def nothing_is_asked_when_that_is_off():
+    t = yield T("off", "--empty")
+    t.notifications()
+    t.app()
+    t.calendar("Weekly Standup", guests=["Mona Visser"])
+    t.do("ask")
+    t.wait("the setting", lambda: '"ask": false' in (Path(t.env()["XDG_CONFIG_HOME"]) / "carbon/settings.json").read_text())
+    t.calls()
+    time.sleep(8)
+    assert not t.noted(), t.noted()
+    # By hand it still gets the title from the calendar.
+    t.press("Button", "Record a Call")
+    t.wait("the title", lambda: [r[3] for r in t.recordings()] == ["Weekly Standup"])
+
+
+@test
+def other_recordings_can_be_read_while_one_is_made():
+    t = yield T("read", "--local")
+    t.app()
+    t.do("record")
+    t.sees("Stop", "The transcript is made after you stop")
+    t.press("Row", "Architecture Review")
+    t.sees("Ik bel ze vanmiddag.", "Stop")
+    # (Its sound would end up in the new recording.)
+    assert t.node("Button", "Play").get("enabled") is False
+    t.do("play", ok=False)
+    assert not t.node("Button", "Stop  ")
+    t.close()
+    t.wait("the window gone", lambda: not t.d.windows())
+    was = t.cli("--status")
+    t.wait("it goes on", lambda: t.cli("--status").startswith("recording") and t.cli("--status") != was)
+    t.cli("--stop")
+    assert t.recordings()[0][2] == "no transcript" and len(t.recordings()) == 7
+
+
+@test
+def your_voice_is_learnt_and_forgotten():
+    t = yield T("voice", "--local", models=True)
+    t.app()
+    t.do("voice")
+    t.sees("doesn’t know your voice", "256 numbers", title="Your Voice")
+    kept = t.folder() / "voice.json"
+    alone = t.d.dir / "alone.opus"
+    subprocess.run([desk.BIN / "examples/speech", alone], check=True, timeout=30)
+    t.press("Button", "Talk for 30 Seconds", title="Your Voice")
+    t.sees("Carbon is listening", "Goedemorgen allemaal", "of 30 seconds", title="Your Voice")
+    t.talk("mic", alone)
+    t.sees("Carbon knows your voice", "You talked for it", title="Your Voice", seconds=60)
+    v = json.loads(kept.read_text())
+    assert len(v["print"]) == 256 and kept.stat().st_mode & 0o77 == 0, (v, oct(kept.stat().st_mode))
+    assert not (t.folder() / "voice").exists(), "what was said is still there"
+    t.press("Button", "Forget It", title="Your Voice")
+    t.sees("doesn’t know your voice", title="Your Voice")
+    assert not kept.exists()
+
+
+@test
+def one_voice_among_several_isnt_guessed():
+    t = yield T("several", "--local", models=True)
+    t.app()
+    t.do("voice")
+    t.press("Button", "Talk for 30 Seconds", title="Your Voice")
+    t.sees("Carbon is listening", title="Your Voice")
+    # (The sample is of several people in turn.)
+    t.talk("mic")
+    t.sees("heard more than one voice", "doesn’t know your voice", title="Your Voice", seconds=60)
+    assert not (t.folder() / "voice.json").exists()
+
+
+@test
+def a_voice_that_says_nothing_isnt_learnt():
+    t = yield T("mute", "--local", models=True)
+    t.app()
+    t.do("voice")
+    t.press("Button", "Talk for 30 Seconds", title="Your Voice")
+    t.sees("heard too little of you", "doesn’t know your voice", title="Your Voice", seconds=60)
+    # Closing the window ends the listening, whichever way it closes.
+    for close in (lambda: t.key(ESC), lambda: t.close("Your Voice")):
+        t.press("Button", "Talk for 30 Seconds", title="Your Voice")
+        t.sees("Carbon is listening", title="Your Voice")
+        assert (t.folder() / "voice").exists()
+        close()
+        t.wait("the window to close", lambda: not t.d.window("Your Voice"))
+        t.wait("the end of it", lambda: not (t.folder() / "voice").exists(), 5)
+        t.do("voice")
+        t.sees("doesn’t know your voice", title="Your Voice")
+    assert not (t.folder() / "voice.json").exists()
+
+
+@test
+def me_in_a_room_can_be_remembered():
+    t = yield T("me", "--local", "--room")
+    t.app()
+    t.press("Label", "Speaker 4")
+    t.wait("the form", lambda: t.d.window("Who Is This?"))
+    t.press("Button", "Me", title="Who Is This?")
+    t.wait("the question", lambda: any("Remember your voice?" in t.text(w["title"]) for w in t.d.windows()))
+    t.misses("Speaker 4")
+    alert = next(w["title"] for w in t.d.windows() if "Remember your voice?" in t.text(w["title"]))
+    t.press("Button", "Remember It", title=alert)
+    # (There is no model on this desktop, and nowhere to get one.)
+    t.sees("The model couldn’t be downloaded", title="Your Voice")
+    t.press("Button", "Learn from a Call", title="Your Voice")
+    t.sees("The model that knows voices comes first", title="Your Voice")
+    t.sees("The model couldn’t be downloaded", title="Your Voice")
+    # "Me" is taken now, so nobody else is offered it.
+    t.press("Label", "Speaker 1")
+    t.wait("the form", lambda: t.d.window("Who Is This?"))
+    t.sees("Sanne de Wit", title="Who Is This?")
+    assert not t.node("Button", "Me", "Who Is This?")
+
+
+@test
+def another_microphone_can_be_chosen():
+    t = yield T("mics", "--empty")
+    t.notifications()
+    plugged = t.plug("desk", "Desk")
+    t.app()
+    t.wait("both microphones in the menu", lambda: "mic:desk" in t.menus() and "mic:mic" in t.menus())
+    t.do("mic:desk")
+    # (Olo takes the speakers' sound out of its own microphone only.)
+    t.sees("not out of “Desk”", title="Wear")
+    t.press("Button", "OK", title="Wear")
+    t.do("room")
+    t.wait("the recording", t.recordings)
+    t.wait("the chosen one", lambda: t.sources() == ["desk"])
+    # Another one while it records, and back.
+    t.do("mic:")
+    t.wait("Olo's own", lambda: t.sources() == ["mic"])
+    t.do("mic:desk")
+    t.wait("the chosen one", lambda: t.sources() == ["desk"])
+    t.press("Button", "OK", title="Wear")
+    # It is pulled out: the other one goes on, and that is told.
+    for m in plugged:
+        t.pactl("unload-module", m)
+    said = "The microphone you chose isn’t connected"
+    t.wait("a word about it", lambda: any(n["summary"] == said for n in t.noted()))
+    t.wait("the one that stands in", lambda: t.sources() == ["mic"])
+    t.sees("isn’t connected")
+    t.plug("desk", "Desk")
+    t.wait("the chosen one again", lambda: t.sources() == ["desk"])
+    t.gone(said)
+    t.misses("isn’t connected")
+    t.do("stop")
+    t.wait("the end", lambda: t.recordings()[0][2] != "recording")
+
+
+@test
+def a_crash_loses_no_recording():
+    t = yield T("crash", "--local")
+    t.notifications()
+    id = t.cli("--record", "Overleg")
+    t.wait("six seconds of it", lambda: t.cli("--status").split()[2] >= "0:06")
+    for pid in t.service():
+        os.kill(pid, signal.SIGKILL)
+    t.wait("the end of it", lambda: not t.d.services())
+    t.app()
+    n = t.note("cut off")
+    assert "“Overleg”" in n["text"], n
+    t.sees("Overleg")
+    r = next(r for r in t.recordings() if r[0] == id)
+    assert r[2] == "no transcript" and r[1] >= "0:04", r
+
+
+@test
+def a_speaker_gets_a_name_everywhere():
+    t = yield T("name", "--local")
+    t.app()
+    t.sees("Speaker 1", "gefixt")
+    t.press("Label", "Speaker 1")
+    t.wait("the form", lambda: t.d.window("Who Is This?"))
+    t.drawn(t.d.window("Who Is This?"))
+    # Who was invited is on offer.
+    t.sees("Sanne de Wit", "Tom Bakker", title="Who Is This?")
+    t.ts("type", "Sanne")
+    t.misses("Tom Bakker", title="Who Is This?")
+    t.key(ENTER)
+    t.misses("Speaker 1")
+    t.sees("Sanne")
+    text = next(w for n, w in t.written().items() if "Weekly Standup" in n)
+    assert "\nSanne: Yes. The release" in text and "Speaker 1" not in text, text
+    t.press("Label", "Speaker 2")
+    t.wait("the form", lambda: t.d.window("Who Is This?"))
+    t.press("Button", "Tom Bakker", title="Who Is This?")
+    t.misses("Speaker 2")
+    t.wait("the name in the file", lambda: "\nTom Bakker: " in next(w for n, w in t.written().items() if "Weekly Standup" in n))
+
+
+@test
+def the_limit_is_asked_about_and_the_cost_kept():
+    t = yield T("limit", "--google", models=True, google=True)
+    t.app()
+    t.do("costs")
+    t.sees("of your limit of $20.00", title="Costs")
+    t.press("TextInput", "Limit", title="Costs")
+    t.key(29, 30)
+    t.ts("type", "1")
+    t.sees("of your limit of $1.00", title="Costs")
+    kept = Path(t.env()["XDG_CONFIG_HOME"]) / "carbon/settings.json"
+    t.wait("the limit kept", lambda: json.loads(kept.read_text())["limit"] == 1)
+    id, *_, title = t.recordings()[2]
+    assert title == "Koffie met Sanne"
+    assert "your limit is $1.00" in t.cli("--transcribe", id, ok=False)
+    # (That window stays over the one it was opened from.)
+    t.do("close", title="Costs")
+    t.wait("it closed", lambda: not t.d.window("Costs"))
+    t.press("Row", "Koffie met Sanne")
+    t.press("Button", "Transcribe")
+    t.wait("the question", lambda: any("would pass your limit" in t.text(w["title"]) for w in t.d.windows()))
+    alert = next(w["title"] for w in t.d.windows() if "would pass your limit" in t.text(w["title"]))
+    t.press("Button", "Transcribe Anyway", title=alert)
+    t.wait("the transcript", lambda: next(r for r in t.recordings() if r[0] == id)[2] == "transcribed", 40)
+    assert ",Koffie met Sanne,Google Transcribe 1," in t.cli("--costs")
+    t.do("costs")
+    t.sees("Koffie met Sanne", title="Costs")
+
+
+@test
+def a_provider_is_set_up_with_a_key():
+    t = yield T("set-up", "--google", models=True, google=True)
+    keys, key = t.d.dir / "google/keys", (t.d.dir / "google/key").read_text()
+    window = "Set Up Deepgram"
+    t.app()
+    t.do("models")
+    # The warning is there in full for the model that is chosen.
+    full = "It trains on your sound unless you switch that off"
+    t.sees("May train on your sound", title="Models")
+    assert full not in t.text("Models")
+    t.press("RadioButton", "ElevenLabs Scribe v3", title="Models")
+    t.sees("ElevenLabs trains on your sound unless you switch that off", title="Set Up ElevenLabs")
+    t.do("close", title="Set Up ElevenLabs")
+    t.sees(full, title="Models")
+    # Choosing one that knows nobody yet asks for the key.
+    t.press("RadioButton", "Deepgram Nova-3", title="Models")
+    t.misses(full, title="Models")
+    t.sees("Carbon tells it with every request", title=window)
+    t.press("TextInput", "Key", title=window)
+    t.ts("type", "another-key")
+    t.press("Button", "Save", title=window)
+    t.sees("doesn’t accept the key", title=window)
+    assert not (keys / "deepgram").exists()
+    t.press("TextInput", "Key", title=window)
+    t.key(29, 30)
+    t.ts("type", key)
+    assert key not in t.text(window), "a key is never shown"
+    t.press("Button", "Save", title=window)
+    t.wait("the window closed", lambda: not t.d.window(window))
+    assert (keys / "deepgram").read_text() == key and (keys / "deepgram").stat().st_mode & 0o777 == 0o600
+    t.wait("the row that knows", lambda: t.text("Models").count("Set Up…") == 3)
+    # It transcribes, and is paid.
+    id = t.recordings()[2][0]
+    t.cli("--transcribe", id)
+    t.wait("the transcript", lambda: next(r for r in t.recordings() if r[0] == id)[2] == "transcribed", 40)
+    assert ",Deepgram Nova-3," in t.cli("--costs")
+    # The key is in no file but its own.
+    home = Path(t.env()["HOME"])
+    held = [f for f in [*home.rglob("*"), t.d.dir / "carbon.log"] if f.is_file() and key.encode() in f.read_bytes()]
+    assert not held, held
+    # And it can be removed.
+    t.do("set-up:deepgram")
+    t.press("Button", "Remove", title=window)
+    t.wait("the key to be gone", lambda: not (keys / "deepgram").exists())
+    t.wait("the row that knows it", lambda: t.text("Models").count("Set Up…") == 4)
+    # Azure needs a name too, and the key goes nowhere else.
+    t.do("set-up:azure")
+    window = "Set Up Azure"
+    t.press("TextInput", "Speech resource", title=window)
+    t.ts("type", "my-speech.example.com")
+    t.press("TextInput", "Key", title=window)
+    t.ts("type", key)
+    t.press("Button", "Save", title=window)
+    t.sees("isn’t the name of a resource", title=window)
+    t.press("TextInput", "Speech resource", title=window)
+    t.key(29, 30)
+    t.ts("type", "my-speech")
+    t.press("Button", "Save", title=window)
+    t.wait("the window closed", lambda: not t.d.window(window))
+    kept = json.loads((Path(t.env()["XDG_CONFIG_HOME"]) / "carbon/settings.json").read_text())
+    assert kept["azure_resource"] == "my-speech"
+
+
+@test
+def two_transcripts_wait_for_a_choice():
+    t = yield T("two", "--local", "--second")
+    t.app()
+    t.sees("There are two transcripts", "Keep Cohere Transcribe 2 Nano")
+    t.press("Button", "Keep Google Transcribe 1")
+    t.misses("There are two transcripts")
+    assert "Transcribed with: Google Transcribe 1" in t.cli("--print", t.recordings()[0][0])
+
+
+@test
+def deleting_asks_first():
+    t = yield T("delete", "--local")
+    t.app()
+    id = t.recordings()[0][0]
+    t.do("delete")
+    ask = lambda: next((w["title"] for w in t.d.windows() if "Delete this recording?" in t.text(w["title"])), None)
+    t.press("Button", "Cancel", title=t.wait("the question", ask))
+    t.wait("no question", lambda: not ask())
+    assert t.recordings()[0][0] == id
+    t.do("delete")
+    t.press("Button", "Delete", title=t.wait("the question", ask))
+    t.wait("it gone", lambda: all(r[0] != id for r in t.recordings()))
+    t.misses("Weekly Standup")
+    # (The one after it is shown. The file is the person's.)
+    t.sees("Transcribe Again")
+    assert any("Weekly Standup" in n for n in t.written())
+
+
+@test
+def a_line_plays_from_its_place():
+    t = yield T("play", "--local")
+    t.app()
+    t.press("Label", "vertalingen voor het onboarding-scherm")
+    t.wait("the sound", lambda: t.node("Button", "Stop  0:1") or t.node("Button", "Stop  0:2"))
+    t.key(SPACE)
+    t.wait("silence", lambda: t.node("Button", "Play"))
+    t.key(SPACE)
+    t.wait("it from the beginning", lambda: t.node("Button", "Stop  0:0"))
+    t.do("record")
+    t.wait("silence", lambda: not t.node("Button", "Stop  "))
+    t.cli("--stop")
+
+
+@test
+def a_service_that_ends_is_started_again():
+    t = yield T("again", "--local")
+    t.app()
+    [pid] = t.service()
+    os.kill(pid, signal.SIGKILL)
+    t.wait("another one", lambda: t.d.services() not in ([], [pid]))
+    t.do("record")
+    t.sees("Stop")
+    t.cli("--stop")
+    assert len(t.service()) == 1
+
+
+@test
+def two_starts_make_one_service():
+    t = yield T("one", "--empty")
+    asks = [t.start("--status") for _ in range(6)]
+    assert [p.wait(30) for p in asks] == [0] * 6
+    assert len(t.service()) == 1
+    t.app()
+    t.sees("No recordings yet")
+    # (Who has chosen no languages sees how good the models are all the same.)
+    t.do("models")
+    t.sees("Until you choose, the dots under Quality are for", "English", title="Models")
+
+
+@test
+def an_update_waits_for_the_recording():
+    """Installed, updated in the middle of a recording, and removed."""
+    t = yield T("update", "--empty")
+    home = Path(t.env()["HOME"])
+    assert home.is_relative_to(t.d.dir) and home != Path.home(), home
+    # (Packed as a release is, but not as small.)
+    out = t.d.dir / "packed"
+    packed = subprocess.run([HERE / "tools/package", desk.BIN, desk.TREE, "v0-1", "test", out], capture_output=True, text=True, timeout=120, env=os.environ | {"ZSTD_LEVEL": "1"})
+    assert packed.returncode == 0, packed.stderr
+    subprocess.run(["tar", "-xf", packed.stdout.strip(), "-C", out], check=True, timeout=60)
+    script = lambda name: subprocess.run([out / "carbon" / name], env=t.env(), check=True, capture_output=True, text=True, timeout=60).stdout
+    assert "Carbon is installed" in script("install.sh")
+    carbon = home / ".local/bin/carbon"
+    entry = (home / ".local/share/applications/io.github.florisvlasveld.Carbon.desktop").read_text()
+    assert f"Exec={carbon}\n" in entry, entry
+    ask = lambda *a: subprocess.run([carbon, *a], env=t.env(), check=True, capture_output=True, text=True, timeout=30).stdout.strip()
+    ask("--record", "Overleg")
+    t.wait("two seconds of it", lambda: ask("--status").split()[2] >= "0:02")
+    [pid] = t.d.services()
+    program = lambda: os.readlink(f"/proc/{pid}/exe")
+    assert program() == str(carbon), program()
+    assert "still the old version" in script("install.sh")
+    # The old one goes on recording. After that the new one takes over.
+    t.wait("two seconds more", lambda: ask("--status").split()[2] >= "0:05")
+    assert t.d.services() == [pid] and program().endswith(" (deleted)"), program()
+    ask("--stop")
+    t.wait("the new version", lambda: program() == str(carbon))
+    [r] = [l.split("\t") for l in ask("--list").splitlines()]
+    assert r[1] >= "0:05" and "Overleg" in r, r
+    item = Path(t.env()["XDG_CONFIG_HOME"]) / "autostart/io.github.florisvlasveld.Carbon.Service.desktop"
+    assert str(carbon) in item.read_text()
+    said = script("uninstall.sh")
+    assert "Recordings and models are still in" in said, said
+    assert not carbon.exists() and not item.exists() and list((t.folder() / "recordings").iterdir())
+    t.wait("the end of the service", lambda: not t.d.services())
+
+
+@test
+def at_rest_nothing_runs():
+    t = yield T("rest", "--google")
+    p = t.app()
+    t.sees("Transcribe Again")
+    pids = [p.pid, *t.service()]
+    # (What it still does after its start may take a moment.)
+    def rests():
+        was = t.wakes(pids)
+        time.sleep(3)
+        return t.wakes(pids) - was <= 4
+    t.wait("rest", rests, 40)
+
+
+@test
+def lines_never_overlap_at_any_width():
+    t = yield T("widths", "--local")
+    t.app()
+    t.sees("gefixt")
+    content = lambda: next(v for v in json.loads(t.ts("ipc", '{"type":"list_windows"}'))["windows"] if v["title"] == "Carbon")["content"]
+    t.drawn(t.d.window())
+    widths = set()
+    for _ in range(14):
+        c = content()
+        said = [n for n in t.nodes() if n["role"] == "Label" and n["x"] > 280 and n["y"] > 150 and n["width"] > 1]
+        said.sort(key=lambda n: (n["y"], n["x"]))
+        for a in said:
+            for b in said:
+                over = a["y"] + 1 < b["y"] < a["y"] + a["height"] - 1 and a["x"] < b["x"] + b["width"] and b["x"] < a["x"] + a["width"]
+                assert not over, (c["width"], a["name"], a["y"], a["height"], b["name"], b["y"])
+        widths.add(c["width"])
+        x, y = c["x"] + c["width"] + 3, c["y"] + c["height"] + 3
+        t.ts("drag", x, y, x - 9, y)
+        t.wait("a narrower window", lambda: content()["width"] < c["width"])
+        t.drawn(t.d.window())
+    assert len(widths) == 14, widths
+
+
+@test
+def a_small_window_shows_the_list_or_the_page():
+    t = yield T("small", "--local", size="900x600")
+    t.app()
+    t.press("Row", "Architecture Review")
+    t.key(ENTER)
+    t.sees("Transcribe Again", "Architecture Review")
+    t.wait("the page alone", lambda: not t.node("Row", "Weekly Standup"))
+    t.press("Button", "Recordings")
+    t.wait("the list alone", lambda: t.node("Row", "Weekly Standup") and not t.node("Button", "Transcribe Again"))
+
+
+def run(name):
+    out, t = io.StringIO(), None
+    try:
+        g = TESTS[name]()
+        t = next(g)
+        with contextlib.suppress(StopIteration):
+            g.send(t)
+        return name, None
+    except Skip:
+        return name, "skipped"
+    except BaseException:
+        traceback.print_exc(file=out)
+        if t:
+            with contextlib.suppress(Exception):
+                shot = HERE / "work" / f"app-test-{name}.png"
+                t.ts("shot", shot)
+                print(f"picture: {shot}", file=out)
+                for w in t.d.windows():
+                    print(f"“{w['title']}”:\n" + t.text(w["title"])[:1500], file=out)
+            with contextlib.suppress(Exception):
+                print("the log:\n" + "\n".join((t.d.dir / "carbon.log").read_text().splitlines()[-8:]), file=out)
+        return name, out.getvalue()
+    finally:
+        if t:
+            t.end()
+
+
+def main():
+    args = sys.argv[1:]
+    if "-h" in args or "--help" in args:
+        sys.exit(__doc__)
+    if "--list" in args:
+        return print("\n".join(TESTS))
+    jobs = 4
+    if "--jobs" in args:
+        i = args.index("--jobs")
+        jobs = int(args[i + 1])
+        del args[i : i + 2]
+    if wrong := [a for a in args if a not in TESTS]:
+        sys.exit(f"app-test: no test is called {', '.join(wrong)}")
+    failed = skipped = 0
+    with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
+        for r in concurrent.futures.as_completed([pool.submit(run, n) for n in args or TESTS]):
+            name, why = r.result()
+            skipped += why == "skipped"
+            failed += why not in (None, "skipped")
+            print({None: "ok      ", "skipped": "skipped "}.get(why, "FAILED  ") + name + ("" if why in (None, "skipped") else f"\n{why}"), flush=True)
+    print(f"{len(args or TESTS) - failed - skipped} passed, {failed} failed" + (f", {skipped} skipped: there is no model in {MODELS}" if skipped else ""))
+    sys.exit(failed > 0)
+
+
+if __name__ == "__main__":
+    main()

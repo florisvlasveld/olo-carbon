@@ -1,0 +1,116 @@
+#!/usr/bin/python3
+"""Tries a release as a person would get it, on a test desktop.
+
+  tools/release-test ARCHIVE.tar.zst
+
+It unpacks the archive, installs it in the desktop's own home, opens Carbon,
+downloads Cohere Transcribe 2 Nano from its real address (640 MB with the two
+models it needs), records the public sentences of core/src/sample.opus as both
+sides of a call, and reads the transcript. Then it lets Carbon learn the voice of
+one of the three people in it (27 MB more), records them all in a room, and sees
+that this one is "Me". A debug build refuses real addresses, so tools/app-test can't
+try the downloads.
+
+To try it on another Olo than it was built for, name that one's target folder,
+which is only read:
+
+  CARGO_TARGET_DIR=~/Projects/olo/target TSESSION_PROFILE=release tools/release-test ARCHIVE
+
+It never signs in to Google, and nothing is sent anywhere.
+"""
+import importlib.machinery, importlib.util, os, shutil, subprocess, sys, time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent.parent
+loader = importlib.machinery.SourceFileLoader("app_test", str(HERE / "tools/app-test"))
+sys.dont_write_bytecode = True
+tests = importlib.util.module_from_spec(importlib.util.spec_from_loader("app_test", loader))
+loader.exec_module(tests)
+# (With the desktop of another Olo, its pictures have another name.)
+WITH = "-other" if os.environ.get("CARGO_TARGET_DIR") else ""
+NANO = "Cohere Transcribe 2 Nano"
+
+
+def first_use(archive):
+    t = yield tests.T(f"release-{os.getpid()}", "--empty", real=True)
+    env = t.env()
+    home = Path(env["HOME"])
+    assert home.is_relative_to(t.d.dir) and home != Path.home(), home
+    subprocess.run(["tar", "-xf", archive, "-C", t.d.dir], check=True, timeout=60)
+    folder = t.d.dir / "carbon"
+    print((folder / "BUILT-FOR").read_text().strip(), flush=True)
+    subprocess.run([folder / "install.sh"], env=env, check=True, capture_output=True, timeout=60)
+    t.carbon = home / ".local/bin/carbon"
+    print(t.cli("--version"), flush=True)
+    t.app()
+    t.sees("No recordings yet")
+    t.do("models")
+    t.sees(NANO, "Until you choose", title="Models")
+    t.drawn(t.d.window("Models"))
+    # The Download button beside the model's name.
+    def button():
+        nodes = t.nodes("Models")
+        name = next(n for n in nodes if n["role"] == "RadioButton" and n.get("name") == NANO)
+        return min((n for n in nodes if n["role"] == "Button" and n.get("name") == "Download"), key=lambda n: abs(n["y"] + n["height"] / 2 - name["y"] - name["height"] / 2))
+    n = t.wait("its button", button)
+    all_nodes = t.nodes
+    t.nodes = lambda title="Carbon": [n] if title == "Models" else all_nodes(title)
+    t.press("Button", "Download", title="Models")
+    t.nodes = all_nodes
+    began = time.monotonic()
+    models = t.folder() / "models"
+    t.wait("three models", lambda: len(list(models.glob("*.gguf"))) == 3, 900)
+    print(f"downloaded in {time.monotonic() - began:.0f} s", flush=True)
+    t.wait("it chosen or ready", lambda: "Remove" in t.text("Models"), 120)
+    if not next(n for n in t.nodes("Models") if n["role"] == "RadioButton" and n.get("name") == NANO).get("checked"):
+        t.press("RadioButton", NANO, title="Models")
+    t.ts("shot", HERE / f"work/release-models{WITH}.png")
+    t.close("Models")
+    t.press("Button", "Record a Call")
+    t.talk("mic")
+    t.talk("call")
+    t.wait("fifteen seconds of it", lambda: t.cli("--status").split()[2] >= "0:15")
+    t.press("Button", "Stop")
+    began = time.monotonic()
+    t.sees("Transcribe Again", seconds=120)
+    print(f"15 seconds of a call transcribed in {time.monotonic() - began:.1f} s", flush=True)
+    text = t.cli("--print", t.recordings()[0][0])
+    assert "\nMe: " in text and "\nSpeaker 1: " in text, text
+    print(text)
+    t.ts("shot", HERE / f"work/release-transcript{WITH}.png")
+    # One person of the sample talks, and is "Me" when all three of them are in
+    # a room.
+    alone = t.d.dir / "alone.opus"
+    subprocess.run([next(p for p in [tests.desk.BIN / "examples/speech", *HERE.glob("work/olo-v*/target/*/examples/speech")] if p.exists()), alone], check=True, timeout=30)
+    # (The sample of 32 seconds still plays.)
+    time.sleep(18)
+    t.do("voice")
+    t.press("Button", "Talk for 30 Seconds", title="Your Voice")
+    began = time.monotonic()
+    t.sees("Carbon is listening", title="Your Voice", seconds=120)
+    print(f"the model that knows voices came in {time.monotonic() - began:.0f} s", flush=True)
+    t.talk("mic", alone)
+    t.sees("Carbon knows your voice", title="Your Voice", seconds=60)
+    t.close("Your Voice")
+    time.sleep(4)
+    t.press("Button", "Record in a Room")
+    t.talk("mic")
+    t.wait("the first person's second turn", lambda: t.cli("--status").split()[2] >= "0:24", 40)
+    t.press("Button", "Stop")
+    began = time.monotonic()
+    t.wait("the transcript", lambda: t.recordings()[0][2] == "transcribed", 120)
+    text = t.cli("--print", t.recordings()[0][0])
+    print(f"25 seconds in a room transcribed in {time.monotonic() - began:.1f} s", flush=True)
+    who = [l.split(":")[0] for l in text.split("Transcribed with", 1)[1].splitlines()[1:] if ": " in l]
+    print(text)
+    # (Another one may have begun before it stopped.)
+    assert who[:3] == ["Me", "Speaker 1", "Me"] and "Me" not in who[3:], who
+
+
+if len(sys.argv) != 2 or sys.argv[1] in ("-h", "--help"):
+    sys.exit(__doc__)
+tests.TESTS["release"] = lambda: first_use(Path(sys.argv[1]).resolve())
+why = tests.run("release")[1]
+# (The models it downloaded.)
+shutil.rmtree(tests.desk.DESKS / f"t-release-{os.getpid()}", ignore_errors=True)
+sys.exit(f"FAILED\n{why}" if why else print("ok"))

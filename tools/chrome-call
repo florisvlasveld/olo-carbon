@@ -1,0 +1,97 @@
+#!/usr/bin/python3
+"""A call in the real Google Chrome, noticed and recorded by Carbon, on a
+headless desktop with a sound server without hardware.
+
+  tools/chrome-call
+
+Chrome opens a page made here, with a call to itself: it mutes, lets go of the
+microphone for a while, takes it again and hangs up. Nothing leaves the
+computer. It says what the page did and what Carbon told, and fails when Carbon
+asked too late, or when anything but hanging up ended the recording.
+
+It isn't one of tools/app-test: it needs Google Chrome on the computer. Run it
+when Chrome or the rules in core/src/calls.rs change. The checkout also needs
+cargo build -p olo-chrome.
+"""
+import http.server, importlib.machinery, importlib.util, subprocess, sys, threading, time, urllib.parse
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+loader = importlib.machinery.SourceFileLoader("app_test", str(Path(__file__).resolve().parent / "app-test"))
+tests = importlib.util.module_from_spec(importlib.util.spec_from_loader("app_test", loader))
+loader.exec_module(tests)
+
+PAGE = r"""<!doctype html><title>Test call</title><body><pre id=o></pre><audio id=a autoplay></audio><script>
+const say = t => { o.textContent += t + "\n"; document.title = t; fetch("/log?" + encodeURIComponent(t)); };
+const wait = s => new Promise(r => setTimeout(r, s * 1000));
+(async () => { try {
+  say("open"); const mic = await navigator.mediaDevices.getUserMedia({ audio: true }); const t = mic.getAudioTracks()[0]; say("mic " + t.label);
+  const p = new RTCPeerConnection(), q = new RTCPeerConnection();
+  p.onicecandidate = e => e.candidate && q.addIceCandidate(e.candidate); q.onicecandidate = e => e.candidate && p.addIceCandidate(e.candidate);
+  q.ontrack = e => { a.srcObject = e.streams[0]; }; p.addTrack(t, mic);
+  await p.setLocalDescription(await p.createOffer()); await q.setRemoteDescription(p.localDescription);
+  await q.setLocalDescription(await q.createAnswer()); await p.setRemoteDescription(q.localDescription);
+  await wait(9); t.enabled = false; say("muted"); await wait(4); t.enabled = true; say("unmuted"); await wait(3);
+  t.stop(); say("mic stopped, call goes on"); await wait(4);
+  const again = await navigator.mediaDevices.getUserMedia({ audio: true }); say("mic again"); await wait(3);
+  again.getTracks().forEach(t => t.stop()); p.close(); q.close(); a.srcObject = null; say("hung up"); await wait(3); say("end");
+} catch (e) { say("error " + e); } })();
+</script>"""
+began, did = time.monotonic(), []
+
+
+def note(kind, what):
+    did.append((time.monotonic() - began, kind, what))
+    print(f"{did[-1][0]:5.1f}  {kind:6}  {what}", flush=True)
+
+
+class Page(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        said = self.path.startswith("/log?")
+        if said:
+            note("page", urllib.parse.unquote(self.path[5:]))
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html")
+        self.end_headers()
+        self.wfile.write(b"" if said else PAGE.encode())
+
+    def log_message(self, *_):
+        pass
+
+
+def when(what):
+    return next((at for at, _, said in did if said.startswith(what)), None)
+
+
+def main():
+    web = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Page)
+    threading.Thread(target=web.serve_forever, daemon=True).start()
+    t = tests.T("chrome", "--empty")
+    try:
+        t.notifications()
+        t.start("--service")
+        t.wait("the service", t.service)
+        t.ts("ipc", '{"type":"set_chrome_choice","use_installed":true}')
+        # (A profile of its own: the person's Chrome isn't touched.)
+        args = [f"--user-data-dir={t.d.dir}/chrome", "--no-first-run", "--no-default-browser-check", "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required"]
+        log = open(t.d.dir / "chrome.log", "w")
+        t.procs.append(subprocess.Popen([tests.desk.BIN / "olo-chrome", *args, f"http://127.0.0.1:{web.server_port}/"], env=t.env(), stdout=log, stderr=log, start_new_session=True))
+        seen, end = set(), time.monotonic() + 60
+        while time.monotonic() < end and not when("error") and (when("open") or time.monotonic() < end - 40) and not any("recorded" in s for s in seen):
+            for n in t.noted():
+                if n["live"] and n["text"] not in seen:
+                    seen.add(n["text"])
+                    seen.add(n["summary"])
+                    note("carbon", f"{n['summary']}: {n['text']}")
+                    if n["summary"].startswith("A call in"):
+                        t.answer(n, "Record")
+            time.sleep(0.15)
+    finally:
+        t.end()
+    asked, over, hung = when("A call in Google Chrome"), when("The call is over"), when("hung up")
+    good = asked and over and hung and asked - when("mic ") < 8 and 0 < over - hung < 5 and any("recorded" in s for s in seen)
+    print("ok" if good else "FAILED")
+    sys.exit(0 if good else 1)
+
+
+main()

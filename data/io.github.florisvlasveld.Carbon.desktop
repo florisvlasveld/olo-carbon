@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Carbon
+GenericName=Meeting Recorder
+GenericName[nl]=Vergaderingen opnemen
+Comment=Record meetings and write down who said what
+Comment[nl]=Neem vergaderingen op en schrijf uit wie wat zei
+Exec=carbon
+Icon=io.github.florisvlasveld.Carbon
+Categories=AudioVideo;Audio;Recorder;
+Keywords=transcribe;transcript;meeting;record;speech;notes;
+OnlyShowIn=Olo;
