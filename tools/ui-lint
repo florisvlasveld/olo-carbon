@@ -23,6 +23,7 @@ desk.__spec__.loader.exec_module(desk)
 # it is looked at. A command with a number shows that recording.
 ENTRIES = {
     "A Transcript": (["--google"], []),
+    "A Meeting of Today": (["--google", "--meetings"], ["meeting:0"]),
     "Two Transcripts": (["--local", "--second"], []),
     "Trouble": (["--google", "--trouble"], [1]),
     "Not Transcribed Yet": (["--google"], [2]),
@@ -39,6 +40,7 @@ ENTRIES = {
     "Your Voice": (["--local"], ["voice"]),
     "Your Voice Known": (["--local", "--voice"], ["voice"]),
     "Rename": (["--local"], ["rename"]),
+    "Rename After a Meeting": (["--local", "--meetings"], ["rename"]),
     "Names and Terms": (["--local"], ["names"]),
     "Who Is This": (["--local"], ["who:1"]),
 }
@@ -66,10 +68,12 @@ def end():
 def entry(name):
     made, todo = ENTRIES[name]
     here = WORK / name.lower().replace(" ", "-")
-    env = {"XDG_DATA_HOME": str(here / "data"), "XDG_CONFIG_HOME": str(here / "config")}
+    env = {"XDG_DATA_HOME": str(here / "data"), "XDG_CONFIG_HOME": str(here / "config"), "CARBON_DATEBOOK": str(here / ".local/bin/datebook")}
     here.mkdir()
     if made is not None:
-        subprocess.run([desk.BIN / "examples/invent", *made], env=os.environ | env | {"HOME": str(here)}, check=True, timeout=60)
+        if "--meetings" in made:
+            desk.datebook(here, desk.meetings())
+        subprocess.run([desk.BIN / "examples/invent", *(a for a in made if a != "--meetings")], env=os.environ | env | {"HOME": str(here)}, check=True, timeout=60)
     ids = sorted((p.name for p in (here / "data/carbon/recordings").glob("*")), reverse=True)
     TO_DO[env["XDG_DATA_HOME"]] = [f"show:{ids[c]}" if isinstance(c, int) else c for c in todo]
     return (name, ["carbon"], env, False)

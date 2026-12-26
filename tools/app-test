@@ -25,7 +25,7 @@ desk = importlib.util.module_from_spec(importlib.util.spec_from_loader("desk", l
 loader.exec_module(desk)
 MODELS = HERE / "work/models"
 SPEECH = HERE / "core/src/sample.opus"
-ENTER, ESC, SPACE = 28, 1, 57
+ENTER, ESC, SPACE, UP, DOWN = 28, 1, 57, 103, 108
 
 
 class Skip(Exception):
@@ -215,14 +215,14 @@ class T:
 
     def calendar(self, title, began=2, minutes=30, guests=()):
         """A Datebook that has one meeting, which began so many minutes ago."""
-        def at(m):
-            return time.strftime("%Y-%m-%dT%H:%M:%S+00:00[UTC]", time.gmtime(time.time() + m * 60))
-        people = [{"address": f"{g.split()[0].lower()}@example.com", "name": g, "reply": "yes"} for g in guests]
-        event = {"key": "k", "title": title, "account": "me@example.com", "calendar": "Work", "start": at(-began), "end": at(minutes - began), "all_day": False, "video": "https://meet.example/abc", "guests": people}
-        program = Path(self.env()["HOME"]) / ".local/bin/datebook"
-        program.parent.mkdir(parents=True, exist_ok=True)
-        program.write_text(f"#!/bin/sh\n[ \"$*\" = --print ] || exit 1\ncat <<'END'\n{json.dumps([event])}\nEND\n")
-        program.chmod(0o755)
+        self.day(desk.event(title, -began, minutes, guests, video="https://meet.example/abc"))
+
+    def day(self, *events):
+        """A Datebook with these today. One that was there says it changed."""
+        desk.datebook(self.env()["HOME"], events)
+        marker = Path(self.env()["XDG_DATA_HOME"]) / "datebook/changed"
+        marker.parent.mkdir(exist_ok=True)
+        marker.write_bytes(b"")
 
     def gone(self, title):
         """No notification says this any more."""
@@ -755,9 +755,9 @@ def an_update_waits_for_the_recording():
 
 @test
 def at_rest_nothing_runs():
-    t = yield T("rest", "--google")
+    t = yield T("rest", "--google", "--meetings")
     p = t.app()
-    t.sees("Transcribe Again")
+    t.sees("Transcribe Again", "Design Review")
     pids = [p.pid, *t.service()]
     # (What it still does after its start may take a moment.)
     def rests():
@@ -791,6 +791,103 @@ def lines_never_overlap_at_any_width():
     assert len(widths) == 14, widths
 
 
+def guests(t, title):
+    """Who was invited to the newest recording, which has this title."""
+    assert t.recordings()[0][3] == title, t.recordings()
+    r = json.loads((t.folder() / "recordings" / t.recordings()[0][0] / "recording.json").read_text())
+    return r["guests"]
+
+
+@test
+def a_meeting_of_today_can_be_recorded():
+    t = yield T("today", "--local", "--meetings")
+    t.app()
+    # Neither time kept free, nor what was declined, nor what is over.
+    t.sees("Design Review now", "Retrospective")
+    assert not any(t.node("ListItem", n) for n in ("Focus", "Drinks", "Weekly Standup"))
+    t.press("ListItem", "Retrospective")
+    t.sees("Kade 12", "Sanne de Wit, Tom Bakker and Priya Nair")
+    assert not t.recordings()[0][2] == "recording", "choosing one records it"
+    # What belongs to a transcript waits for one.
+    assert "Transcribe Again" not in t.text()
+    t.press("Button", "Record This in a Room")
+    t.sees("Stop", "The transcript is made after you stop")
+    assert guests(t, "Retrospective") == ["Sanne de Wit", "Tom Bakker", "Priya Nair"]
+    # Another one can be looked at, and not recorded as well.
+    t.press("ListItem", "Design Review")
+    t.sees("Room 3")
+    assert t.node("Button", "Record This Call").get("enabled") is False
+    t.press("Button", "Stop")
+    t.wait("it ended", lambda: t.recordings()[0][2] == "no transcript")
+    # The menu's command records the one that is shown too.
+    t.do("record")
+    t.wait("the call", lambda: t.recordings()[0][2:] == ["recording", "Design Review"])
+    assert len(guests(t, "Design Review")) == 4
+    t.cli("--stop")
+
+
+@test
+def todays_meetings_follow_the_calendar():
+    t = yield T("follow", "--empty")
+    soon = lambda title, m: desk.event(title, m, 30, ["Mona Visser"])
+    t.day(soon("Planning", 20))
+    t.app()
+    t.sees("Planning", "Mona Visser" if t.node("Label", "Guests") else "No recordings yet")
+    t.press("ListItem", "Planning")
+    t.sees("Mona Visser", "Record This in a Room")
+    # Datebook says that something changed.
+    t.day(soon("Planning", 50), soon("Budget", 20))
+    t.sees("Budget")
+    first = [n["name"] for n in t.nodes() if n["role"] == "ListItem"]
+    assert first == ["Budget", "Planning"], first
+    t.day(soon("Budget", 20))
+    t.misses("Planning")
+    # Nothing is left: the window is as it is without a calendar.
+    t.day()
+    t.misses("Budget")
+    t.sees("No recordings yet")
+    assert not t.node("Heading", "Today")
+
+
+@test
+def the_arrow_keys_go_through_meetings_and_recordings():
+    t = yield T("arrows", "--local", "--meetings")
+    t.app()
+    t.press("ListItem", "Translations")
+    chosen = lambda: next((n["name"] for n in t.nodes() if n.get("selected")), "")
+    for key, name in [(DOWN, "Retrospective"), (DOWN, "Weekly Standup"), (DOWN, "Roadmap"), (UP, "Weekly Standup"), (UP, "Retrospective"), (UP, "Translations")]:
+        t.key(key)
+        t.wait(name, lambda: chosen().startswith(name))
+        assert len([n for n in t.nodes() if n.get("selected")]) == 1, "two are chosen"
+    t.sees("Mona Visser")
+
+
+@test
+def a_recording_can_be_said_to_be_another_meeting():
+    t = yield T("was", "--local", "--meetings")
+    t.app()
+    form = "Rename Recording"
+    t.press("Row", "Roadmap")
+    t.do("rename")
+    # (Of a day's meetings only those that had begun by then.)
+    t.sees("no meeting around that time", title=form)
+    t.key(ESC)
+    t.press("Row", "Weekly Standup")
+    t.do("rename")
+    t.sees("Or the meeting it was", "Weekly Standup", title=form)
+    assert not t.node("Button", "Retrospective", form)
+    t.key(ESC)
+    # One that was started without its name.
+    t.cli("--record", "Meeting")
+    t.cli("--stop")
+    t.wait("it is shown", lambda: t.node("Row", "Meeting"))
+    t.press("Row", "Meeting")
+    t.do("rename")
+    t.press("Button", "Design Review", form)
+    t.wait("its name", lambda: t.node("Row", "Design Review"))
+    assert len(guests(t, "Design Review")) == 4
+
+
 @test
 def a_small_window_shows_the_list_or_the_page():
     t = yield T("small", "--local", size="900x600")
@@ -801,6 +898,23 @@ def a_small_window_shows_the_list_or_the_page():
     t.wait("the page alone", lambda: not t.node("Row", "Weekly Standup"))
     t.press("Button", "Recordings")
     t.wait("the list alone", lambda: t.node("Row", "Weekly Standup") and not t.node("Button", "Transcribe Again"))
+
+
+@test
+def a_small_window_has_the_next_meeting():
+    t = yield T("smallday", "--local", "--meetings", size="900x600")
+    t.app()
+    t.sees("Design Review now", "Weekly Standup", "Roadmap")
+    # The recordings keep half of it.
+    assert not t.node("ListItem", "Retrospective")
+    t.press("ListItem", "Design Review")
+    t.sees("Record This Call", "Sanne de Wit")
+    assert not t.node("Row", "Weekly Standup")
+    t.press("Button", "Recordings")
+    t.press("Row", "Roadmap")
+    t.key(ENTER)
+    t.sees("Transcribe Again")
+    assert "Record This Call" not in t.text()
 
 
 def run(name):

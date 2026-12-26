@@ -98,6 +98,11 @@ pub fn moment(unix: i64) -> String {
     when::date_and_time(unix, when::now(), clock::twenty_four_hour())
 }
 
+/// "10:00", as the desktop writes it.
+pub fn time(unix: i64) -> String {
+    when::time(unix, clock::twenty_four_hour())
+}
+
 /// "28 December".
 pub fn day(unix: i64) -> String {
     let z = Timestamp::from_second(unix).unwrap_or_default().to_zoned(TimeZone::system());

@@ -3,16 +3,22 @@
 
 use std::cell::RefCell;
 
+use carbon_core::calendar::{self, Planned};
+use jiff::{Timestamp, tz::TimeZone};
 use olo_kit::{
     Child, ClickEvent, Cx, Element, InteractiveElement as _, IntoElement as _, KeyDownEvent, ParentElement as _, SharedString, Styled as _, View, WindowOptions, div, metrics as m, open_window, px,
     widgets::{Button, LinkButton, StringView, TextControl, TextField, TextFieldEvent, button_width, text_field},
 };
 
-use crate::hub::hub;
+use crate::{hub::hub, say};
 
 /// So many names are on offer at once, each so high.
 const OFFERS: usize = 6;
 const OFFER: f32 = 18.0;
+/// As many have room while they are looked for.
+const LOOKING: usize = 3;
+/// The width of a meeting's time beside its title.
+const TIME: f32 = 52.0;
 
 /// Closes the small window that is open.
 type Closer = Box<dyn Fn()>;
@@ -53,22 +59,36 @@ pub(crate) fn open<V: View>(title: impl Into<SharedString>, wide: f32, build: im
     KEPT.set(Some(Box::new(move || window.with(|cx| cx.close_window()))));
 }
 
+/// What the text probably is: one click is enough.
+struct Offer {
+    text: String,
+    /// The meeting it is the title of: when that began, and its guests.
+    meeting: Option<(i64, Vec<String>)>,
+}
+
+/// The text, and the guests when it was a meeting on offer.
+type Done = Box<dyn Fn(String, Option<Vec<String>>) + Send>;
+
 /// One text, and what is done with it.
 struct Text {
     field: Child<TextField>,
+    was: String,
     note: SharedString,
     /// Several lines, so Return doesn't end it.
     many: bool,
     /// It may be empty.
     bare: bool,
-    /// What it probably is: one click is enough.
-    offers: Vec<String>,
-    done: Box<dyn Fn(String) + Send>,
+    /// The likeliest first.
+    offers: Vec<Offer>,
+    /// What stands over them.
+    over: Option<&'static str>,
+    looking: bool,
+    done: Done,
     _counted: Counted,
 }
 
 impl Text {
-    fn new(cx: &mut Cx<Text>, name: &'static str, note: SharedString, text: &str, (many, bare): (bool, bool), offers: Vec<String>, done: Box<dyn Fn(String) + Send>) -> Text {
+    fn new(cx: &mut Cx<Text>, name: &'static str, note: SharedString, text: &str, (many, bare): (bool, bool), done: Done) -> Text {
         let field = text_field(cx, |f| if many { f.name(name).multiline(false).max_len(8000) } else { f.name(name).max_len(120) });
         field.update(cx, |f, cx| {
             f.set_text(text, cx);
@@ -82,29 +102,41 @@ impl Text {
             _ => {}
         });
         field.focus(cx);
-        Text { field, note, many, bare, offers, done, _counted: Counted::new() }
+        Text { field, was: text.to_owned(), note, many, bare, offers: Vec::new(), over: None, looking: false, done, _counted: Counted::new() }
     }
 
     fn ready(&self, cx: &Cx<Self>) -> bool {
         self.bare || !self.field.read(cx).text().trim().is_empty()
     }
 
-    /// Those that fit what was typed so far.
-    fn offered(&self, cx: &Cx<Self>) -> Vec<&String> {
-        let typed = self.field.read(cx).text().trim().to_lowercase();
-        self.offers.iter().filter(|o| o.to_lowercase().contains(&typed) && o.to_lowercase() != typed).take(OFFERS).collect()
+    /// Those that fit what was typed so far: meetings in the order of the
+    /// day.
+    fn offered(&self, cx: &Cx<Self>) -> Vec<&Offer> {
+        let field = self.field.read(cx);
+        let typed = if field.text() == self.was { String::new() } else { field.text().trim().to_lowercase() };
+        let mut fit: Vec<&Offer> = self.offers.iter().filter(|o| o.text.to_lowercase().contains(&typed)).take(OFFERS).collect();
+        fit.sort_by_key(|o| o.meeting.as_ref().map(|m| m.0));
+        fit
     }
 
     fn done(&mut self, cx: &mut Cx<Self>) {
         if self.ready(cx) {
-            (self.done)(self.field.read(cx).text().trim().to_owned());
+            (self.done)(self.field.read(cx).text().trim().to_owned(), None);
             cx.close_window();
         }
     }
 }
 
 impl View for Text {
-    type Message = ();
+    /// The meetings that were looked for.
+    type Message = Vec<Offer>;
+
+    fn message(&mut self, found: Vec<Offer>, cx: &mut Cx<Self>) {
+        self.looking = false;
+        self.over = Some(if found.is_empty() { "Your calendar has no meeting around that time." } else { "Or the meeting it was:" });
+        self.offers = found;
+        cx.invalidate();
+    }
 
     fn command(&mut self, command: &str, cx: &mut Cx<Self>) -> bool {
         match command {
@@ -128,17 +160,24 @@ impl View for Text {
         let field = div().w_full().child(TextControl::new(cx, &self.field));
         let field = if self.many { field.h(px(160.0)) } else { field };
         // (As high as at first, whatever is typed: the window doesn't jump.)
-        let rows = self.offers.len().min(OFFERS);
+        let rows = if self.looking { LOOKING } else { self.offers.len().min(OFFERS) };
         let mut offers = div().w_full().flex().flex_col().items_start().gap(px(m::TIGHT));
+        if let Some(over) = self.over {
+            offers = offers.child(StringView::new(over).small(true).dim(true));
+        }
         for i in 0..rows {
-            let row = div().h(px(OFFER)).flex().items_center();
-            offers = offers.child(match self.offered(cx).get(i).map(|o| (*o).clone()) {
-                Some(name) => row.child(LinkButton::new(name.clone()).id(format!("offer-{i}")).on_click(cx.listener(move |v: &mut Text, _: &ClickEvent, cx| {
-                    (v.done)(name.clone());
-                    cx.close_window();
-                }))),
-                None => row,
-            });
+            let row = div().w_full().h(px(OFFER)).flex().items_center();
+            let Some(o) = self.offered(cx).get(i).map(|o| (o.text.clone(), o.meeting.clone())) else {
+                offers = offers.child(row);
+                continue;
+            };
+            let (text, meeting) = o;
+            let time = meeting.as_ref().map(|m| div().w(px(TIME)).flex_shrink_0().child(StringView::new(say::time(m.0)).small(true).dim(true)));
+            let link = LinkButton::new(text.clone()).cut().id(format!("offer-{i}")).on_click(cx.listener(move |v: &mut Text, _: &ClickEvent, cx| {
+                (v.done)(text.clone(), meeting.as_ref().map(|m| m.1.clone()));
+                cx.close_window();
+            }));
+            offers = offers.child(row.children(time).child(div().flex_1().min_w_0().child(link)));
         }
         div()
             .w_full()
@@ -153,16 +192,36 @@ impl View for Text {
                 }
             }))
             .child(field)
-            .children((rows > 0).then_some(offers))
+            .children((rows > 0 || self.over.is_some()).then_some(offers))
             .child(StringView::new(self.note.clone()).small(true).dim(true).wrap(true))
             .child(buttons)
             .into_element()
     }
 }
 
-/// A recording's title.
-pub fn title(was: String, done: impl Fn(String) + Send + 'static) {
-    open("Rename Recording", 320.0, move |cx| Text::new(cx, "Title", "The transcript’s file in your folder is renamed too.".into(), &was, (false, false), Vec::new(), Box::new(done)));
+/// The meetings in the calendar on the day of a recording, the nearest to its
+/// beginning first. Not those that began long after its end. All of it in
+/// seconds since 1970.
+fn that_day((began, ended): (i64, i64)) -> Vec<Offer> {
+    let day = Timestamp::from_second(began).unwrap_or_default().to_zoned(TimeZone::system()).date();
+    let mut found = calendar::day(day).unwrap_or_default();
+    found.retain(|p| p.soon() <= ended);
+    found.sort_by_key(|p| (p.from - began).abs());
+    let offer = |Planned { meeting, from, .. }| Offer { text: meeting.title, meeting: Some((from, meeting.guests)) };
+    found.into_iter().map(offer).collect()
+}
+
+/// A recording's title, or the meeting that it was: with that come its
+/// guests. `while_on`: when it began and ended, in seconds since 1970.
+pub fn title(was: String, while_on: (i64, i64), done: impl Fn(String, Option<Vec<String>>) + Send + 'static) {
+    open("Rename Recording", 320.0, move |cx| {
+        let mut v = Text::new(cx, "Title", "The transcript in your folder gets this title too. Its file keeps its name.".into(), &was, (false, false), Box::new(done));
+        if calendar::there() {
+            (v.looking, v.over) = (true, Some("Looking in your calendar…"));
+            cx.work(move || that_day(while_on), |found| found);
+        }
+        v
+    });
 }
 
 /// Who somebody in a transcript is. `offers`: who was invited and has no lines
@@ -171,18 +230,22 @@ pub fn speaker(was: String, offers: Vec<String>, done: impl Fn(String) + Send + 
     let note = format!("Every line of {was} in this transcript gets this name.");
     // (A number says nothing about who it is.)
     let text = if was.starts_with("Speaker ") { String::new() } else { was };
-    open("Who Is This?", 320.0, move |cx| Text::new(cx, "Name", note.into(), &text, (false, false), offers, Box::new(done)));
+    open("Who Is This?", 320.0, move |cx| {
+        let mut v = Text::new(cx, "Name", note.into(), &text, (false, false), Box::new(move |name, _| done(name)));
+        v.offers = offers.into_iter().map(|text| Offer { text, meeting: None }).collect();
+        v
+    });
 }
 
 /// The names and terms that models are told.
 pub fn names() {
     let now = hub().book().files.settings.names.join("\n");
-    let done = |text: String| {
+    let done = |text: String, _| {
         let names = text.lines().map(str::trim).filter(|l| !l.is_empty()).map(str::to_owned).collect();
         hub().set(move |s| s.names = names);
     };
     open("Names and Terms", 380.0, move |cx| {
         let note = "One on each line: people, products, words that are often misheard. Models that can use them write these correctly more often. A cloud model gets this list with the sound.";
-        Text::new(cx, "Names and terms", note.into(), &now, (true, true), Vec::new(), Box::new(done))
+        Text::new(cx, "Names and terms", note.into(), &now, (true, true), Box::new(done))
     });
 }

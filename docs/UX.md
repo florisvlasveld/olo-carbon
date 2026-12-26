@@ -33,6 +33,32 @@ right.
 
 ![A narrow window](pictures/narrow.png)
 
+## Today's meetings
+
+![A meeting of today](pictures/today.png)
+
+With Datebook on the computer, today's meetings stand over the recordings. Without
+it, or without meetings, the list has recordings only and no headings.
+
+- **Which ones**: those with guests, a video link or a place. Most of what people have
+  in a calendar is time they keep for themselves. All-day events and what was declined
+  aren't there either.
+- **How long**: until 15 minutes after the end, since a meeting may run late. The one
+  that goes on says "now", the others when they begin.
+- **How many**: the next five, in at most half of the height, and one in the smallest
+  window.
+- **Choosing one records nothing.** It shows the time, the place and the guests, with
+  Record This Call and Record This in a Room. The likely one is the default: a call when
+  the meeting has a video link.
+- While a meeting is shown, the Record menu and the bar record that one. Otherwise
+  Carbon takes the meeting that is going on, as it does for a call it notices.
+- The arrow keys go from the meetings to the recordings and back.
+- **Rename…** has the meetings around the recording under the title: one click takes the
+  title and the guests. Its file in the folder keeps its name.
+- Carbon asks Datebook when the window opens, when Datebook changed something and
+  when the day turns. After an answer it waits 20 times as long as that took, because a
+  big calendar can take two seconds.
+
 ## While recording
 
 ![While recording](pictures/recording.png)

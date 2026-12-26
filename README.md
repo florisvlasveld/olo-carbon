@@ -29,7 +29,8 @@ tried for real. The others were built from their documentation, so please
 When a call starts, a notification asks whether to record it, and the recording
 stops when the call is over. With
 [Datebook](https://github.com/florisvlasveld/olo-datebook), a calendar for Olo, it gets
-the title and the guests of the meeting.
+the title and the guests of the meeting, and today's meetings stand above your
+recordings.
 
 These parts are planned: names from Google Meet, and text during the meeting.
 
@@ -70,6 +71,10 @@ transcripts, recordings and models.
 
 ## Use
 
+- With Datebook, **Today** has the meetings that are still to come. Choose one to see
+  who is invited, and to record it under its name. Time that you keep for yourself
+  isn't in the list. Was a recording another meeting? **Transcript ▸ Rename…** has the
+  meetings around that time.
 - **Record a Call** records your microphone and what the computer plays, as two
   tracks. Your own track becomes "Me". **Record in a Room** records the
   microphone alone, and tells the voices apart.

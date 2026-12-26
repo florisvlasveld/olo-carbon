@@ -205,11 +205,17 @@ fn a_name_changes_everywhere() {
     g.told();
     let before = b.folder();
     g.does(Ask::Name { id: r.id.clone(), speaker: "1".into(), name: " Ann  Smith ".into() });
-    g.does(Ask::Title { id: r.id.clone(), title: "Planning".into() });
+    g.does(Ask::Title { id: r.id.clone(), title: "Planning".into(), guests: None });
     let text = b.text(&r);
     assert!(text.starts_with("# Planning\n") && text.contains("\nAnn Smith: yes, that works\n") && !text.contains("Speaker 1"), "{text}");
     // The file keeps its name: others may have read it already.
     assert_eq!(b.folder(), before);
+    // It was another meeting: its guests come with it, and stay when only
+    // the title changes.
+    g.does(Ask::Title { id: r.id.clone(), title: "Retrospective".into(), guests: Some(vec!["Mona Visser".into()]) });
+    g.does(Ask::Title { id: r.id.clone(), title: "Retro".into(), guests: None });
+    let (kept, written) = (b.store().recording(&r.id).unwrap(), b.store().transcript(&r.id).unwrap());
+    assert_eq!((kept.title.as_str(), kept.guests, written.invited), ("Retro", vec!["Mona Visser".to_owned()], vec!["Mona Visser".to_owned()]));
     g.does(Ask::Name { id: r.id.clone(), speaker: "1".into(), name: String::new() });
     assert!(b.text(&r).contains("\nSpeaker 1: okay."));
 }
@@ -519,4 +525,13 @@ fn a_window_hears_of_every_step() {
 fn a_call_takes_its_two_tracks_and_the_speech() {
     let s = Speed { hear: 90.0, write: 9.0 };
     assert_eq!(s.takes(90 * 60_000) / 60_000, 11);
+}
+
+/// A window that is open while Carbon is updated still says it the old way.
+#[test]
+fn a_window_of_the_version_before_is_understood() {
+    let old: Ask = serde_json::from_str(r#"{"start":{"title":"Standup","room":true}}"#).unwrap();
+    assert_eq!(old, Ask::Start { title: "Standup".into(), room: true, guests: Vec::new() });
+    let old: Ask = serde_json::from_str(r#"{"title":{"id":"1","title":"Standup"}}"#).unwrap();
+    assert_eq!(old, Ask::Title { id: "1".into(), title: "Standup".into(), guests: None });
 }

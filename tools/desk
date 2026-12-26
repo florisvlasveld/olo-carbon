@@ -2,7 +2,8 @@
 """The app on a headless Olo desktop, with invented meetings.
 
   desk start NAME [WxH] [--light|--dark] [--scale N] [--empty] [--local] [--google]
-                    [--second] [--trouble] [--room] [--voice]
+                    [--second] [--trouble] [--room] [--voice] [--meetings]
+                    --meetings: a stand-in for Datebook, with meetings today
                     [--models DIR]
                     DIR: a folder with models that were downloaded before
   desk app NAME [ARGS...]           starts carbon (what has no window prints here)
@@ -49,6 +50,37 @@ def until(what, read, seconds=20):
             return found
         time.sleep(0.05)
     sys.exit(f"desk: {what} didn't come")
+
+
+def datebook(home, events):
+    """A stand-in for Datebook with these events today, and none on another day."""
+    program = Path(home) / ".local/bin/datebook"
+    program.parent.mkdir(parents=True, exist_ok=True)
+    today = time.strftime("%Y-%m-%d")
+    program.write_text(f"#!/bin/sh\n[ \"$1\" = --print ] || exit 1\ncase ${{2:-{today}}} in {today}) ;; *) echo '[]'; exit ;; esac\ncat <<'END'\n{json.dumps(events)}\nEND\n")
+    program.chmod(0o755)
+
+
+def event(title, begins, minutes, guests=(), **more):
+    """One that begins so many minutes from now."""
+    def at(m):
+        return time.strftime("%Y-%m-%dT%H:%M:%S+00:00[UTC]", time.gmtime(time.time() + m * 60))
+    people = [{"address": f"{g.split()[0].lower()}@example.com", "name": g, "reply": "yes"} for g in guests]
+    return {"key": title.lower(), "title": title, "account": "me@example.com", "calendar": "Work", "start": at(begins), "end": at(begins + minutes), "all_day": False, "guests": people, **more}
+
+
+def meetings():
+    # (On the half hours, as people plan them.)
+    half, video = -(time.time() / 60 % 30), {"video": "https://meet.example/abc"}
+    return [
+        event("Weekly Standup", half - 120, 30, ["Sanne de Wit", "Tom Bakker", "Priya Nair", "Joost Kramer"], **video),
+        event("Focus", half - 90, 270),
+        event("Design Review", half, 60, ["Sanne de Wit", "Tom Bakker", "Priya Nair", "Joost Kramer"], place="Room 3", **video),
+        event("1:1 Tom", half + 60, 30, ["Tom Bakker"], **video),
+        event("Translations with the agency", half + 90, 30, ["Mona Visser", "Sanne de Wit"], **video),
+        event("Retrospective", half + 150, 60, ["Sanne de Wit", "Tom Bakker", "Priya Nair"], place="Kade 12"),
+        event("Drinks", half + 240, 120, ["Priya Nair"], reply="no"),
+    ]
 
 
 class Desk:
@@ -107,7 +139,7 @@ def start(name, args):
         i = args.index("--models")
         models = Path(args[i + 1]).resolve()
         del args[i : i + 2]
-    rest = [a for a in args if a not in mine and a != "--empty"]
+    rest = [a for a in args if a not in mine and a not in ("--empty", "--meetings")]
     d = Desk(name)
     # (tsession leaves a stopped desktop's folder: its logs. The next one
     # starts with an empty home.)
@@ -129,6 +161,8 @@ def start(name, args):
         there.mkdir(parents=True, exist_ok=True)
         for f in [*models.glob("*.gguf"), *models.glob("*.onnx")]:
             (there / f.name).symlink_to(f)
+    if "--meetings" in args:
+        datebook(e["HOME"], meetings())
     if not empty:
         subprocess.run([BIN / "examples/invent", *mine], env=e, timeout=60, check=True)
 

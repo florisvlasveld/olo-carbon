@@ -4,6 +4,7 @@
 use std::{sync::Arc, time::Duration};
 
 use carbon_core::{
+    calendar::{Meeting, Planned},
     cloud::Provider,
     mic::Mic,
     player::Player,
@@ -12,12 +13,12 @@ use carbon_core::{
     transcript::clock,
 };
 use olo_kit::{
-    ClickEvent, Cx, Element, FocusHandle, FontWeight, InteractiveElement as _, IntoElement as _, KeyDownEvent, Menu, MenuBar, ParentElement as _, SharedString, Styled as _, View, WindowHandle,
+    ClickEvent, Cx, Element, FocusHandle, FontWeight, InteractiveElement as _, IntoElement as _, KeyDownEvent, Menu, MenuBar, ParentElement as _, ScrollHandle, SharedString, Styled as _, View, WindowHandle,
     WindowOptions, app_menu, canvas, div, metrics as m, palette::Hue, point, px, style, theme,
     widgets::{
-        Button, Column, ColumnListView, LinkButton, ListModel, StringView, open_alert, side_divider_within,
+        Button, Column, ColumnListView, LinkButton, ListModel, Sidebar, StringView, open_alert, side_divider_within,
         side_pane::{Front, Panes, SidePane},
-        sidebar,
+        sidebar::{self, Row},
     },
 };
 use serde::{Deserialize, Serialize};
@@ -34,12 +35,23 @@ use crate::{
 pub const MIN: (f32, f32) = (411.0, 230.0);
 /// What the page needs at least, beside the list.
 const LEAST_PAGE: f32 = 300.0;
+/// So many meetings stand over the recordings, when there is room.
+const MEETINGS: usize = 5;
+const TODAY: &str = "today";
 
 pub enum Msg {
     Book(Box<Book>),
     Read(Box<Read>),
     Chosen,
     Opened,
+    /// A meeting of today, by its key.
+    Meeting(String),
+    /// One was pressed: with the pointer, not reached with a key.
+    Pressed,
+    /// The arrow keys went past the last meeting, or before the first
+    /// recording.
+    PastMeetings,
+    PastRecordings,
     Command(String),
     PlayFrom(i64),
     /// A speaker's name was pressed.
@@ -79,6 +91,9 @@ pub struct Main {
     on: Option<String>,
     /// It was in the list. (One that just began comes a moment later.)
     met: bool,
+    /// The meeting that is shown instead, by its key.
+    plan: Option<String>,
+    pub plan_scroll: ScrollHandle,
     pub page: Page,
     /// Another one for each time playing begins.
     turn: u64,
@@ -115,6 +130,8 @@ impl Main {
             pane: SidePane::new(232.0, 180.0).first(Front::Pane).restored(saved.width, saved.away),
             on: saved.on,
             met: true,
+            plan: None,
+            plan_scroll: ScrollHandle::default(),
             page: Page::default(),
             turn: 0,
             focus,
@@ -125,13 +142,21 @@ impl Main {
         v
     }
 
+    /// The meeting that is shown.
+    pub fn meeting(&self) -> Option<&Planned> {
+        let key = self.plan.as_ref()?;
+        self.book.today.next().find(|p| p.key == *key)
+    }
+
+    /// The recording that is shown.
     pub fn chosen(&self) -> Option<&Recording> {
-        let on = self.on.as_ref()?;
+        let on = self.on.as_ref().filter(|_| self.plan.is_none())?;
         self.book.files.recordings.iter().find(|r| r.id == *on)
     }
 
     /// Shows another recording, or this one as it is now.
     fn show(&mut self, id: Option<String>, cx: &mut Cx<Self>) {
+        self.plan = None;
         if self.on != id {
             self.on = id;
             self.met = false;
@@ -140,8 +165,20 @@ impl Main {
         self.fits(cx);
     }
 
+    fn show_meeting(&mut self, key: String, cx: &mut Cx<Self>) {
+        self.plan = Some(key);
+        self.plan_scroll = ScrollHandle::default();
+        self.page.playing = None;
+        self.fits(cx);
+    }
+
     /// After the book or the choice changed: the row, and the page's text.
     fn fits(&mut self, cx: &mut Cx<Self>) {
+        if self.plan.is_some() && self.meeting().is_none() {
+            // (It is over, or it went from the calendar.)
+            self.plan = None;
+            self.list.focus(cx);
+        }
         let rs = &self.book.files.recordings;
         let there = self.on.as_ref().is_some_and(|on| rs.iter().any(|r| r.id == *on));
         if there {
@@ -154,7 +191,9 @@ impl Main {
         } else if self.on.is_none() {
             self.on = rs.first().map(|r| r.id.clone());
         }
-        if let Some(at) = self.on.as_ref().and_then(|on| self.book.files.recordings.iter().position(|r| r.id == *on))
+        if self.plan.is_some() {
+            self.list.state_mut().selected.clear();
+        } else if let Some(at) = self.on.as_ref().and_then(|on| self.book.files.recordings.iter().position(|r| r.id == *on))
             && self.list.selected_row() != Some(at)
         {
             self.list.select_row(at);
@@ -312,7 +351,11 @@ impl Main {
     pub fn does(&mut self, command: &str, cx: &mut Cx<Self>) -> bool {
         let live = self.book.now.live.clone();
         match command {
-            "record" | "room" => self.ask(Ask::Start { title: String::new(), room: command == "room" }, cx),
+            "record" | "room" => {
+                // (Without one that is shown, the calendar says which it is.)
+                let Meeting { title, guests } = self.meeting().map(|p| p.meeting.clone()).unwrap_or_default();
+                self.ask(Ask::Start { title, room: command == "room", guests }, cx);
+            }
             "pause" => self.ask(Ask::Pause(!live.is_some_and(|l| l.paused)), cx),
             "stop" => self.ask(Ask::Stop, cx),
             "discard" => {
@@ -353,7 +396,7 @@ impl Main {
                 cx.invalidate();
             }
             "copy" => {
-                if let Some(t) = self.page.text() {
+                if let Some(t) = self.page.text().filter(|_| self.plan.is_none()) {
                     olo_kit::clipboard::write(olo_kit::ClipboardItem::new_string(t.markdown()));
                 }
             }
@@ -361,7 +404,9 @@ impl Main {
             "rename" => {
                 let Some(r) = self.chosen() else { return true };
                 let id = r.id.clone();
-                forms::title(r.title.clone(), move |title| hub().ask(Ask::Title { id: id.clone(), title }, |_| ()));
+                let began = say::unix(&r.started);
+                let ended = if r.state == State::Recording { olo_kit::when::now() } else { began + r.ms / 1000 };
+                forms::title(r.title.clone(), (began, ended), move |title, guests| hub().ask(Ask::Title { id: id.clone(), title, guests }, |_| ()));
             }
             "open-file" | "show-file" => {
                 let Some(file) = self.chosen().and_then(|r| r.file.clone()) else { return true };
@@ -377,6 +422,10 @@ impl Main {
                 if let Some(id) = command.strip_prefix("show:") {
                     self.pane.show_rest();
                     self.show(Some(id.to_owned()), cx);
+                } else if let Some(n) = command.strip_prefix("meeting:").and_then(|n| n.parse().ok()) {
+                    let Some(key) = self.book.today.next().nth(n).map(|p| p.key.clone()) else { return false };
+                    self.pane.show_rest();
+                    self.show_meeting(key, cx);
                 } else if let Some(p) = command.strip_prefix("set-up:").and_then(|id| Provider::ALL.into_iter().find(|p| p.id() == id)) {
                     crate::setup::open(p);
                 } else if let Some(who) = command.strip_prefix("who:") {
@@ -456,7 +505,7 @@ impl Main {
             .separator()
             .submenu(mics);
         let r = self.chosen();
-        let (text, still) = (self.page.text().is_some(), r.is_some_and(|r| r.state != State::Recording));
+        let (text, still) = (r.is_some() && self.page.text().is_some(), r.is_some_and(|r| r.state != State::Recording));
         let mut t = Menu::new("Transcript").item(if self.page.playing.is_some() { "Stop Playing" } else { "Play" }, "play").key("p").enabled(self.plays());
         t = match r {
             Some(r) if still => t.submenu(page::models_menu(self, r, "Transcribe With")),
@@ -528,7 +577,39 @@ impl Main {
         (format!("{}  ·  {last}", say::moment(say::unix(&r.started))).into(), false)
     }
 
-    fn side(&self, cx: &mut Cx<Self>) -> Element {
+    /// Today's meetings, over the recordings: as many as fit in half of the
+    /// list, and at least one. None when there are none.
+    fn meetings(&self, high: f32, cx: &mut Cx<Self>) -> Option<(f32, Element)> {
+        let some = !self.book.files.recordings.is_empty();
+        let mut rows = vec![Row::heading("Today")];
+        if some {
+            rows.push(Row::heading("Recordings"));
+        }
+        let room = if some { high / 2.0 } else { high };
+        let fit = ((room - sidebar::height(&rows)) / sidebar::ROW).clamp(1.0, MEETINGS as f32) as usize;
+        let shown: Vec<&Planned> = self.book.today.next().take(fit).collect();
+        if shown.is_empty() {
+            return None;
+        }
+        let at = self.book.today.at;
+        let when = |p: &Planned| if p.on(at) { "now".to_owned() } else { say::time(p.from) };
+        rows.splice(1..1, shown.iter().map(|p| Row::new("", p.meeting.title.clone()).value(when(p))));
+        let keys: Vec<String> = shown.iter().map(|p| p.key.clone()).collect();
+        let chosen = self.plan.as_ref().and_then(|k| keys.iter().position(|key| key == k)).map(|i| i + 1);
+        let tall = sidebar::height(&rows);
+        let list = Sidebar::new(TODAY, rows, 0)
+            .chosen(chosen)
+            .bare()
+            .tab_stop(self.plan.is_some())
+            .on_choose(cx.msg_with(move |i: &usize| Msg::Meeting(keys[*i - 1].clone())))
+            .on_press(cx.msg_with(|_: &usize| Msg::Pressed))
+            .on_past_end(cx.msg_with(|down: &bool| if *down { Msg::PastMeetings } else { Msg::Moved }))
+            .build(cx);
+        Some((tall, list))
+    }
+
+    fn side(&self, high: f32, cx: &mut Cx<Self>) -> Element {
+        let meetings = self.meetings(high, cx);
         let rows = self.book.files.recordings.len();
         let list = ColumnListView::new(cx, "recordings", &self.list, [Column::new("Recording", 120.0)], rows, |v: &Self, cell, g| {
             let Some(r) = v.book.files.recordings.get(cell.row) else { return };
@@ -537,7 +618,7 @@ impl Main {
             let quiet = if cell.selected { cell.text_color } else { style::secondary_text(&p) };
             let (first, second) = style::two_line_centres(b);
             let (line, live) = v.state(r);
-            let (mut left, right) = (b.left() + px(m::SPACING), b.right() - px(m::SPACING));
+            let (mut left, right) = (b.left() + px(m::WINDOW_INSET), b.right() - px(m::WINDOW_INSET));
             style::label_fit(g, left, first, style::Align::Left, r.title.clone(), style::PLAIN_SIZE, style::ui_font(FontWeight::BOLD), cell.text_color, right - left);
             if live {
                 style::dot(g, point(left + px(4.0), second), 7.0, style::c(p.hue(Hue::Red)));
@@ -548,6 +629,8 @@ impl Main {
         })
         .no_header()
         .bare()
+        .tab_stop(self.plan.is_none())
+        .on_past_end(cx.msg_with(|down: &bool| if *down { Msg::Moved } else { Msg::PastRecordings }))
         .row_height(sidebar::TWO_LINE_ROW)
         .row_key(|v: &Self, row| v.book.files.recordings.get(row).map_or(0, |r| style::key((&r.id, &r.title, v.state(r).0))))
         .type_select(|v: &Self, row| v.book.files.recordings.get(row).map(|r| r.title.clone()).unwrap_or_default().into())
@@ -560,7 +643,8 @@ impl Main {
         .paint_key(0)
         .absolute()
         .inset_0();
-        div().relative().size_full().child(ground).child(div().size_full().child(list)).into_element()
+        let meetings = meetings.map(|(tall, e)| div().w_full().h(px(tall)).flex_shrink_0().child(e));
+        div().relative().size_full().child(ground).child(div().size_full().flex().flex_col().children(meetings).child(div().flex_1().min_h_0().w_full().child(list))).into_element()
     }
 }
 
@@ -600,6 +684,26 @@ impl View for Main {
             Msg::Opened => {
                 self.pane.show_rest();
                 cx.invalidate();
+            }
+            Msg::Meeting(key) => self.show_meeting(key, cx),
+            Msg::Pressed => {
+                // (In a narrow window the page takes the list's place.)
+                if self.pane.alone() {
+                    self.pane.show_rest();
+                }
+                cx.invalidate();
+            }
+            Msg::PastMeetings => {
+                if let Some(first) = self.book.files.recordings.first().map(|r| r.id.clone()) {
+                    self.show(Some(first), cx);
+                    self.list.focus(cx);
+                }
+            }
+            Msg::PastRecordings => {
+                if let Some(last) = self.book.today.next().take(MEETINGS).last().map(|p| p.key.clone()) {
+                    self.show_meeting(last, cx);
+                    sidebar::focus(cx, TODAY);
+                }
             }
             Msg::Command(c) => _ = self.does(&c, cx),
             Msg::PlayFrom(ms) => self.play(ms, cx),
@@ -653,13 +757,14 @@ impl View for Main {
         let size = cx.viewport_size();
         let (wide, high) = (f32::from(size.width), f32::from(size.height) - olo_kit::menu::BAR_HEIGHT - m::TOOLBAR_HEIGHT - 1.0);
         // (First where the pane is: the strip has a way back to it.)
-        let panes = if self.book.files.recordings.is_empty() { Panes::Rest } else { self.pane.panes(wide, LEAST_PAGE) };
+        let bare = self.book.files.recordings.is_empty() && self.book.today.next().next().is_none();
+        let panes = if bare { Panes::Rest } else { self.pane.panes(wide, LEAST_PAGE) };
         let strip = self.strip(wide, cx);
         let main = match panes {
-            Panes::Pane => self.side(cx),
+            Panes::Pane => self.side(high, cx),
             Panes::Rest => page::view(self, wide, high, cx),
             Panes::Both(at) => {
-                let (side, page) = (self.side(cx), page::view(self, wide - at, high, cx));
+                let (side, page) = (self.side(high, cx), page::view(self, wide - at, high, cx));
                 div()
                     .relative()
                     .size_full()
@@ -680,7 +785,11 @@ impl View for Main {
             .bg(style::c(p.panel_background))
             .track_focus(&focus)
             .on_key_down(cx.listener(|v: &mut Main, e: &KeyDownEvent, cx| {
-                if e.keystroke.key == "space" && v.page.text().is_some() {
+                if e.keystroke.key == "enter" && v.plan.is_some() && v.pane.alone() {
+                    v.pane.show_rest();
+                    cx.stop_propagation();
+                    cx.invalidate();
+                } else if e.keystroke.key == "space" && v.chosen().is_some() && v.page.text().is_some() {
                     v.does("play", cx);
                     cx.stop_propagation();
                 }

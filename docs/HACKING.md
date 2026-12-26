@@ -30,6 +30,8 @@ nothing in Olo. `--test` and `--clippy` run the tests and clippy.
   from `CARBON_CLOUD` (all providers), `CARBON_GOOGLE_LOGIN` and `CARBON_MODELS`,
   keeps keys in the folder `CARBON_KEYS` instead of the login keyring, and refuses
   without them.
+- `CARBON_DATEBOOK` is a program to ask for the day's events instead of Datebook.
+  `tools/desk start NAME --meetings` makes one with invented meetings.
 
 ## Another provider
 

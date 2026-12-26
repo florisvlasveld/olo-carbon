@@ -47,8 +47,13 @@ pub enum Ask {
     /// The same, and again whenever it changes, until the line is closed.
     Watch,
     /// Start recording: a call, or people in one room. Without a title it
-    /// gets the one in the calendar.
-    Start { title: String, room: bool },
+    /// gets the one in the calendar, and its guests.
+    Start {
+        title: String,
+        room: bool,
+        #[serde(default)]
+        guests: Vec<String>,
+    },
     Pause(bool),
     Stop,
     /// End the recording and keep nothing of it.
@@ -59,7 +64,13 @@ pub enum Ask {
     Cancel(String),
     /// There are two transcripts: keep the new one, or the first.
     Choose { id: String, new: bool },
-    Title { id: String, title: String },
+    /// Another title, and other guests when it was another meeting.
+    Title {
+        id: String,
+        title: String,
+        #[serde(default)]
+        guests: Option<Vec<String>>,
+    },
     Name { id: String, speaker: String, name: String },
     /// The names are right: the transcript may go to the folder.
     Approve(String),
@@ -420,14 +431,14 @@ impl Service {
     pub fn ask(&self, ask: Ask) -> Answer {
         let done = match ask {
             Ask::Now | Ask::Watch => return Answer::Now(self.now()),
-            Ask::Start { title, room } => self.start(&title, room, None, Vec::new()).map(Some),
+            Ask::Start { title, room, guests } => self.start(&title, room, None, guests).map(Some),
             Ask::Pause(on) => self.pause(on).map(|()| None),
             Ask::Stop => self.stop(true).map(Some),
             Ask::Discard => self.stop(false).map(|_| None),
             Ask::Transcribe { id, model, over } => self.transcribe(&id, model.as_deref(), over).map(|()| None),
             Ask::Cancel(id) => self.cancel(&id).map(|()| None),
             Ask::Choose { id, new } => self.choose(&id, new).map(|()| None),
-            Ask::Title { id, title } => self.title(&id, &title).map(|()| None),
+            Ask::Title { id, title, guests } => self.title(&id, &title, guests).map(|()| None),
             Ask::Name { id, speaker, name } => self.name(&id, &speaker, &name).map(|()| None),
             Ask::Approve(id) => self.approve(&id).map(|()| None),
             Ask::Delete(id) => self.delete(&id).map(|()| None),
@@ -1034,7 +1045,7 @@ impl Service {
         Ok(())
     }
 
-    fn title(&self, id: &str, title: &str) -> Result<(), No> {
+    fn title(&self, id: &str, title: &str, guests: Option<Vec<String>>) -> Result<(), No> {
         let title = title.split_whitespace().collect::<Vec<_>>().join(" ");
         if title.is_empty() {
             return Ok(());
@@ -1044,10 +1055,18 @@ impl Service {
                 on.title.clone_from(&title);
             }
         });
+        let invited = |r: &mut Recording| r.guests = guests.unwrap_or(std::mem::take(&mut r.guests));
         if self.0.store.transcript(id).is_none() {
-            return self.edit(id, |r| r.title = title);
+            return self.edit(id, |r| {
+                r.title = title;
+                invited(r);
+            });
         }
-        self.revise(id, |r, t| (r.title, t.title) = (title.clone(), title))
+        self.revise(id, |r, t| {
+            (r.title, t.title) = (title.clone(), title);
+            invited(r);
+            t.invited.clone_from(&r.guests);
+        })
     }
 
     fn name(&self, id: &str, speaker: &str, name: &str) -> Result<(), No> {

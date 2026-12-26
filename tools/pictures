@@ -14,9 +14,11 @@ begin() { desk start "$@"; tools/desk app "$1"; sleep .5; }
 all=(30 24 950 620)
 
 main() {
-    begin pic1 2560x1600 --light --scale 2 --google
+    begin pic1 2560x1600 --light --scale 2 --google --meetings
     trap 'tools/desk stop pic1 > /dev/null' EXIT
     shot pic1 transcript "${all[@]}"
+    go pic1 meeting:0; shot pic1 today "${all[@]}"
+    go pic1 "show:$(tools/desk app pic1 --list | cut -f1 | head -1)"
     go pic1 costs; shot pic1 costs "${all[@]}"; go pic1 close Costs
     go pic1 voice; shot pic1 voice "${all[@]}"; go pic1 close "Your Voice"
     go pic1 models; shot pic1 models 30 24 950 776; go pic1 close Models
@@ -27,12 +29,12 @@ main() {
     tools/desk app pic1 --stop > /dev/null
 }
 dark() {
-    begin pic2 2560x1600 --dark --scale 2 --local --second
+    begin pic2 2560x1600 --dark --scale 2 --local --second --meetings
     trap 'tools/desk stop pic2 > /dev/null' EXIT
     shot pic2 two-dark "${all[@]}"
 }
 small() {
-    begin pic3 900x600 --light --scale 2 --google
+    begin pic3 900x600 --light --scale 2 --google --meetings
     trap 'tools/desk stop pic3 > /dev/null' EXIT
     go pic3 "show:$(tools/desk app pic3 --list | cut -f1 | head -1)"; shot pic3 narrow
 }

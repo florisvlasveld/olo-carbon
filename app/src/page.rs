@@ -3,6 +3,7 @@
 use std::{rc::Rc, sync::Arc};
 
 use carbon_core::{
+    calendar::Planned,
     models,
     player::Player,
     recorder::Trouble,
@@ -13,7 +14,7 @@ use carbon_core::{
 use olo_kit::{
     ClickEvent, Cx, Element, FontWeight, Hsla, InteractiveElement as _, IntoElement as _, Menu, ParentElement as _, ScrollHandle, SharedString, Styled as _, WindowCx, canvas, div, metrics as m, palette::Hue, px,
     style, theme, tip,
-    widgets::{Button, EmptyState, SCROLL_BAR, ScrollView, StatusBar, StringView, alert_card, banner::Tone},
+    widgets::{Button, EmptyState, SCROLL_BAR, ScrollView, StatusBar, StringView, alert_card, banner::Tone, heading},
 };
 
 use crate::{
@@ -298,11 +299,56 @@ fn row(t: &Transcript, i: usize, lit: bool, (across, high): (f32, f32), target: 
     .into_element()
 }
 
+/// So many guests are named.
+const GUESTS: usize = 24;
+
+/// A meeting in the calendar that can be recorded.
+fn meeting(v: &Main, p: &Planned, cx: &mut Cx<Main>) -> Element {
+    let live = v.book.now.live.is_some();
+    let mut facts = vec![format!("{} to {}", say::time(p.from), say::time(p.to))];
+    if p.on(v.book.today.at) {
+        facts.push("going on now".into());
+    }
+    if !p.place.is_empty() {
+        facts.push(p.place.clone());
+    }
+    let record = |label: &'static str, command: &'static str, likely: bool| {
+        let b = Button::new(label).id(format!("{command}-this")).default(likely && !live).enabled(!live).on_click(does(cx, command));
+        if live { b.tip("Something is being recorded already") } else { b }
+    };
+    let guests = &p.meeting.guests;
+    let mut all = div()
+        .w_full()
+        .flex()
+        .flex_col()
+        .gap(px(m::TIGHT))
+        .px(px(m::WINDOW_INSET))
+        .py(px(m::WINDOW_INSET))
+        .child(StringView::new(p.meeting.title.clone()).size(style::LEAD_SIZE).bold(true).wrap(true))
+        .child(StringView::new(facts.join("  ·  ")).small(true).dim(true).wrap(true))
+        .child(spaced().mt(px(m::TIGHT)).child(record("Record This Call", "record", p.video)).child(record("Record This in a Room", "room", !p.video)));
+    if !guests.is_empty() {
+        let mut named: Vec<String> = guests.iter().take(GUESTS).cloned().collect();
+        if guests.len() > GUESTS {
+            named.push(format!("{} more", guests.len() - GUESTS));
+        }
+        let named = say::all_of(&named.iter().map(String::as_str).collect::<Vec<_>>());
+        all = all.child(div().mt(px(m::SPACING)).child(heading("Guests"))).child(StringView::new(named).wrap(true));
+    }
+    let gets = if guests.is_empty() { "The recording gets this title." } else { "The recording gets this title, and these names to choose from when you say who is who." };
+    all.child(div().mt(px(m::SPACING)).child(StringView::new(gets).small(true).dim(true).wrap(true))).into_element()
+}
+
 /// The page, in a room so wide and so high.
 pub fn view(v: &mut Main, wide: f32, high: f32, cx: &mut Cx<Main>) -> Element {
     let p = theme::palette();
+    let p_ground = p.document_background;
     let low = high < 300.0;
     let ground = |e: Element| div().size_full().bg(style::c(p.document_background)).child(e).into_element();
+    if let Some(p) = v.meeting().cloned() {
+        let all = meeting(v, &p, cx);
+        return ground(ScrollView::new(&v.plan_scroll).border(false).auto_hide(true).background(p_ground).child(all).into_element());
+    }
     let Some(r) = v.chosen().cloned() else {
         let e = if v.book.files.recordings.is_empty() {
             let detail = "Carbon records your microphone and what the computer plays, and writes down who said what. Nothing is sent anywhere unless you choose a cloud model.";

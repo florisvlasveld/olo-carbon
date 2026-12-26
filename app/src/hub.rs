@@ -6,13 +6,14 @@ use std::{
     collections::BTreeMap,
     sync::{
         Arc, OnceLock,
-        atomic::{AtomicU64, Ordering},
+        atomic::{AtomicBool, AtomicU64, Ordering},
         mpsc,
     },
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use carbon_core::{
+    calendar::{self, Planned},
     cloud::Provider,
     costs::{self, Month},
     keys,
@@ -21,7 +22,8 @@ use carbon_core::{
     store::{Recording, Settings, Store},
     voice::Voice,
 };
-use jiff::Zoned;
+use jiff::{Timestamp, Zoned};
+use olo_kit::clock::Alarm;
 use olo_sync::Mutex;
 use olo_system::audio::Device;
 
@@ -41,6 +43,27 @@ pub struct Files {
     pub voice: Option<Voice>,
 }
 
+/// Between two questions to Datebook is so many times what the last one took,
+/// and at least so many seconds: a big calendar is work for it each time.
+const REST: u32 = 20;
+const LEAST: Duration = Duration::from_secs(2);
+
+/// Today's meetings, when Datebook is on this computer.
+#[derive(Debug, Clone, Default)]
+pub struct Today {
+    all: Vec<Planned>,
+    /// What goes on and what is over is as of this moment, in seconds since
+    /// 1970. It moves when either changes.
+    pub at: i64,
+}
+
+impl Today {
+    /// Those that can still be recorded, the first one first.
+    pub fn next(&self) -> impl Iterator<Item = &Planned> {
+        self.all.iter().filter(|p| p.over() > self.at)
+    }
+}
+
 /// All there is, at one moment.
 #[derive(Debug, Clone, Default)]
 pub struct Book {
@@ -48,6 +71,7 @@ pub struct Book {
     pub files: Arc<Files>,
     /// The microphones that are connected.
     pub mics: Arc<Vec<Device>>,
+    pub today: Arc<Today>,
     /// The providers whose key is in the login keyring. ([`Hub::look_for_keys`])
     pub keys: Vec<Provider>,
     /// The disk was read, and the service answers.
@@ -188,10 +212,54 @@ impl Hub {
                 self.tell(|b| b.mics = Arc::new(mics));
             })
         };
-        for (name, work) in [("carbon-asks", Box::new(asking) as Box<dyn FnOnce() + Send>), ("carbon-hub", Box::new(follows)), ("carbon-mics", Box::new(microphones))] {
+        let meetings = move || {
+            if calendar::there()
+                && let Err(e) = self.follow_meetings()
+            {
+                tracing::warn!("today's meetings can't be followed: {e}");
+            }
+        };
+        for (name, work) in [("carbon-asks", Box::new(asking) as Box<dyn FnOnce() + Send>), ("carbon-hub", Box::new(follows)), ("carbon-mics", Box::new(microphones)), ("carbon-today", Box::new(meetings))] {
             if let Err(e) = std::thread::Builder::new().name(name.into()).spawn(work) {
                 tracing::error!("no thread: {e}");
             }
+        }
+    }
+
+    /// Reads today's meetings, and again when Datebook has changed something
+    /// and when the day turns. In between it sleeps until one begins or is
+    /// over.
+    fn follow_meetings(&self) -> std::io::Result<()> {
+        let alarm = Alarm::new()?;
+        let changed = Arc::new(AtomicBool::new(false));
+        let (waker, touched) = (alarm.waker(), changed.clone());
+        let _watch = olo_watch::watch(calendar::marker(), move |_| {
+            touched.store(true, Ordering::SeqCst);
+            waker.wake();
+        });
+        let (mut day, mut again, mut all) = (None, Instant::now(), Vec::new());
+        loop {
+            let today = Zoned::now().date();
+            let another = day != Some(today);
+            if another || changed.load(Ordering::SeqCst) && Instant::now() >= again {
+                changed.store(false, Ordering::SeqCst);
+                let asked = Instant::now();
+                match calendar::day(today) {
+                    Some(found) => all = found,
+                    // (What it said before still holds, unless it was
+                    // about another day.)
+                    None if another => all.clear(),
+                    None => {}
+                }
+                (day, again) = (Some(today), Instant::now() + LEAST.max(asked.elapsed() * REST));
+            }
+            let at = Timestamp::now().as_second();
+            self.tell(|b| b.today = Arc::new(Today { all: all.clone(), at }));
+            let turns = today.tomorrow().ok().and_then(|d| d.to_zoned(jiff::tz::TimeZone::system()).ok()).map(|z| z.timestamp().as_second());
+            let next = all.iter().flat_map(|p| [p.from, p.to, p.over()]).chain(turns).filter(|t| *t > at).min();
+            let rests = again.saturating_duration_since(Instant::now()).as_secs() as i64 + 1;
+            let next = if changed.load(Ordering::SeqCst) { Some(next.map_or(at + rests, |n| n.min(at + rests))) } else { next };
+            alarm.wait(next);
         }
     }
 
@@ -229,5 +297,23 @@ impl Hub {
                 tracing::warn!("the settings weren't kept: {n:?}");
             }
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use carbon_core::calendar::Meeting;
+
+    use super::*;
+
+    #[test]
+    fn a_meeting_stays_until_nobody_sits_there_any_more() {
+        let one = |key: &str, from, to| Planned { key: key.into(), meeting: Meeting::default(), from, to, place: String::new(), video: true };
+        let all = vec![one("a", 0, 1800), one("b", 1800, 3600)];
+        let at = |at| Today { all: all.clone(), at }.next().map(|p| (p.key.clone(), p.on(at))).collect::<Vec<_>>();
+        assert_eq!(at(1700), [("a".to_owned(), true), ("b".to_owned(), false)]);
+        assert_eq!(at(1800), [("a".to_owned(), false), ("b".to_owned(), true)]);
+        assert_eq!(at(2700), [("b".to_owned(), true)]);
+        assert!(at(4500).is_empty());
     }
 }

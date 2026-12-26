@@ -1,29 +1,64 @@
-//! Which meeting it is now, from Datebook, the calendar for Olo, when that is
-//! on this computer. It answers `datebook --print` from what it has on the
-//! disk. What it says is about other people: it goes into the recording's own
-//! file and nowhere else, not in a log either.
+//! The meetings of a day, and which one it is now, from Datebook, the calendar
+//! for Olo, when that is on this computer. It answers `datebook --print` from
+//! what it has on the disk. What it says is about other people: a window shows
+//! it, it goes into the recording's own file, and nowhere else, not in a log
+//! either.
 
 use std::{path::PathBuf, process::Command, time::Duration};
 
-use jiff::{SignedDuration, Zoned};
+use jiff::{SignedDuration, Zoned, civil::Date};
 use serde::Deserialize;
 
 use crate::terms::output;
 
 /// People come early.
 const EARLY: SignedDuration = SignedDuration::from_mins(15);
-const PATIENCE: Duration = Duration::from_secs(5);
+/// (With a big calendar it takes 2 seconds, and more on a busy computer.)
+const PATIENCE: Duration = Duration::from_secs(10);
 const LONGEST: u64 = 8 << 20;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Meeting {
     pub title: String,
     /// The others' names.
     pub guests: Vec<String>,
 }
 
+/// A meeting to choose from.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Planned {
+    /// Datebook's own name for it.
+    pub key: String,
+    pub meeting: Meeting,
+    /// Seconds since 1970.
+    pub from: i64,
+    pub to: i64,
+    pub place: String,
+    /// It has a link to a call.
+    pub video: bool,
+}
+
+impl Planned {
+    /// Whether it goes on at a moment.
+    pub fn on(&self, at: i64) -> bool {
+        (self.from..self.to).contains(&at)
+    }
+
+    /// When the first people may come.
+    pub fn soon(&self) -> i64 {
+        self.from - EARLY.as_secs()
+    }
+
+    /// When nobody can be late for it any more, or still sit there.
+    pub fn over(&self) -> i64 {
+        self.to + EARLY.as_secs()
+    }
+}
+
 #[derive(Deserialize)]
 struct Event {
+    #[serde(default)]
+    key: String,
     title: String,
     #[serde(default)]
     account: String,
@@ -101,9 +136,29 @@ fn choose(events: &[Event], now: &Zoned, room: bool) -> Option<Meeting> {
     (!title.is_empty()).then(|| Meeting { title, guests: e.names() })
 }
 
+/// What is a meeting in a day's events, the first one first. Most of what
+/// people have in a calendar is time they keep for themselves: that has no
+/// guests, no link and no place.
+fn meetings(events: &[Event]) -> Vec<Planned> {
+    let time = |t: &str| t.parse::<Zoned>().ok().map(|z| z.timestamp().as_second());
+    let line = |t: &str| t.split_whitespace().collect::<Vec<_>>().join(" ");
+    let one = |e: &Event| {
+        let some = e.others().next().is_some() || !e.video.is_empty() || !e.place.trim().is_empty();
+        let title = Some(line(&e.title)).filter(|t| !t.is_empty())?;
+        let meeting = Meeting { title, guests: e.names() };
+        (some && !e.all_day && e.reply != "no").then_some(Planned { key: e.key.clone(), meeting, from: time(&e.start)?, to: time(&e.end)?, place: line(&e.place), video: !e.video.is_empty() })
+    };
+    let mut found: Vec<Planned> = events.iter().filter_map(one).collect();
+    found.sort_by_key(|p| (p.from, p.to));
+    found
+}
+
 /// Olo gives programs a PATH without the person's own folder, where Datebook
-/// is.
+/// is. (`CARBON_DATEBOOK`: another one, for a test.)
 fn program() -> Option<PathBuf> {
+    if let Some(other) = std::env::var_os("CARBON_DATEBOOK") {
+        return Some(PathBuf::from(other)).filter(|p| p.is_file());
+    }
     let name = "datebook";
     let home = std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/bin").join(name));
     let path = std::env::var_os("PATH").unwrap_or_default();
@@ -112,16 +167,32 @@ fn program() -> Option<PathBuf> {
     home.into_iter().chain(rest).find(|p| p.is_file())
 }
 
-fn events() -> Option<Vec<Event>> {
+/// Whether Datebook is on this computer.
+pub fn there() -> bool {
+    program().is_some()
+}
+
+/// The file that Datebook touches when something in its calendars changed.
+pub fn marker() -> Option<PathBuf> {
+    Some(olo_xdg::user_data_home()?.join("datebook/changed"))
+}
+
+fn events(day: Option<Date>) -> Option<Vec<Event>> {
     let mut c = Command::new(program()?);
-    c.arg("--print");
+    c.arg("--print").args(day.map(|d| d.to_string()));
     let text = output(c, PATIENCE, LONGEST).inspect_err(|why| tracing::info!("Datebook {why}")).ok()?;
     serde_json::from_slice(&text).map_err(|e| tracing::info!("Datebook's answer isn't understood, at column {}", e.column())).ok()
 }
 
 /// The meeting now, if there is a calendar and it has one. Takes a moment.
 pub fn meeting(room: bool) -> Option<Meeting> {
-    choose(&events()?, &Zoned::now(), room)
+    choose(&events(None)?, &Zoned::now(), room)
+}
+
+/// The meetings of a day. None when Datebook isn't there or doesn't answer.
+/// Takes a moment.
+pub fn day(day: Date) -> Option<Vec<Planned>> {
+    events(Some(day)).map(|e| meetings(&e))
 }
 
 #[cfg(test)]
@@ -167,6 +238,28 @@ mod tests {
             {"address":"late@example.com","name":"Late","reply":"no"},{"address":"c_1@resource.calendar.google.com","name":"Room 3","reply":"yes"}]"#;
         let m = at("10:05", false, &[event("Talk", "10:00", "11:00", guests)]).unwrap();
         assert_eq!(m.guests, ["Mona Visser", "Piet De Boer", "Anne-Marie Smit"]);
+    }
+
+    #[test]
+    fn a_day_has_its_meetings_in_order() {
+        let mona = r#","guests":[{"address":"mona@example.com","name":"Mona Visser","reply":"yes"}]"#;
+        let day = [
+            event("Review", "14:00", "15:00", VIDEO),
+            event("Focus", "09:00", "12:00", ""),
+            event(" Coffee  with Mona ", "10:00", "10:30", mona),
+            event("Dentist", "16:00", "16:30", r#","place":"Kade 12""#),
+            event("Party", "17:00", "18:00", &format!(r#"{VIDEO},"reply":"no""#)),
+            event("", "18:00", "19:00", VIDEO),
+            event("Holiday", "10:00", "12:00", VIDEO).replace(r#""all_day":false"#, r#""all_day":true"#),
+        ];
+        let read: Vec<Event> = serde_json::from_str(&format!("[{}]", day.join(","))).unwrap();
+        let found = meetings(&read);
+        assert_eq!(found.iter().map(|p| (p.meeting.title.as_str(), p.video)).collect::<Vec<_>>(), [("Coffee with Mona", false), ("Review", true), ("Dentist", false)]);
+        assert_eq!((found[0].meeting.guests.as_slice(), found[2].place.as_str()), (["Mona Visser".to_owned()].as_slice(), "Kade 12"));
+        let begins = "2026-12-28T10:00:00+01:00[Europe/Amsterdam]".parse::<Zoned>().unwrap().timestamp().as_second();
+        assert_eq!((found[0].from, found[0].to, found[0].over()), (begins, begins + 1800, begins + 2700));
+        assert_eq!(found[0].soon(), begins - 900);
+        assert!(!found[0].on(begins - 1) && found[0].on(begins) && !found[0].on(begins + 1800));
     }
 
     #[test]

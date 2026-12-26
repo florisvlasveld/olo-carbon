@@ -131,7 +131,8 @@ call, the one that Olo uses takes its place and the window says so.
 
 - **Start.** A program listens to the microphone for 5 seconds, and it is heard, or
   the calendar has a meeting: "“Weekly Standup” has started. Record it?" The title
-  and the guests come from Datebook. A recording started by hand gets them too.
+  and the guests come from Datebook. A recording started by hand gets them too, unless
+  one of today's meetings is chosen in the window: then it gets that one's.
 - **Stop.** When the call ends, Carbon counts down 10 seconds with "Keep
   Recording". A recording in a room is only stopped by hand.
 - **The next meeting.** When the program listens again during the countdown, that is

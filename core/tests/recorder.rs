@@ -281,8 +281,9 @@ fn a_call_from_start_to_the_folder() {
     let (to, told) = std::sync::mpsc::channel();
     let to = Mutex::new(to);
     let service = Service::new(store.clone(), with, move |t| drop(to.lock().unwrap().send(t)));
-    let Answer::Done(Some(id)) = service.ask(Ask::Start { title: "Weekly Standup".into(), room: false }) else { panic!() };
-    assert_eq!(service.ask(Ask::Start { title: String::new(), room: true }), Answer::No(No::Recording));
+    let Answer::Done(Some(id)) = service.ask(Ask::Start { title: "Weekly Standup".into(), room: false, guests: vec!["Mona Visser".into()] }) else { panic!() };
+    assert_eq!(store.recording(&id).unwrap().guests, ["Mona Visser"]);
+    assert_eq!(service.ask(Ask::Start { title: String::new(), room: true, guests: Vec::new() }), Answer::No(No::Recording));
     assert_eq!(store.recording(&id).unwrap().state, State::Recording);
     let mut a = play(dir.path(), "talk", 2500, &[(200, "plan."), (1700, "goedemorgen")]);
     play(dir.path(), "speakers", 2500, &[(1000, "okay.")]).wait().unwrap();
@@ -296,7 +297,7 @@ fn a_call_from_start_to_the_folder() {
     let text = std::fs::read_to_string(dir.path().join(format!("Documents/Carbon/{file}.md"))).unwrap();
     assert!(text.ends_with("\nMe: plan.\n\nSpeaker 1: okay.\n\nMe: goedemorgen\n"), "{text}");
     // And one that isn't kept.
-    let Answer::Done(Some(id)) = service.ask(Ask::Start { title: String::new(), room: true }) else { panic!() };
+    let Answer::Done(Some(id)) = service.ask(Ask::Start { title: String::new(), room: true, guests: Vec::new() }) else { panic!() };
     assert_eq!(service.ask(Ask::Discard), Answer::Done(None));
     assert!(!store.folder(&id).exists() && service.idle());
 }
@@ -323,7 +324,7 @@ fn a_call_that_comes_back_goes_on_in_its_recording() {
     let to = Mutex::new(to);
     let service = Service::new(store.clone(), with, move |t| drop(to.lock().unwrap().send(t)));
     let end = Duration::from_secs(20);
-    let Answer::Done(Some(id)) = service.ask(Ask::Start { title: "Weekly Standup".into(), room: false }) else { panic!() };
+    let Answer::Done(Some(id)) = service.ask(Ask::Start { title: "Weekly Standup".into(), room: false, guests: Vec::new() }) else { panic!() };
     play(dir.path(), "talk", 1800, &[(700, "goedemorgen")]).wait().unwrap();
     assert_eq!(service.ask(Ask::Stop), Answer::Done(Some(id.clone())));
     assert_eq!(told.recv_timeout(end).unwrap(), Told::Transcribed { id: id.clone(), lost: 0 });
