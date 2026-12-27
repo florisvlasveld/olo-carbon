@@ -145,6 +145,7 @@ enum Heard {
 
 pub fn run() -> ExitCode {
     let Some(held) = hold() else { return ExitCode::SUCCESS };
+    carbon_core::engine::hold();
     let (store, place) = match (Store::open(), line::place()) {
         (Ok(s), Some(p)) => (s, p),
         (Err(e), _) => {
@@ -371,6 +372,8 @@ fn tell(notes: &Notifier, standing: &Mutex<Notes>, service: &Service, told: &Tol
             let n = Note::new(format!("“{}” isn’t transcribed yet", title(id))).body(say::fault(fault)).kind(NoteKind::Important);
             note(id, n.action("again", "Try Again").action("show", "Show").sticky(!fault.passes()));
         }
+        // (It woke the loop: a new version may wait for this.)
+        Told::Idle => {}
         Told::NotWritten { id, fault } => {
             let n = Note::new(format!("“{}” isn’t in the folder", title(id))).body(format!("The transcript is ready. {}", say::fault(fault))).kind(NoteKind::Important);
             note(id, n.action("write", "Try Again").action("show", "Show").sticky(true));

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The pictures of docs/: the app itself, on test desktops, with invented
-# meetings. Run tools/build TAG first, and build the example `invent`.
+# meetings. Run tools/build TAG first, and build the examples (docs/HACKING.md).
 #
 #   tools/pictures
 set -eu
@@ -75,8 +75,28 @@ for i, c in enumerate(cards):
 out.save(sys.argv[1])
 END
 }
+new() {
+    # A newer Carbon, at the foot of the window.
+    /usr/bin/python3 -B - "$out/new-version.png" "${all[@]}" << 'END'
+import importlib.machinery, importlib.util, sys, time
+loader = importlib.machinery.SourceFileLoader("app_test", "tools/app-test")
+tests = importlib.util.module_from_spec(importlib.util.spec_from_loader("app_test", loader))
+loader.exec_module(tests)
+t = tests.T("pic5", "--google", "--meetings", size="2560x1600", updates=True)
+try:
+    t.carbon = tests.desk.installed(t.d.dir / "prefix", "v2026.12.25-3")
+    tests.desk.published(t.github, "v2026.12.25-4")
+    t.app()
+    t.sees("Carbon 2026.12.25-4 is available.", "Transcribe Again")
+    time.sleep(1)
+    t.ts("shot", *sys.argv[1:])
+finally:
+    t.end()
+END
+}
 main & a=$!
 dark & b=$!
 small & c=$!
 asks & d=$!
-wait $a && wait $b && wait $c && wait $d
+new & e=$!
+wait $a && wait $b && wait $c && wait $d && wait $e

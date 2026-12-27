@@ -280,7 +280,7 @@ fn a_call_from_start_to_the_folder() {
     assert!(catalogue().models.iter().any(|m| m.id == "parakeet-ultra"));
     let (to, told) = std::sync::mpsc::channel();
     let to = Mutex::new(to);
-    let service = Service::new(store.clone(), with, move |t| drop(to.lock().unwrap().send(t)));
+    let service = Service::new(store.clone(), with, move |t| if t != Told::Idle { drop(to.lock().unwrap().send(t)) });
     let Answer::Done(Some(id)) = service.ask(Ask::Start { title: "Weekly Standup".into(), room: false, guests: vec!["Mona Visser".into()] }) else { panic!() };
     assert_eq!(store.recording(&id).unwrap().guests, ["Mona Visser"]);
     assert_eq!(service.ask(Ask::Start { title: String::new(), room: true, guests: Vec::new() }), Answer::No(No::Recording));
@@ -300,6 +300,34 @@ fn a_call_from_start_to_the_folder() {
     let Answer::Done(Some(id)) = service.ask(Ask::Start { title: String::new(), room: true, guests: Vec::new() }) else { panic!() };
     assert_eq!(service.ask(Ask::Discard), Answer::Done(None));
     assert!(!store.folder(&id).exists() && service.idle());
+}
+
+/// A new version takes over as soon as the service is idle. Then the
+/// recording is whole, and its transcript was asked for.
+#[test]
+#[ignore = "live: tools/sound-test"]
+fn a_recording_that_ends_is_work_until_it_is_kept() {
+    room();
+    let dir = tempfile::tempdir_in("/var/tmp").unwrap();
+    let store = Store::at(dir.path().join("data"), dir.path().join("config"), dir.path().join("Documents")).unwrap();
+    let service = Service::new(store.clone(), With { meeting: Box::new(|_| None), ..With::default() }, |_| {});
+    for _ in 0..5 {
+        let (watched, seen) = (service.clone(), store.clone());
+        let Answer::Done(Some(id)) = service.ask(Ask::Start { title: "Weekly Standup".into(), room: false, guests: Vec::new() }) else { panic!() };
+        assert!(!service.idle());
+        let of = id.clone();
+        let watch = std::thread::spawn(move || {
+            let end = Instant::now() + Duration::from_secs(20);
+            while !watched.idle() {
+                assert!(Instant::now() < end, "never idle");
+                std::hint::spin_loop();
+            }
+            seen.recording(&of).unwrap().state
+        });
+        std::thread::sleep(Duration::from_millis(300));
+        assert_eq!(service.ask(Ask::Stop), Answer::Done(Some(id)));
+        assert_eq!(watch.join().unwrap(), State::Recorded);
+    }
 }
 
 /// A call that comes back goes on in the same recording and the same
@@ -322,7 +350,7 @@ fn a_call_that_comes_back_goes_on_in_its_recording() {
     };
     let (to, told) = std::sync::mpsc::channel();
     let to = Mutex::new(to);
-    let service = Service::new(store.clone(), with, move |t| drop(to.lock().unwrap().send(t)));
+    let service = Service::new(store.clone(), with, move |t| if t != Told::Idle { drop(to.lock().unwrap().send(t)) });
     let end = Duration::from_secs(20);
     let Answer::Done(Some(id)) = service.ask(Ask::Start { title: "Weekly Standup".into(), room: false, guests: Vec::new() }) else { panic!() };
     play(dir.path(), "talk", 1800, &[(700, "goedemorgen")]).wait().unwrap();

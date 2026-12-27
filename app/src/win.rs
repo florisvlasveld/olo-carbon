@@ -28,6 +28,7 @@ use crate::{
     hub::{Book, Ear, hub},
     page::{self, Page, Playing, Read},
     say,
+    update::{self, Update},
 };
 
 /// The smallest a window gets: with its frame, a third of a screen of 1280
@@ -62,6 +63,8 @@ pub enum Msg {
     Tick(u64),
     /// What came of something that was asked.
     Did(Box<Ask>, Box<Answer>),
+    /// About a new version of Carbon.
+    Update(update::Heard),
     Moved,
 }
 
@@ -100,6 +103,7 @@ pub struct Main {
     focus: FocusHandle,
     /// The files that the page was read from.
     seen: Option<(String, u64)>,
+    pub update: Update,
 }
 
 pub fn open(saved: Saved) -> WindowHandle<Main> {
@@ -136,9 +140,11 @@ impl Main {
             turn: 0,
             focus,
             seen: None,
+            update: Update::default(),
         };
         v.list.focus(cx);
         v.fits(cx);
+        update::consider(&mut v, cx);
         v
     }
 
@@ -349,6 +355,9 @@ impl Main {
 
     /// Does what a button or a menu says. False for what it doesn't know.
     pub fn does(&mut self, command: &str, cx: &mut Cx<Self>) -> bool {
+        if update::act(self, command, cx) {
+            return true;
+        }
         let live = self.book.now.live.clone();
         match command {
             "record" | "room" => {
@@ -461,7 +470,11 @@ impl Main {
             .checked(s.when == When::Approved)
             .separator()
             .item("Choose Folder…", "folder");
-        let carbon = first_items(Menu::new("Carbon"))
+        let mut carbon = first_items(Menu::new("Carbon"));
+        if update::updates().is_some() {
+            carbon = carbon.item("Check for Updates…", "check-updates").item("Check for Updates Automatically", "updates").checked(s.updates);
+        }
+        let carbon = carbon
             .separator()
             .item("Models…", "models")
             .item("Costs…", "costs")
@@ -544,7 +557,8 @@ impl Main {
             if wide >= 520.0 {
                 row = row.child(page::levels(l.levels, l.room, wide >= 640.0));
             }
-            row = row.child(Button::new(if l.paused { "Go On" } else { "Pause" }).id("pause").on_click(does("pause"))).child(Button::new("Stop").id("stop").default(true).on_click(does("stop")));
+            // (Return presses neither: a stray one would end the recording.)
+            row = row.child(Button::new(if l.paused { "Go On" } else { "Pause" }).id("pause").on_click(does("pause"))).child(Button::new("Stop").id("stop").on_click(does("stop")));
         } else {
             row = row.child(Button::new("Record a Call").id("record").on_click(does("record"))).child(Button::new("Record in a Room").id("room").on_click(does("room"))).child(space());
             let f = &self.book.files;
@@ -654,7 +668,12 @@ impl View for Main {
     fn message(&mut self, message: Msg, cx: &mut Cx<Self>) {
         match message {
             Msg::Book(b) => {
+                let first = !self.book.loaded && b.loaded;
                 self.book = *b;
+                if first {
+                    update::consider(self, cx);
+                }
+                update::go_on(self, cx);
                 if self.book.now.live.is_some() {
                     self.page.playing = None;
                 }
@@ -740,12 +759,19 @@ impl View for Main {
                 cx.invalidate();
             }
             Msg::Did(ask, answer) => self.did(*ask, *answer, cx),
+            Msg::Update(said) => update::heard(self, said, cx),
             Msg::Moved => cx.invalidate(),
         }
     }
 
     fn command(&mut self, command: &str, cx: &mut Cx<Self>) -> bool {
         self.does(command, cx)
+    }
+
+    fn window_activated(&mut self, active: bool, cx: &mut Cx<Self>) {
+        if active {
+            update::consider(self, cx);
+        }
     }
 
     fn save_state(&mut self, _cx: &mut Cx<Self>) -> Option<String> {
@@ -756,6 +782,8 @@ impl View for Main {
         let p = theme::palette();
         let size = cx.viewport_size();
         let (wide, high) = (f32::from(size.width), f32::from(size.height) - olo_kit::menu::BAR_HEIGHT - m::TOOLBAR_HEIGHT - 1.0);
+        let foot = update::foot(self, wide, cx);
+        let high = if foot.is_some() { high - update::HIGH } else { high };
         // (First where the pane is: the strip has a way back to it.)
         let bare = self.book.files.recordings.is_empty() && self.book.today.next().next().is_none();
         let panes = if bare { Panes::Rest } else { self.pane.panes(wide, LEAST_PAGE) };
@@ -797,6 +825,7 @@ impl View for Main {
             .child(bar)
             .child(strip)
             .child(div().flex_1().min_h_0().w_full().child(main))
+            .children(foot)
             .into_element()
     }
 }

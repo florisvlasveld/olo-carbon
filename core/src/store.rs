@@ -111,11 +111,13 @@ pub struct Settings {
     pub ask: bool,
     /// The microphone to record. None: the one that Olo uses.
     pub mic: Option<Mic>,
+    /// Look for new versions of Carbon by itself.
+    pub updates: bool,
 }
 
 impl Default for Settings {
     fn default() -> Settings {
-        Settings { languages: Vec::new(), model: None, keep_days: Some(2), folder: None, when: When::default(), names: Vec::new(), names_command: Vec::new(), google_project: None, azure_resource: None, limit: None, ask: true, mic: None }
+        Settings { languages: Vec::new(), model: None, keep_days: Some(2), folder: None, when: When::default(), names: Vec::new(), names_command: Vec::new(), google_project: None, azure_resource: None, limit: None, ask: true, mic: None, updates: true }
     }
 }
 

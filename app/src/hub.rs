@@ -165,6 +165,11 @@ impl Hub {
         ears.iter().for_each(|e| e(&book));
     }
 
+    /// Everybody looks again, though nothing in the book is another.
+    pub fn stir(&self) {
+        self.tell(|_| ());
+    }
+
     /// Follows the service, and asks it things in the order they are asked.
     pub fn start(&'static self) {
         let (to, asks) = mpsc::channel::<(Ask, Then)>();

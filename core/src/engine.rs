@@ -2,12 +2,16 @@
 //! ended.
 
 use std::{
+    fs::File,
     io::{BufRead as _, BufReader, Lines, Write as _},
-    os::unix::process::ExitStatusExt as _,
+    os::{
+        fd::AsRawFd as _,
+        unix::process::{CommandExt as _, ExitStatusExt as _},
+    },
     path::{Path, PathBuf},
     process::{Child, ChildStdin, ChildStdout, Command, Stdio},
     sync::{
-        Arc,
+        Arc, OnceLock,
         atomic::{AtomicBool, Ordering},
     },
 };
@@ -76,9 +80,29 @@ pub trait Engine {
     fn voices(&mut self, track: &Path, model: &Path, whose: &[Vec<Span>]) -> Result<Vec<Option<Vec<f32>>>, Fault>;
 }
 
+/// The engine that came with this program, and where it was.
+static OWN: OnceLock<Option<(File, PathBuf)>> = OnceLock::new();
+
+fn own() -> Option<&'static (File, PathBuf)> {
+    OWN.get_or_init(|| {
+        let path = std::env::current_exe().ok()?.with_file_name("carbon-engine");
+        Some((File::open(&path).ok()?, path))
+    })
+    .as_ref()
+}
+
+/// Holds on to the engine that is next to this program now. An update can put
+/// another one there while something is recorded, and that one only knows how
+/// to talk to the new program.
+pub fn hold() {
+    own();
+}
+
 /// The real one.
 pub struct Program {
     path: PathBuf,
+    /// What it is called in a list of processes.
+    name: PathBuf,
     stop: Stop,
     talk: Option<(ChildStdin, Lines<BufReader<ChildStdout>>)>,
 }
@@ -86,13 +110,22 @@ pub struct Program {
 impl Program {
     /// The engine next to this program, or `$CARBON_ENGINE`.
     pub fn new(stop: &Stop) -> Program {
-        let beside = || std::env::current_exe().ok().and_then(|p| Some(p.parent()?.join("carbon-engine"))).filter(|p| p.exists());
-        let path = std::env::var_os("CARBON_ENGINE").map(PathBuf::from).or_else(beside).unwrap_or_else(|| "carbon-engine".into());
-        Program::at(path, stop)
+        if let Some(path) = std::env::var_os("CARBON_ENGINE") {
+            return Program::at(path.into(), stop);
+        }
+        match own() {
+            Some((file, name)) => Program::held(file, name, stop),
+            None => Program::at("carbon-engine".into(), stop),
+        }
+    }
+
+    /// The program that this file is, whatever has its name by now.
+    fn held(file: &File, name: &Path, stop: &Stop) -> Program {
+        Program { path: format!("/proc/self/fd/{}", file.as_raw_fd()).into(), name: name.into(), stop: stop.clone(), talk: None }
     }
 
     pub fn at(path: PathBuf, stop: &Stop) -> Program {
-        Program { path, stop: stop.clone(), talk: None }
+        Program { name: path.clone(), path, stop: stop.clone(), talk: None }
     }
 
     /// Why it is gone.
@@ -115,7 +148,7 @@ impl Program {
     fn ask(&mut self, ask: &Ask, on: &mut dyn FnMut(Say) -> Result<(), Fault>) -> Result<(), Fault> {
         self.stop.check()?;
         if self.talk.is_none() {
-            let mut child = Command::new(&self.path).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().map_err(|e| Fault::Engine(format!("carbon-engine can't be started: {e}")))?;
+            let mut child = Command::new(&self.path).arg0(&self.name).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().map_err(|e| Fault::Engine(format!("carbon-engine can't be started: {e}")))?;
             self.talk = child.stdin.take().zip(child.stdout.take()).map(|(i, o)| (i, BufReader::new(o).lines()));
             *self.stop.0.child.lock().unwrap() = Some(child);
             if self.stop.asked() {
@@ -181,5 +214,30 @@ impl Engine for Program {
             Ok(())
         })?;
         Ok(found)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// An update puts another engine there in the middle of a recording. The
+    /// service that made it can only talk to its own.
+    #[test]
+    fn an_engine_that_was_replaced_is_still_the_one_that_runs() {
+        let dir = tempfile::tempdir().unwrap();
+        let (path, new) = (dir.path().join("carbon-engine"), dir.path().join("new"));
+        // (`cat` says back what it is told, `true` says nothing.)
+        let of = |name: &str| ["/usr/bin", "/bin"].iter().map(|d| Path::new(d).join(name)).find(|p| p.exists()).unwrap();
+        std::fs::copy(of("cat"), &path).unwrap();
+        let file = File::open(&path).unwrap();
+        std::fs::copy(of("true"), &new).unwrap();
+        std::fs::rename(&new, &path).unwrap();
+        let said = |mut p: Program| match p.ask(&Ask::Hear { track: "a".into(), detector: "b".into(), diarizer: None }, &mut |_| Ok(())) {
+            Err(Fault::Engine(e)) => e,
+            other => panic!("{other:?}"),
+        };
+        assert!(said(Program::held(&file, &path, &Stop::default())).contains("can't be read"));
+        assert!(!said(Program::at(path, &Stop::default())).contains("can't be read"));
     }
 }

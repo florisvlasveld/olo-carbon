@@ -69,7 +69,11 @@ fn answer(service: &Service, line: &UnixStream) -> io::Result<()> {
                 });
                 return ended;
             }
-            ask => say(line, &service.ask(ask))?,
+            Ask::Now => say(line, &service.ask(Ask::Now))?,
+            ask => {
+                let _until = service.answers();
+                say(line, &service.ask(ask))?;
+            }
         }
     }
 }

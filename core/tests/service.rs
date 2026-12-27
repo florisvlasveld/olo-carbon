@@ -156,7 +156,13 @@ impl Going {
     }
 
     fn told(&self) -> Told {
-        self.told.recv_timeout(Duration::from_secs(20)).expect("something to tell")
+        let end = Instant::now() + Duration::from_secs(20);
+        loop {
+            match self.told.recv_timeout(end.saturating_duration_since(Instant::now())).expect("something to tell") {
+                Told::Idle => {}
+                other => return other,
+            }
+        }
     }
 
     fn until(&self, what: &str, is: impl Fn(&Now) -> bool) -> Now {
@@ -472,6 +478,27 @@ fn a_task_can_be_stopped_and_a_recording_deleted() {
     assert!(!b.store().folder(&r.id).exists());
     assert_eq!(b.store().recordings().len(), 1);
     assert_eq!(g.ask(Ask::Delete("../models".into())), Answer::No(No::Missing));
+}
+
+/// A new version takes over as soon as it is idle.
+#[test]
+fn it_isnt_idle_before_everything_is_told() {
+    let b = Bench::new();
+    b.settings(Some(GOOGLE));
+    let r = b.recording("Standup", State::Recorded);
+    let mut g = b.start();
+    assert!(g.service.idle());
+    g.transcribe(&r, None);
+    let end = Instant::now() + Duration::from_secs(20);
+    while !g.service.idle() {
+        assert!(Instant::now() < end, "never idle: {:?}", g.service.now());
+        std::hint::spin_loop();
+    }
+    let told: Vec<Told> = g.told.try_iter().collect();
+    assert!(told.iter().any(|t| matches!(t, Told::Transcribed { .. })), "{told:?}");
+    // And who waits for it hears of it.
+    let last = told.last().cloned().filter(|t| *t == Told::Idle).or_else(|| g.told.recv_timeout(Duration::from_secs(20)).ok());
+    assert_eq!(last, Some(Told::Idle));
 }
 
 #[test]

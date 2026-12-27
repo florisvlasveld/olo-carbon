@@ -137,6 +137,10 @@ pub struct Now {
     /// The person's voice is being learnt, or that failed.
     #[serde(default)]
     pub learning: Option<Learning>,
+    /// A recording begins or ends, or a transcript was just written: for a
+    /// moment nothing above says so.
+    #[serde(default)]
+    pub busy: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -237,6 +241,8 @@ pub enum Told {
     Failed { id: String, fault: Fault },
     /// The transcript is there, and couldn't be written to the folder.
     NotWritten { id: String, fault: Fault },
+    /// Everything that was going on is over ([`Service::idle`]).
+    Idle,
 }
 
 type EngineFn = dyn Fn(&Stop) -> Box<dyn Engine> + Send + Sync;
@@ -319,6 +325,31 @@ struct Going {
     learning: Option<(Learning, Stop)>,
     /// While the person speaks for that.
     ear: Option<Arc<Meter>>,
+    /// So many recordings are beginning or ending.
+    busy: usize,
+    /// So many are being answered.
+    asked: usize,
+}
+
+impl Going {
+    /// Something goes on that is in none of the lists.
+    fn between(&self) -> bool {
+        self.busy > 0 || self.working && self.tasks.is_empty()
+    }
+
+    fn idle(&self) -> bool {
+        self.live.is_none() && !self.between() && self.asked == 0 && self.tasks.is_empty() && self.fetches.iter().all(|f| f.fault.is_some()) && self.learning.as_ref().is_none_or(|l| matches!(l.0, Learning::Failed(_)))
+    }
+}
+
+/// Counts something that goes on, until it is dropped.
+pub(crate) struct AtWork(Service, fn(&mut Going) -> &mut usize);
+
+impl Drop for AtWork {
+    fn drop(&mut self) {
+        let count = self.1;
+        self.0.turn(|g| *count(g) -= 1);
+    }
 }
 
 struct Inner {
@@ -413,10 +444,31 @@ impl Service {
     /// Something changed: whoever watches is told.
     fn turn(&self, change: impl FnOnce(&mut Going)) {
         let mut g = self.going();
+        let was = g.idle();
         change(&mut g);
         g.turn += 1;
+        let over = !was && g.idle();
         drop(g);
         self.0.changed.notify_all();
+        if over {
+            self.tell(Told::Idle);
+        }
+    }
+
+    fn at_work(&self, count: fn(&mut Going) -> &mut usize) -> AtWork {
+        self.turn(|g| *count(g) += 1);
+        AtWork(self.clone(), count)
+    }
+
+    /// While somebody waits for an answer, until they have it.
+    pub(crate) fn answers(&self) -> AtWork {
+        self.at_work(|g| &mut g.asked)
+    }
+
+    /// While a recording begins or ends. (Its files are still written then,
+    /// and its transcript isn't asked for yet.)
+    fn turns(&self) -> AtWork {
+        self.at_work(|g| &mut g.busy)
     }
 
     fn filed(&self) {
@@ -473,7 +525,7 @@ impl Service {
         if let (Some(Learning::Listening { ms, level, .. }), Some(ear)) = (&mut learning, &g.ear) {
             (*ms, *level) = (ear.ms(), ear.levels()[0]);
         }
-        Now { files: g.files, live, tasks, fetches, learning }
+        Now { files: g.files, live, tasks, fetches, learning, busy: g.between() }
     }
 
     /// Tells what is going on, now and at each change, until `on` says no.
@@ -494,10 +546,9 @@ impl Service {
         }
     }
 
-    /// Nothing is going on: it can be ended.
+    /// Nothing is going on: it can be ended. [`Told::Idle`] says when.
     pub fn idle(&self) -> bool {
-        let g = self.going();
-        g.live.is_none() && g.tasks.is_empty() && g.fetches.iter().all(|f| f.fault.is_some()) && g.learning.as_ref().is_none_or(|l| matches!(l.0, Learning::Failed(_)))
+        self.going().idle()
     }
 
     // Recording.
@@ -532,6 +583,7 @@ impl Service {
     }
 
     fn start(&self, title: &str, room: bool, call: Option<u64>, guests: Vec<String>) -> Result<String, No> {
+        let _turns = self.turns();
         let _one = self.0.starting.lock().unwrap();
         if self.going().live.is_some() {
             return Err(No::Recording);
@@ -641,6 +693,8 @@ impl Service {
                     if let Some(call) = calls.another() {
                         let m = (me.0.with.meeting)(false);
                         calls.know(call, m.clone());
+                        // (Also between the two.)
+                        let _turns = me.turns();
                         let _ = me.stop(true);
                         me.record(call, m);
                     }
@@ -669,6 +723,7 @@ impl Service {
     }
 
     fn go_on(&self, id: &str, call: u64) -> Result<(), No> {
+        let _turns = self.turns();
         let _one = self.0.starting.lock().unwrap();
         if self.going().live.is_some() {
             return Err(No::Recording);
@@ -742,6 +797,7 @@ impl Service {
     }
 
     fn stop(&self, keep: bool) -> Result<String, No> {
+        let _turns = self.turns();
         let one = self.0.starting.lock().unwrap();
         let mut on = None;
         self.turn(|g| on = g.live.take());

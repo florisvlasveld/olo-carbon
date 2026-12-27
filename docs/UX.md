@@ -33,6 +33,29 @@ right.
 
 ![A narrow window](pictures/narrow.png)
 
+## A new version
+
+![A new version](pictures/new-version.png)
+
+A line at the foot of the window, only while there is something to say.
+
+| When | The line says |
+| --- | --- |
+| A newer Carbon for this Olo | "Carbon 2026.12.25-4 is available." with Install, What's New and Later |
+| The same, where Carbon can't replace itself | The same without Install |
+| One for a newer Olo, beside an Olo built from source | "Carbon 2026.12.30-1 is available for Olo 2026.12.30." with What's New and OK, once for each version |
+| Check for Updates… is asking | "Asking GitHub…" with Stop |
+| It is on its way | "Getting Carbon 2026.12.25-4… 40%" with Stop, then "Installing Carbon 2026.12.25-4…" |
+| Something else has to be over first | "Carbon 2026.12.25-4 is ready. It is installed when the recording is over." Or the transcript, a model's download, learning your voice, or an open form |
+| It failed | "Carbon 2026.12.25-4 couldn't be installed: the disk is full. Nothing was changed." with Try Again and Later |
+
+Later is until the next day. A window narrower than 500 points has no room for the buttons
+of the first three, and doesn't show them. Carbon ▸ Check for Updates… always answers, in
+an alert, and Check for Updates Automatically turns the daily look off and on. A Carbon
+built from source has neither. The words are those of `SPEC.md` in
+[`olo-app-update`](https://github.com/florisvlasveld/olo-app-update), which five apps
+share.
+
 ## Today's meetings
 
 ![A meeting of today](pictures/today.png)
@@ -67,7 +90,8 @@ The bar shows a red light, the time, the title, a level for each track, Pause an
 Stop. The new recording is what the window shows, and later its text will come
 there. Every other recording can still be opened and read, and the window can be
 closed: the service records. Playing is off, because what the computer plays is
-recorded.
+recorded. Return presses neither button, so that a stray key ends no recording. ⌘. stops
+it.
 
 Record ▸ Microphone has a list of the microphones, with "The One Olo Uses" first.
 One that was chosen and isn't connected stays in the list and says so.

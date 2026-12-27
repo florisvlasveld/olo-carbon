@@ -28,6 +28,8 @@ pub const HELP: &str = "Carbon records meetings and writes down who said what
   carbon --print ID              prints a transcript
   carbon --costs [YYYY-MM]       prints what cloud models cost, for a spreadsheet
   carbon --show ID               opens a recording in the window
+  carbon --check-update          prints which new version there is, as JSON
+  carbon --update                installs it, but not while Carbon is at work
   carbon --version
 ";
 

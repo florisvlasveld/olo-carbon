@@ -11,6 +11,7 @@ mod say;
 mod service;
 mod setup;
 mod tray;
+mod update;
 mod voice;
 mod win;
 
@@ -28,8 +29,8 @@ pub const APP_ID: &str = "io.github.florisvlasveld.Carbon";
 /// for from source, "2026.12.23-dev".
 pub fn version() -> String {
     let of = |tag: &str| tag.trim_start_matches('v').to_owned();
-    match (option_env!("CARBON_RELEASE"), option_env!("CARBON_OLO_TAG")) {
-        (Some(release), _) if !release.is_empty() => of(release),
+    match (update::release(), option_env!("CARBON_OLO_TAG")) {
+        (Some(release), _) => of(&release),
         (_, tag) => format!("{}-dev", of(tag.unwrap_or(env!("CARGO_PKG_VERSION")))),
     }
 }
@@ -72,14 +73,20 @@ fn main() -> ExitCode {
     if service {
         return service::run();
     }
+    // (Before a window that is open gets to see them.)
+    if let Some(code) = olo_app_update::command(update::app(), &args, update::busy_service) {
+        return code;
+    }
     if let Some(code) = cli::run(&args) {
         return code;
     }
     if instance::forward(APP_ID, &args) {
         return ExitCode::SUCCESS;
     }
-    hub::hub().start();
     olo_kit::run(APP_ID, |app| {
+        // (Not before the kit starts: it takes every program that is started
+        // by then for one of a version before this, and hears its end.)
+        hub::hub().start();
         olo_kit::on_upgrade(|windows| serde_json::to_string(&windows).ok());
         olo_kit::upgrade_waits_while(forms::is_open);
         let first = win::open(olo_kit::restored_state().and_then(|s| win::Saved::of(&s)).unwrap_or_default());

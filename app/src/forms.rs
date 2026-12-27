@@ -47,6 +47,8 @@ impl Counted {
 impl Drop for Counted {
     fn drop(&mut self) {
         OPEN.fetch_sub(1, std::sync::atomic::Ordering::Relaxed);
+        // (A new version may wait for this.)
+        hub().stir();
     }
 }
 

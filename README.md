@@ -36,9 +36,6 @@ These parts are planned: names from Google Meet, and text during the meeting.
 
 ## Install
 
-There is no release yet. The first one comes after some real meetings. Until then,
-[HACKING.md](docs/HACKING.md) says how to build Carbon yourself.
-
 Each Carbon release is built for one Olo release. Install the one for the Olo you
 run (Preferences ▸ About Olo shows its version).
 
@@ -50,7 +47,7 @@ run (Preferences ▸ About Olo shows its version).
    account alone:
 
    ```
-   tar --zstd -xf carbon-2026.12.25-1-x86_64.tar.zst
+   tar --zstd -xf carbon-2026.12.25-3-x86_64.tar.zst
    carbon/install.sh
    ```
 
@@ -65,9 +62,19 @@ The local models need a processor with AVX2 and FMA (from about 2013), or an ARM
 from about 2018. They are 0.6 to 2.5 GB to download. A cloud model needs two small
 ones too, which find the speech and tell the voices apart on your computer.
 
-To update, run the new archive's `install.sh`. A recording that is being made is
-finished first. `carbon/uninstall.sh` removes the programs and leaves your
-transcripts, recordings and models.
+`carbon/uninstall.sh` removes the programs and leaves your transcripts, recordings and
+models.
+
+### New versions
+
+Once a day Carbon looks whether there is a newer Carbon for the Olo you run, and says so
+at the foot of its window. **Install** puts it in place, and the window goes on as the
+new version. Nothing is installed without that click. While Carbon records or
+transcribes, the new version waits until that is over. Carbon ▸ Check for Updates… looks
+at once, and Check for Updates Automatically turns the daily look off.
+
+After an update of Olo itself, Carbon looks for the one that fits it. If Carbon doesn't
+open any more, run `carbon --update`, or install the new archive by hand as above.
 
 ## Use
 
@@ -120,6 +127,10 @@ Keys are kept in your login keyring. For Google Carbon keeps nothing: you sign i
 its own `gcloud` command. [docs/MEASURED.md](docs/MEASURED.md#who-trains-on-the-sound) has where each
 provider says this.
 
+To look for a new version, Carbon asks GitHub for its public list of releases. GitHub
+sees your internet address and that Carbon asks, and nothing about you or your
+recordings.
+
 If you let Carbon learn your voice, it keeps 256 numbers that describe it, on this
 computer. It doesn't keep the sound, and it remembers nobody else's voice.
 
@@ -132,6 +143,8 @@ carbon --stop                 stops, and transcribes
 carbon --list                 lists the recordings
 carbon --print ID             prints a transcript
 carbon --costs 2026-12        what a month cost, as CSV
+carbon --check-update         asks GitHub for a newer Carbon, as JSON
+carbon --update               the same, and installs it
 ```
 
 `carbon --help` has the rest.

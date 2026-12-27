@@ -19,8 +19,8 @@ window does, [MEASURED.md](MEASURED.md) what was measured.
 ## Building
 
 `tools/build v2026.12.23` checks Olo out at that tag in `work/olo-v2026.12.23`,
-copies the three crates into it and builds them with Olo's toolchain. It patches
-nothing in Olo. `--test` and `--clippy` run the tests and clippy.
+copies the three crates and `olo-app-update` into it and builds them with Olo's
+toolchain. It patches nothing in Olo. `--test` and `--clippy` run the tests and clippy.
 
 - After a change always go through `tools/build`: a bare `cargo` in the checkout
   builds the copy that is there.
@@ -32,6 +32,13 @@ nothing in Olo. `--test` and `--clippy` run the tests and clippy.
   without them.
 - `CARBON_DATEBOOK` is a program to ask for the day's events instead of Datebook.
   `tools/desk start NAME --meetings` makes one with invented meetings.
+
+- `olo-app-update`, which finds and installs new versions, is built at the commit that
+  `tools/build` names. Four other apps use it too. To change it, work in its own
+  repository and then name the new commit.
+- With `CARBON_UPDATES_FROM` nothing asks the real GitHub. `tools/desk` always sets it.
+  In a test the file `share/carbon/TRIAL-RELEASE` beside the program says which release
+  it is, and `target/debug/examples/github FOLDER` serves releases from a folder.
 
 ## What agents read
 
@@ -69,10 +76,12 @@ tools/release-test work/release/carbon-2026.12.23-1-aarch64.tar.zst
   fast as compiled for that very processor. `TRANSCRIBE_CMAKE_ARGS` changes it.
 - GitHub makes the public releases: `.github/workflows/build.yml`. Its two images
   are in `ci/`, and it runs every window test before it publishes anything.
-- `install.sh` puts the new programs beside the old ones and renames them. The
-  service sees that and starts itself again as the new one, but not while it
+- Its page begins with the top part of `NEWS.md`. Write there what changed before you
+  publish.
+- `install.sh` puts the new files beside the old ones and renames them, the program
+  last. The service sees that and starts itself again as the new one, but not while it
   records or transcribes. `tools/app-test an-update-waits-for-the-recording`
-  tries it.
+  tries it. Install in the window does the same without `install.sh`.
 
 ## Tests
 
@@ -86,10 +95,10 @@ tools/release-test work/release/carbon-2026.12.23-1-aarch64.tar.zst
 | The layout of the windows | `tools/ui-lint --review --screen 2560x1600 --scales 1,1.25,1.5,1.75,2` |
 | The tiled layouts | `tools/ui-lint --tiles --screen 2560x1600 --scales 2` |
 
-The last four need some of Olo's own programs and Carbon's examples, built in
+The last four need some of Olo's own programs and the examples, built in
 the same checkout: `cargo build -p app_server -p olo-bus -p olo-session
 -p olo-notifications -p olo-deskbar -p olo-fakesound -p olo-chrome` and `cargo build
--p carbon-core --examples`.
+-p carbon-core -p olo-app-update --examples`.
 
 Some window tests transcribe or learn a voice. They look in `work/models` for the
 voice detector, the diarizer, the model that knows voices and Cohere Transcribe 2

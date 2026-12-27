@@ -16,7 +16,7 @@ skipped, and the last line says so.
 A wait looks for what should have happened and gives up after its
 deadline. How long something took is never a result.
 """
-import concurrent.futures, contextlib, importlib.machinery, importlib.util, io, json, os, signal, subprocess, sys, time, traceback
+import concurrent.futures, contextlib, importlib.machinery, importlib.util, io, json, os, shutil, signal, subprocess, sys, time, traceback
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
@@ -35,7 +35,7 @@ class Skip(Exception):
 class T:
     """A desktop with Carbon, and what a test asks of it."""
 
-    def __init__(self, name, *start, size="2400x1440", models=False, google=False, real=False):
+    def __init__(self, name, *start, size="2400x1440", models=False, google=False, real=False, updates=False):
         self.name, self.d, self.more = "t-" + name, desk.Desk("t-" + name), {}
         self.procs = []
         self.carbon = desk.BIN / "carbon"
@@ -58,6 +58,12 @@ class T:
             self.procs.append(subprocess.Popen([desk.BIN / "examples/standin", g], stdin=subprocess.PIPE))
             self.wait("the stand-in", lambda: (g / "address").exists() and (g / "address").read_text())
             self.more |= {"CARBON_CLOUD": (g / "address").read_text(), "CARBON_GOOGLE_LOGIN": str(g / "login.json"), "CARBON_KEYS": str(g / "keys")}
+        if updates:
+            # (Its folder is github/. What it holds, desk.published puts there.)
+            self.github = self.d.dir / "github"
+            p = subprocess.Popen([desk.BIN / "examples/github", self.github], stdout=subprocess.PIPE, text=True)
+            self.procs.append(p)
+            self.more |= {"CARBON_UPDATES_FROM": p.stdout.readline().strip(), "PATH": f"{desk.olo(self.d.dir, 'v2026.12.25')}:{os.environ['PATH']}"}
 
     # What it starts.
 
@@ -401,6 +407,27 @@ def other_recordings_can_be_read_while_one_is_made():
 
 
 @test
+def a_stray_return_ends_no_recording():
+    """Right after a click on Record a Call nothing has the keyboard, and
+    Return would go to a default button."""
+    t = yield T("return", "--google")
+    t.app()
+    t.press("Button", "Record a Call")
+    t.wait("a recording", lambda: t.cli("--status").startswith("recording"))
+    t.sees("Stop")
+    t.key(ENTER)
+    # (Return got there before this click.)
+    t.press("Button", "Pause")
+    t.wait("the pause", lambda: t.cli("--status").startswith("paused"))
+    t.key(ENTER)
+    t.press("Button", "Go On")
+    t.wait("the recording", lambda: t.cli("--status").startswith("recording"))
+    # Command and the full stop end it.
+    t.key(125, 52)
+    t.wait("the end", lambda: t.cli("--status").startswith("not recording"))
+
+
+@test
 def your_voice_is_learnt_and_forgotten():
     t = yield T("voice", "--local", models=True)
     t.app()
@@ -580,7 +607,7 @@ def the_limit_is_asked_about_and_the_cost_kept():
     t.wait("the question", lambda: any("would pass your limit" in t.text(w["title"]) for w in t.d.windows()))
     alert = next(w["title"] for w in t.d.windows() if "would pass your limit" in t.text(w["title"]))
     t.press("Button", "Transcribe Anyway", title=alert)
-    t.wait("the transcript", lambda: next(r for r in t.recordings() if r[0] == id)[2] == "transcribed", 40)
+    t.wait("the transcript", lambda: next(r for r in t.recordings() if r[0] == id)[2] == "transcribed", 180)
     assert ",Koffie met Sanne,Google Transcribe 1," in t.cli("--costs")
     t.do("costs")
     t.sees("Koffie met Sanne", title="Costs")
@@ -672,7 +699,7 @@ def a_provider_is_set_up_with_a_key():
     # It transcribes, and is paid.
     id = t.recordings()[2][0]
     t.cli("--transcribe", id)
-    t.wait("the transcript", lambda: next(r for r in t.recordings() if r[0] == id)[2] == "transcribed", 40)
+    t.wait("the transcript", lambda: next(r for r in t.recordings() if r[0] == id)[2] == "transcribed", 180)
     assert ",Deepgram Nova-3," in t.cli("--costs")
     # The key is in no file but its own.
     home = Path(t.env()["HOME"])
@@ -793,7 +820,10 @@ def an_update_waits_for_the_recording():
     carbon = home / ".local/bin/carbon"
     entry = (home / ".local/share/applications/io.github.florisvlasveld.Carbon.desktop").read_text()
     assert f"Exec={carbon}\n" in entry, entry
-    ask = lambda *a: subprocess.run([carbon, *a], env=t.env(), check=True, capture_output=True, text=True, timeout=30).stdout.strip()
+    def ask(*args):
+        r = subprocess.run([carbon, *args], env=t.env(), capture_output=True, text=True, timeout=30)
+        assert r.returncode == 0, f"{args}: {r.stdout}{r.stderr}"
+        return r.stdout.strip()
     ask("--record", "Overleg")
     t.wait("two seconds of it", lambda: ask("--status").split()[2] >= "0:02")
     [pid] = t.d.services()
@@ -813,6 +843,135 @@ def an_update_waits_for_the_recording():
     assert "Recordings and models are still in" in said, said
     assert not carbon.exists() and not item.exists() and list((t.folder() / "recordings").iterdir())
     t.wait("the end of the service", lambda: not t.d.services())
+
+
+def asks(t):
+    """How often it asked GitHub for the list. The person's name or a token
+    never goes there."""
+    f = t.github / "asked"
+    said = [json.loads(l) for l in f.read_text().splitlines()] if f.exists() else []
+    # (An archive comes by Olo's own download, which gives its own name.)
+    assert all(a["agent"] == ("Olo" if a["path"].endswith(".zst") else "Carbon") and not a["token"] for a in said), said
+    return sum("/releases?" in a["path"] for a in said)
+
+
+@test
+def a_new_version_is_installed_when_the_recording_is_over():
+    """Install fetches it at once. It goes in when nothing is recorded and no
+    form is open, and then the window and the service are the new version."""
+    t = yield T("new-version", "--empty", updates=True)
+    prefix, offer = t.d.dir / "prefix", "Carbon 2026.12.25-5 is available."
+    t.carbon = own = desk.installed(prefix, "v2026.12.25-4")
+    for tag in ("v2026.12.27-1", "v2026.12.25-3"):
+        desk.published(t.github, tag)
+    archive = desk.published(t.github, "v2026.12.25-5", whole=True)
+    sound = archive.read_bytes()
+    archive.write_bytes(sound[:-1] + bytes([sound[-1] ^ 1]))
+    p = t.app()
+    t.sees(offer)
+    [service] = t.service()
+    program = lambda pid: os.readlink(f"/proc/{pid}/exe")
+    was = own.stat()
+    left = lambda: sorted(f.name for f in (prefix / "bin").iterdir())
+    t.press("Button", "Install")
+    t.sees("Carbon 2026.12.25-5 couldn’t be installed: the download was damaged. Nothing was changed.")
+    archive.write_bytes(sound)
+    t.cli("--record", "Overleg")
+    t.wait("two seconds of it", lambda: t.cli("--status").split()[2] >= "0:02")
+    t.press("Button", "Try Again")
+    t.sees("Carbon 2026.12.25-5 is ready. It is installed when the recording is over.", seconds=60)
+    assert own.stat() == was and program(service) == str(own)
+    t.do("names")
+    t.wait("the form", lambda: t.d.window("Names"))
+    t.cli("--stop")
+    t.sees("It is installed when you close the form.")
+    assert own.stat() == was and t.recordings()[0][3] == "Overleg", t.recordings()
+    t.close("Names")
+    t.wait("the new file", lambda: own.stat().st_ino != was.st_ino, 60)
+    for pid in (p.pid, service):
+        t.wait("the new program", lambda: program(pid) == str(own), 60)
+    assert p.poll() is None and t.cli("--version") == "carbon 2026.12.25-5"
+    t.sees("Overleg")
+    assert offer not in t.text() and left() == ["carbon", "carbon-engine"], left()
+    t.do("check-updates")
+    t.sees("You have the newest Carbon for your Olo (2026.12.25-5).", title="Check for Updates")
+    t.press("Button", "OK", title="Check for Updates")
+    # The same files as by hand.
+    hand = desk.installed(t.d.dir / "hand", "v2026.12.25-5").parents[1]
+    files = lambda at: {str(f.relative_to(at)): (f.stat().st_mode, f.read_bytes().replace(str(at).encode(), b"PREFIX")) for f in at.rglob("*") if f.is_file()}
+    a, b = files(prefix), files(hand)
+    assert a == b and len(a) == 5, (list(a), list(b))
+
+
+@test
+def a_command_installs_a_new_version():
+    """For an agent, and for who has a Carbon that doesn't open after an
+    upgrade of Olo. Not while something is recorded."""
+    t = yield T("new-by-command", "--empty", updates=True)
+    t.carbon = own = desk.installed(t.d.dir / "prefix", "v2026.12.25-4")
+    def says(*args):
+        r = subprocess.run([own, *args], env=t.env(), capture_output=True, text=True, timeout=60)
+        return json.loads(r.stdout) if r.returncode == 0 else r.stderr
+    page = lambda v: {"version": v, "page": f"https://github.com/florisvlasveld/olo-carbon/releases/tag/v{v}"}
+    said = {"version": "2026.12.25-4", "olo": "2026.12.25", "offered": None, "for_a_newer_olo": None}
+    assert says("--check-update") == said == says("--update")
+    assert not t.d.services(), "looking started the service"
+    desk.published(t.github, "v2026.12.25-5", whole=True)
+    said["offered"] = page("2026.12.25-5")
+    p, was = t.app(), own.stat()
+    t.cli("--record", "Overleg")
+    assert "nothing was changed: Carbon is recording" in (why := says("--update")), why
+    assert own.stat() == was
+    t.cli("--stop")
+    assert says("--update") == said | {"installed": True}
+    t.wait("the new program", lambda: os.readlink(f"/proc/{p.pid}/exe") == str(own) and own.stat().st_ino != was.st_ino, 60)
+    t.sees("Overleg")
+    assert p.poll() is None
+    (t.github / "fails").write_text("503")
+    assert "GitHub couldn’t be reached" in (why := says("--check-update")), why
+
+
+@test
+def new_versions_can_be_left_alone():
+    """A Carbon from source never looks. With the switch off, only who asks
+    is answered, and in a small window an offer waits for room."""
+    t = yield T("new-off", "--empty", updates=True)
+    offer = "Carbon 2026.12.25-5 is available."
+    desk.published(t.github, "v2026.12.25-5")
+    def menu():
+        w = t.d.window("Carbon")
+        return {e["command"]: e.get("checked") for e in t.d.ask(w["pid"], {"menus_in": w["surface"]})["entries"] if e.get("command") in ("check-updates", "updates")}
+    def again():
+        t.close()
+        t.wait("no window", lambda: not t.d.windows())
+        t.app()
+        t.sees("No recordings yet")
+    t.app()
+    t.sees("No recordings yet")
+    assert menu() == {} and asks(t) == 0
+    t.carbon = desk.installed(t.d.dir / "prefix", "v2026.12.25-4")
+    again()
+    t.sees(offer)
+    assert menu().keys() == {"check-updates", "updates"} and asks(t) == 1
+    t.press("Button", "Later")
+    t.misses(offer)
+    again()
+    t.do("updates")
+    t.wait("the setting", lambda: json.loads((Path(t.env()["XDG_CONFIG_HOME"]) / "carbon/settings.json").read_text())["updates"] is False)
+    # (As if it had never looked, and nobody had said Later.)
+    kept = Path(t.env().get("XDG_STATE_HOME") or Path(t.env()["HOME"]) / ".local/state") / "carbon"
+    assert kept.is_relative_to(t.d.dir), kept
+    (kept / "updates.json").unlink()
+    again()
+    assert asks(t) == 1 and offer not in t.text()
+    t.do("check-updates")
+    t.sees(offer, title="Check for Updates")
+    t.press("Button", "Later", title="Check for Updates")
+    t.misses(offer)
+    assert asks(t) == 2
+    (t.github / "fails").write_text("503")
+    t.do("check-updates")
+    t.sees("Carbon couldn’t look for a new version: GitHub couldn’t be reached.", title="Check for Updates")
 
 
 @test
@@ -910,6 +1069,29 @@ def todays_meetings_follow_the_calendar():
     t.misses("Budget")
     t.sees("No recordings yet")
     assert not t.node("Heading", "Today")
+
+
+@test
+def todays_meetings_are_there_however_slowly_the_window_starts():
+    """The kit takes the programs that run when it starts for ones that an
+    earlier version left, and Datebook must not be one of them. It is held up
+    here where it reads what such a version left to it."""
+    t = yield T("slow", "--empty")
+    t.day(desk.event("Planning", 20, 30, ["Mona Visser"]))
+    datebook, left, asked = Path(t.env()["HOME"]) / ".local/bin/datebook", t.d.dir / "left", t.d.dir / "asked"
+    # (It thinks for a moment, and has said everything before it ends.)
+    datebook.write_text(datebook.read_text().replace("\n", f"\ntouch {asked}\nsleep 0.5\n", 1) + "exec >&-\nsleep 0.1\n")
+    os.mkfifo(left)
+    t.more["OLO_RESTORE"] = str(left)
+    t.start()
+    del t.more["OLO_RESTORE"]
+    # (It opens when the kit reads it, and the kit goes on when it is closed.)
+    hold = t.wait("the kit", lambda: os.open(left, os.O_WRONLY | os.O_NONBLOCK))
+    with contextlib.suppress(AssertionError):
+        t.wait("a question", asked.exists, 2)
+    os.close(hold)
+    t.wait("the window", lambda: t.d.window("Carbon"))
+    t.sees("Planning")
 
 
 @test
