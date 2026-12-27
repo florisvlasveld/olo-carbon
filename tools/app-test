@@ -393,7 +393,7 @@ def other_recordings_can_be_read_while_one_is_made():
     t.do("record")
     t.sees("Stop", "The transcript is made after you stop")
     t.press("Row", "Architecture Review")
-    t.sees("Ik bel ze vanmiddag.", "Stop")
+    t.sees("I'll call them today.", "Stop")
     # (Its sound would end up in the new recording.)
     assert t.node("Button", "Play").get("enabled") is False
     t.do("play", ok=False)
@@ -483,7 +483,7 @@ def names_and_terms_are_saved_with_command_and_return():
 
 @test
 def your_voice_is_learnt_and_forgotten():
-    t = yield T("voice", "--local", models=True)
+    t = yield T("voice", "--local", "--dutch", models=True)
     t.app()
     t.do("voice")
     t.sees("doesn’t know your voice", "256 numbers", title="Your Voice")
@@ -618,7 +618,7 @@ def a_crash_loses_no_recording():
 def a_speaker_gets_a_name_everywhere():
     t = yield T("name", "--local")
     t.app()
-    t.sees("Speaker 1", "gefixt")
+    t.sees("Speaker 1", "three bugs")
     t.press("Button", "Speaker 1")
     t.wait("the form", lambda: t.d.window("Who Is This?"))
     t.drawn(t.d.window("Who Is This?"))
@@ -651,20 +651,20 @@ def the_limit_is_asked_about_and_the_cost_kept():
     kept = Path(t.env()["XDG_CONFIG_HOME"]) / "carbon/settings.json"
     t.wait("the limit kept", lambda: json.loads(kept.read_text())["limit"] == 1)
     id, *_, title = t.recordings()[2]
-    assert title == "Koffie met Sanne"
+    assert title == "Coffee with Sanne"
     assert "your limit is $1.00" in t.cli("--transcribe", id, ok=False)
     # (That window stays over the one it was opened from.)
     t.do("close", title="Costs")
     t.wait("it closed", lambda: not t.d.window("Costs"))
-    t.press("Row", "Koffie met Sanne")
+    t.press("Row", "Coffee with Sanne")
     t.press("Button", "Transcribe")
     t.wait("the question", lambda: any("would pass your limit" in t.text(w["title"]) for w in t.d.windows()))
     alert = next(w["title"] for w in t.d.windows() if "would pass your limit" in t.text(w["title"]))
     t.press("Button", "Transcribe Anyway", title=alert)
     t.wait("the transcript", lambda: next(r for r in t.recordings() if r[0] == id)[2] == "transcribed", 180)
-    assert ",Koffie met Sanne,Google Transcribe 1," in t.cli("--costs")
+    assert ",Coffee with Sanne,Google Transcribe 1," in t.cli("--costs")
     t.do("costs")
-    t.sees("Koffie met Sanne", title="Costs")
+    t.sees("Coffee with Sanne", title="Costs")
 
 
 @test
@@ -815,13 +815,13 @@ def deleting_asks_first():
 def a_line_plays_from_its_place():
     t = yield T("play", "--local")
     t.app()
-    line = "vertalingen voor het onboarding-scherm"
+    line = "translations for the onboarding screen"
     t.press("ListItem", line)
     t.wait("the sound", lambda: t.node("Button", "Stop  0:1") or t.node("Button", "Stop  0:2"))
     # The line that is spoken is marked, and only that one.
     marked = lambda: [n for n in t.nodes() if n["role"] == "ListItem" and n.get("selected")]
     [now] = t.wait("the mark", marked)
-    assert line in now["name"] and now["value"] == "0:17", now
+    assert line in now["name"] and now["value"] == "0:18", now
     t.key(SPACE)
     t.wait("silence", lambda: t.node("Button", "Play"))
     assert not marked(), marked()
@@ -1046,7 +1046,7 @@ def at_rest_nothing_runs():
 def lines_never_overlap_at_any_width():
     t = yield T("widths", "--local")
     t.app()
-    t.sees("gefixt")
+    t.sees("three bugs")
     content = lambda: next(v for v in json.loads(t.ts("ipc", '{"type":"list_windows"}'))["windows"] if v["title"] == "Carbon")["content"]
     t.drawn(t.d.window())
     widths = set()
@@ -1082,7 +1082,7 @@ def a_meeting_of_today_can_be_recorded():
     t.sees("Design Review now", "Retrospective")
     assert not any(t.node("ListItem", n) for n in ("Focus", "Drinks", "Weekly Standup"))
     t.press("ListItem", "Retrospective")
-    t.sees("Kade 12", "Sanne de Wit, Tom Bakker and Priya Nair")
+    t.sees("Room 5", "Sanne de Wit, Tom Bakker and Priya Nair")
     assert not t.recordings()[0][2] == "recording", "choosing one records it"
     # What belongs to a transcript waits for one.
     assert "Transcribe Again" not in t.text()

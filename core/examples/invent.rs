@@ -1,10 +1,10 @@
 //! Fills a test desktop's own folders with invented meetings, for pictures
 //! and window tests. It only does so where there is nothing yet.
 //!
-//!   invent [--local] [--google] [--second] [--trouble] [--room] [--voice]
+//!   invent [--local] [--google] [--second] [--trouble] [--room] [--voice] [--dutch]
 //!
 //! `--room`: the first meeting was in a room. `--voice`: the person's own
-//! voice is known.
+//! voice is known. `--dutch`: their meetings are in Dutch too.
 
 use carbon_core::{
     fault::Fault,
@@ -19,20 +19,20 @@ use carbon_core::{
 use jiff::{Span, Zoned};
 
 const TALK: [(&str, &str); 14] = [
-    ("me", "Goedemorgen allemaal. Zullen we beginnen met the release, en daarna the hiring update?"),
-    ("s1", "Yes. The release is on track. We hebben gisteren de laatste drie bugs gefixt, dus we can ship on Thursday."),
-    ("s2", "Eén ding nog: de vertalingen voor het onboarding-scherm zijn nog niet binnen. I asked the agency twice."),
-    ("me", "Wie kan daar achteraan? Anders gaan we live met the English copy en doen we de rest next week."),
-    ("s1", "Ik bel ze vanmiddag."),
-    ("s3", "And if they don't answer, I can do the Dutch strings myself. It's about forty lines."),
-    ("me", "Perfect. Dan spreken we af: uiterlijk woensdag om twaalf uur beslissen we. Put it in the channel, please, so everybody can see it."),
-    ("s2", "Doe ik."),
-    ("s3", "On hiring: we have two candidates for the final round. The first one is on Monday, the other on Tuesday. Ik stuur jullie de cv's zo."),
-    ("s1", "Leuk. Wie doet het technische gesprek?"),
-    ("s3", "I was hoping you would, samen met iemand van het data-team."),
-    ("s1", "Prima, maar niet op maandagochtend."),
-    ("me", "Then that's settled. Nog iets anders? Nee? Dank jullie wel, tot morgen."),
-    ("s2", "Tot morgen!"),
+    ("me", "Good morning, everybody. Shall we begin with the release, and then do the hiring update?"),
+    ("s1", "Yes. The release is on track. We fixed the last three bugs yesterday evening, so we can ship it on Thursday."),
+    ("s2", "One more thing: the translations for the onboarding screen aren't here yet. I asked the agency twice."),
+    ("me", "Who can go after that? Otherwise we go live with the English copy and do the rest next week."),
+    ("s1", "I'll call them today."),
+    ("s3", "And if they don't answer, I can do the missing strings myself. It's about forty lines."),
+    ("me", "Perfect. Then let's agree on this: we decide on Wednesday at noon at the latest. Put it in the channel, please, so everybody can see it."),
+    ("s2", "Will do."),
+    ("s3", "On hiring: we have two candidates for the final round. The first one is on Monday, the other on Tuesday. I'll send you their CVs."),
+    ("s1", "Nice. Who does the technical interview?"),
+    ("s3", "I was hoping you would, together with somebody from the data team."),
+    ("s1", "Fine, but not on Monday morning."),
+    ("me", "Then that's settled. Anything else? No? Thank you all, and see you tomorrow."),
+    ("s2", "See you tomorrow!"),
 ];
 
 fn said(ms: i64, seed: usize) -> Vec<Line> {
@@ -94,14 +94,14 @@ fn main() {
     let now = Zoned::now();
     let model = if has("--google") { "google-transcribe-1" } else { "cohere-transcribe-2.0-nano" };
     let settings = Settings {
-        languages: vec!["nl".into(), "en".into()],
+        languages: if has("--dutch") { vec!["nl".into(), "en".into()] } else { vec!["en".into()] },
         model: (has("--google") || has("--local")).then(|| model.into()),
         google_project: has("--google").then(|| "example-project".into()),
         limit: has("--google").then_some(20.0),
         ..Settings::default()
     };
     store.save_settings(&settings).expect("settings");
-    for (id, hear, write) in [("cohere-transcribe-2.0-nano", 45.0, 23.0), ("cohere-transcribe-2.0", 45.0, 6.1)] {
+    for (id, hear, write) in [("cohere-transcribe-2.0-nano", 50.0, 43.0), ("cohere-transcribe-2.0", 50.0, 10.0)] {
         store.save_speed(id, Some(Speed { hear, write })).expect("a speed");
     }
     if has("--voice") {
@@ -113,7 +113,7 @@ fn main() {
         // Hours ago, minutes long, the title, in a room, the others.
         (2, 24, "Weekly Standup", false, ["Speaker 1", "Speaker 2", "Speaker 3"]),
         (5, 52, "Roadmap for the second quarter with the platform team", false, ["Sanne", "Tom", "Priya"]),
-        (26, 31, "Koffie met Sanne", true, ["Sanne", "Speaker 2", "Speaker 3"]),
+        (26, 31, "Coffee with Sanne", true, ["Sanne", "Speaker 2", "Speaker 3"]),
         (29, 90, "Architecture Review", false, ["Tom", "Priya", "Joost"]),
         (75, 45, "Interview: data engineer", false, ["Joost", "Candidate", "Priya"]),
         (99, 18, "1:1 Tom", false, ["Tom", "Speaker 2", "Speaker 3"]),

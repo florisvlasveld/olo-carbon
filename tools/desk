@@ -2,7 +2,8 @@
 """The app on a headless Olo desktop, with invented meetings.
 
   desk start NAME [WxH] [--light|--dark] [--scale N] [--empty] [--local] [--google]
-                    [--second] [--trouble] [--room] [--voice] [--meetings]
+                    [--second] [--trouble] [--room] [--voice] [--dutch]
+                    [--meetings]
                     --meetings: a stand-in for Datebook, with meetings today
                     [--models DIR]
                     DIR: a folder with models that were downloaded before
@@ -78,7 +79,7 @@ def meetings():
         event("Design Review", half, 60, ["Sanne de Wit", "Tom Bakker", "Priya Nair", "Joost Kramer"], place="Room 3", **video),
         event("1:1 Tom", half + 60, 30, ["Tom Bakker"], **video),
         event("Translations with the agency", half + 90, 30, ["Mona Visser", "Sanne de Wit"], **video),
-        event("Retrospective", half + 150, 60, ["Sanne de Wit", "Tom Bakker", "Priya Nair"], place="Kade 12"),
+        event("Retrospective", half + 150, 60, ["Sanne de Wit", "Tom Bakker", "Priya Nair"], place="Room 5"),
         event("Drinks", half + 240, 120, ["Priya Nair"], reply="no"),
     ]
 
@@ -189,7 +190,7 @@ def olo(folder, tag=None):
 
 
 def start(name, args):
-    mine = [a for a in ("--local", "--google", "--second", "--trouble", "--room", "--voice") if a in args]
+    mine = [a for a in ("--local", "--google", "--second", "--trouble", "--room", "--voice", "--dutch") if a in args]
     empty, models = "--empty" in args, None
     if "--models" in args:
         i = args.index("--models")
