@@ -383,24 +383,26 @@ fn told(v: &mut Main, cx: &mut Cx<Main>) {
     }
 }
 
-/// What the foot says, and what its buttons say and do. `offers`: they have
-/// room, also beside an offer.
+/// What the foot says, and what its buttons say and do, with what goes on at
+/// the right. Each has an id of its own, its command: the second half of a
+/// double click on Install then doesn't press Stop, which comes in its place.
+/// `offers`: they have room, also beside an offer.
 fn says(state: &State, offers: bool) -> Option<(String, Vec<(&'static str, &'static str)>)> {
     let (page, stop) = (("What’s New", "update-page"), ("Stop", "update-stop"));
     Some(match state {
         State::Offer(Offer::New(r), may) if offers => {
-            let mut all: Vec<_> = may.then_some(("Install", "update-install")).into_iter().collect();
-            all.extend([page, ("Later", "update-later")]);
+            let mut all = vec![("Later", "update-later"), page];
+            all.extend(may.then_some(("Install", "update-install")));
             (format!("Carbon {r} is available."), all)
         }
-        State::Offer(Offer::NewerOlo(r), _) if offers => (format!("Carbon {r} is available for Olo {}.", r.olo), vec![page, ("OK", "update-told")]),
+        State::Offer(Offer::NewerOlo(r), _) if offers => (format!("Carbon {r} is available for Olo {}.", r.olo), vec![("OK", "update-told"), page]),
         State::Quiet | State::Offer(..) => return None,
         State::Asking => ("Asking GitHub…".into(), vec![stop]),
         State::Getting(r, n) => (format!("Getting Carbon {r}… {n}%"), vec![stop]),
         State::Installing(r) => (format!("Installing Carbon {r}…"), Vec::new()),
         State::Ready(p, why) => (waits(p.release(), *why), Vec::new()),
         State::Done(r) => (format!("Carbon {r} is installed. Close Carbon and open it again."), Vec::new()),
-        State::Failed(r, e) => (format!("Carbon {r} couldn’t be installed: {}. Nothing was changed.", reason(e)), vec![("Try Again", "update-install"), ("Later", "update-later")]),
+        State::Failed(r, e) => (format!("Carbon {r} couldn’t be installed: {}. Nothing was changed.", reason(e)), vec![("Later", "update-later"), ("Try Again", "update-install")]),
     })
 }
 
@@ -455,10 +457,13 @@ mod tests {
         let r = Release::parse("v2026.12.25-6").unwrap();
         let all = |s: &State, room| says(s, room).map(|(said, b)| (said, b.iter().map(|b| b.0).collect::<Vec<_>>()));
         let offer = State::Offer(Offer::New(r), true);
-        assert_eq!(all(&offer, true), Some(("Carbon 2026.12.25-6 is available.".into(), vec!["Install", "What’s New", "Later"])));
+        assert_eq!(all(&offer, true), Some(("Carbon 2026.12.25-6 is available.".into(), vec!["Later", "What’s New", "Install"])));
         assert_eq!(all(&offer, false), None);
-        assert_eq!(all(&State::Offer(Offer::New(r), false), true).unwrap().1, ["What’s New", "Later"]);
+        assert_eq!(all(&State::Offer(Offer::New(r), false), true).unwrap().1, ["Later", "What’s New"]);
         assert_eq!(all(&State::Getting(r, 40), false), Some(("Getting Carbon 2026.12.25-6… 40%".into(), vec!["Stop"])));
+        // (Or the second click on Install would press Stop.)
+        let does = |s: &State, word| says(s, true).unwrap().1.iter().find(|b| b.0 == word).unwrap().1;
+        assert_ne!(does(&offer, "Install"), does(&State::Getting(r, 40), "Stop"));
         assert_eq!(waits(r, Held::Recording), "Carbon 2026.12.25-6 is ready. It is installed when the recording is over.");
     }
 }

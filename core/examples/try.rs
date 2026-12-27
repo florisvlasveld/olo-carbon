@@ -63,11 +63,14 @@ fn main() {
         let mut text = Vec::new();
         for s in &got {
             match s {
-                Say::Words { words, .. } => text.extend(words.iter().map(|w| w.text.clone())),
+                // (They come in any order.)
+                Say::Words { part, words, .. } => text.push((*part, words.iter().map(|w| w.text.clone()).collect::<Vec<_>>())),
                 Say::Trouble(e) => println!("trouble: {e}"),
                 _ => {}
             }
         }
+        text.sort();
+        let text: Vec<String> = text.into_iter().flat_map(|(_, words)| words).collect();
         println!("{count} parts, {} words in {took:.1} s, {:.1}x", text.len(), *ms as f32 / 1000.0 / took);
         std::fs::write(format!("{out}.txt"), text.join(" ")).unwrap();
     }

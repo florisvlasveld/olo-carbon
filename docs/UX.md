@@ -43,13 +43,13 @@ A line at the foot of the window, only while there is something to say.
 
 | When | The line says |
 | --- | --- |
-| A newer Carbon for this Olo | "Carbon 2026.12.25-4 is available." with Install, What's New and Later |
+| A newer Carbon for this Olo | "Carbon 2026.12.25-4 is available." with Later, What's New and Install |
 | The same, where Carbon can't replace itself | The same without Install |
-| One for a newer Olo, beside an Olo built from source | "Carbon 2026.12.30-1 is available for Olo 2026.12.30." with What's New and OK, once for each version |
+| One for a newer Olo, beside an Olo built from source | "Carbon 2026.12.30-1 is available for Olo 2026.12.30." with OK and What's New, once for each version |
 | Check for Updates… is asking | "Asking GitHub…" with Stop |
 | It is on its way | "Getting Carbon 2026.12.25-4… 40%" with Stop, then "Installing Carbon 2026.12.25-4…" |
 | Something else has to be over first | "Carbon 2026.12.25-4 is ready. It is installed when the recording is over." Or the transcript, a model's download, learning your voice, or an open form |
-| It failed | "Carbon 2026.12.25-4 couldn't be installed: the disk is full. Nothing was changed." with Try Again and Later |
+| It failed | "Carbon 2026.12.25-4 couldn't be installed: the disk is full. Nothing was changed." with Later and Try Again |
 
 Later is until the next day. A window narrower than 500 points has no room for the buttons
 of the first three, and doesn't show them. Carbon ▸ Check for Updates… always answers, in
@@ -155,7 +155,7 @@ One row for each model. The dots are for the languages chosen at the top, and
 pointing at them gives the figure and its source. Cloud models have their price
 for an hour of a call and where the sound goes. Local ones have the time for a
 meeting of 90 minutes, measured on this computer after the download, their size
-and their memory. Under 640 points the figures stand under the name.
+and their memory. Under 660 points the figures stand under the name.
 
 - **Set Up…** is there for a cloud model that Carbon can't use yet, and **Change…**
   for one that it can. Choosing a model that isn't set up opens it too.

@@ -5,6 +5,12 @@ Carbon leads.
 
 ## The second release
 
+- A model on your computer writes faster, because it works on several parts of the
+  recording at once. On the laptop that Carbon is made on it takes about half to
+  two thirds of the time, and much less than before while other programs keep the
+  computer busy. It uses more memory for that, and less when there is little to spare.
+- The buttons of the line about a newer Carbon stand in the order of Olo's alerts, with
+  Install at the right.
 - Save in Names and Terms is blue, and ⌘Return presses it. Return is a new line there.
 - Done under a transcript has a green tick, and Return presses it, as its ring says.
 - Return no longer chooses between two transcripts of a recording. The other one is

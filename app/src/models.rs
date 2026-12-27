@@ -25,10 +25,10 @@ use crate::{
 const LONG: i64 = 90 * 60_000;
 /// The columns after the name: quality, cost or time, where or how big, and
 /// the memory.
-const COLUMNS: [f32; 4] = [76.0, 92.0, 72.0, 64.0];
+const COLUMNS: [f32; 4] = [76.0, 92.0, 72.0, 88.0];
 const BUTTON: f32 = 92.0;
 /// Under this width a model's figures stand under its name.
-const WIDE: f32 = 640.0;
+const WIDE: f32 = 660.0;
 
 pub enum Msg {
     Book(Box<Book>),
@@ -136,7 +136,7 @@ impl Models {
         let facts = match (&model.cloud, &model.local) {
             (Some(c), _) => format!("{} for an hour  ·  sound goes to {}", say::dollars(model.cost(2 * 3_600_000, !s.names.is_empty())), c.place),
             (_, Some(l)) => {
-                let size = format!("{}  ·  {} of memory", say::bytes(l.download.bytes), say::bytes(l.memory_mb * 1_000_000));
+                let size = format!("{}  ·  up to {} of memory", say::bytes(l.download.bytes), say::bytes(l.memory_mb * 1_000_000));
                 takes.as_ref().map_or_else(|| size.clone(), |t| format!("90 min in {t}  ·  {size}"))
             }
             _ => String::new(),
@@ -147,7 +147,7 @@ impl Models {
                 Some(Button::new(label).id(format!("set-up-{}", model.id)).agent_value(model.name.clone()).min_width(BUTTON).on_click(move |_: &ClickEvent, _| setup::open(who)).into_element())
             }),
             (_, Some(l)) => {
-                let cells = [dots(model, &spoken), text(takes.unwrap_or_else(|| "–".into())), text(say::bytes(l.download.bytes)), text(say::bytes(l.memory_mb * 1_000_000))];
+                let cells = [dots(model, &spoken), text(takes.unwrap_or_else(|| "–".into())), text(say::bytes(l.download.bytes)), text(format!("up to {}", say::bytes(l.memory_mb * 1_000_000)))];
                 let id = model.id.clone();
                 let b = match (fetch.is_some_and(|f| f.fault.is_none()), there) {
                     (true, _) => Button::new("Cancel").on_click(does(cx, Ask::CancelDownload(id))),

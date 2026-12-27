@@ -105,6 +105,8 @@ open any more, run `carbon --update`, or install the new archive by hand as abov
   the time of every word.
 - The sound is deleted 2 days after it was transcribed. Carbon ▸ Keep Sound
   changes that.
+- Transcript ▸ Delete… deletes the recording that is shown, with its sound and its
+  transcript. The files in your folder stay.
 
 Carbon doesn't tell the others in a call that you record. That is up to you, and in
 many places they have to agree.

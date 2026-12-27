@@ -27,6 +27,7 @@ pub struct Download {
 pub struct Local {
     #[serde(flatten)]
     pub download: Download,
+    /// At most: with less to spare it writes fewer parts at once.
     pub memory_mb: u64,
 }
 

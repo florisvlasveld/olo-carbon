@@ -193,7 +193,7 @@
     "file": "cohere-transcribe-2.0-Q8_0.gguf",
     "bytes": 2352361856,
     "sha256": "5541edf296d1c2eac72aa299d653ad750dc1161c8986e1a3df560c3f1507d9ca",
-    "memory_mb": 2600
+    "memory_mb": 3100
    }
   },
   {
@@ -224,7 +224,7 @@
     "file": "cohere-transcribe-2.0-nano-Q8_0.gguf",
     "bytes": 527797280,
     "sha256": "2afb16bce03e75f2c25aefc3dbc0eaba8734a98a6ddb3bba50147d6b6fcbcd89",
-    "memory_mb": 800
+    "memory_mb": 1300
    }
   },
   {
@@ -266,7 +266,7 @@
     "file": "parakeet-ultra-Q8_0.gguf",
     "bytes": 740363168,
     "sha256": "007a59761e9258779f189df396b50d12b83bb5b79e66df4b955c230d2f2a0a59",
-    "memory_mb": 1200
+    "memory_mb": 3600
    }
   }
  ],

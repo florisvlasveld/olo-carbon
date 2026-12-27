@@ -38,7 +38,7 @@ what Chrome plays ─► track "them" ┘                 └─ who ───�
 | --- | --- |
 | `carbon` | The window, the Deskbar indicator, the settings and the command line |
 | `carbon --service` | Notices calls and records. Small, always the same process, never runs a model |
-| `carbon-engine` | Runs the local models in a process of its own. It starts for a job and ends after it, so its 1 to 3 GB of memory are given back, and a fault in it can't touch a recording |
+| `carbon-engine` | Runs the local models in a process of its own. It starts for a job and ends after it, so its 1 to 4 GB of memory are given back, and a fault in it can't touch a recording |
 | `carbon-core` | The library under all three: recordings, providers, joining, files, and stand-in servers for the tests |
 
 It is built like Tickbox and Datebook: a repository of its own, compiled inside a
@@ -201,11 +201,11 @@ checks and installs for all five.
    number. Olo's installer writes down which release it installed. An Olo built from
    source has no such note, and then it is the Olo that this Carbon was built for. The
    line then also says, once for each version, that there is a Carbon for a newer Olo. It
-   has What's New and OK, and no Install. A Carbon built from source doesn't look, and has
+   has OK and What's New, and no Install. A Carbon built from source doesn't look, and has
    none of this in its menu.
 3. **Tell.** A line at the foot of the window: "Carbon 2026.12.25-6 is available.", with
-   Install, What's New, which opens the release's page, and Later, which hides the line
-   until the next day. There is no notification.
+   Later, which hides the line until the next day, What's New, which opens the release's
+   page, and Install. There is no notification.
 4. **Download.** The archive for your processor, about 19 MB. It goes on after a break, and
    counts only when its SHA-256 is right. The line shows how far it is and has Stop.
 5. **Try.** It is unpacked in a folder of its own. The new program has to start there and

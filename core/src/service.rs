@@ -1434,9 +1434,11 @@ impl Service {
         let begun = Instant::now();
         let heard = engine.hear(&sample, &helpers.detector.at(&folder), &helpers.diarizer.at(&folder))?;
         let hear = heard.ms as f64 / 1000.0 / begun.elapsed().as_secs_f64().max(1e-6);
-        let parts = parts(&heard.speech, heard.ms, SHORT);
+        // (Again and again, because a meeting has enough parts for every
+        // core to have one.)
+        let parts = vec![parts(&heard.speech, heard.ms, SHORT); 3].concat();
         let path = local.download.at(&folder);
-        engine.write(&sample, &path, &parts[..parts.len().min(1)], &[], &mut |_, _| Ok(()))?;
+        engine.write(&sample, &path, &parts[..parts.len() / 3], &[], &mut |_, _| Ok(()))?;
         let begun = Instant::now();
         let mut words = 0;
         engine.write(&sample, &path, &parts, &[], &mut |_, w| {

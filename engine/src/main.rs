@@ -11,6 +11,7 @@ mod voice;
 use std::{
     io::{BufRead as _, Write as _},
     path::{Path, PathBuf},
+    sync::atomic::{AtomicUsize, Ordering},
 };
 
 use carbon_core::{
@@ -19,7 +20,7 @@ use carbon_core::{
     sound::Track,
     talk::{Ask, Say, Turn, Word},
 };
-use transcribe_cpp::{DiarizeOptions, DiarizeSessionOptions, Error, Feature, Model, RunOptions, SessionOptions, TimestampKind, Transcript, VadOptions, VadSessionOptions};
+use transcribe_cpp::{DiarizeOptions, DiarizeSessionOptions, Error, Feature, Model, RunOptions, Session, SessionOptions, TimestampKind, Transcript, VadOptions, VadSessionOptions};
 
 fn main() {
     transcribe_cpp::disable_logging();
@@ -74,6 +75,33 @@ fn threads() -> i32 {
     (if fast == 0 { all } else { fast }).clamp(1, 16) as i32
 }
 
+/// What a model needs for itself to write one part, beside its weights: those
+/// are mapped from the file, and all that run at once share them. (Parakeet
+/// takes the most, 0.42 GB.)
+const OWN: u64 = 450 << 20;
+
+/// More than this many at once would mostly take memory.
+const MOST: usize = 8;
+
+/// How many parts are written at once, and with how many threads each. Every
+/// step of a model waits for the slowest of its threads, so one part for each
+/// thread is faster than all of them on one part: twice on a quiet computer,
+/// and more than ten times on a busy one, where a thread often has to wait for
+/// its turn (docs/MEASURED.md). `free` is the memory there is, if it is known.
+fn crew(threads: usize, parts: usize, weights: u64, free: Option<u64>) -> (usize, usize) {
+    // (Half of what is left is for others.)
+    let room = free.map_or(1, |f| f.saturating_sub(weights) / 2 / OWN) as usize;
+    let at_once = threads.min(MOST).min(parts).min(room).max(1);
+    (at_once, (threads / at_once).max(1))
+}
+
+/// The memory that can be used without another program having to give some up.
+fn free() -> Option<u64> {
+    let all = std::fs::read_to_string("/proc/meminfo").ok()?;
+    let kb: u64 = all.lines().find_map(|l| l.strip_prefix("MemAvailable:"))?.trim().trim_end_matches(" kB").parse().ok()?;
+    Some(kb << 10)
+}
+
 /// The voice detector, set to hear more than it would by itself. In a room,
 /// with one microphone on the table, its own setting missed 63 of 1,922
 /// words. This one with the diarizer's turns misses none that a cloud model
@@ -82,9 +110,10 @@ const KEEN: VadOptions = VadOptions { threshold: 0.2, neg_threshold: 0.1, min_sp
 
 #[derive(Default)]
 struct Engine {
-    /// The track asked about last, and the model used last.
+    /// The track asked about last, and the model used last: once for each part
+    /// that was written at the same time, because it does one thing at a time.
     track: Option<(PathBuf, Track)>,
-    model: Option<(PathBuf, Model)>,
+    models: Option<(PathBuf, Vec<Model>)>,
 }
 
 fn load(path: &Path) -> Result<Model, String> {
@@ -133,37 +162,74 @@ impl Engine {
         whose.iter().map(one).collect::<Result<_, _>>().map(Say::Voices)
     }
 
-    fn write(&mut self, track: &Path, model: &Path, parts: &[Part], names: Vec<String>) -> Result<Say, String> {
-        if self.model.as_ref().is_none_or(|(p, _)| p != model) {
-            // (The one before goes first: two don't have to fit.)
-            self.model = None;
-            self.model = Some((model.to_owned(), load(model)?));
-        }
-        let model = self.model.as_ref().unwrap().1.clone();
+    /// Each part is told as soon as it is written, so in any order.
+    fn write(&mut self, track: &Path, path: &Path, parts: &[Part], names: Vec<String>) -> Result<Say, String> {
+        // (The one before goes first: two don't have to fit.)
+        let mut models = self.models.take().filter(|(p, _)| p == path).map_or_else(Vec::new, |(_, m)| m);
+        let (at_once, each) = crew(threads() as usize, parts.len(), std::fs::metadata(path).map_or(0, |m| m.len()), free());
+        models.truncate(at_once);
+        let track = self.track(track)?;
+        let next = AtomicUsize::new(0);
+        let work = |model: Option<Model>| {
+            let model = model.map_or_else(|| load(path), Ok)?;
+            let mut writer = Writer::new(&model, each, &names)?;
+            loop {
+                let i = next.fetch_add(1, Ordering::Relaxed);
+                let Some(part) = parts.get(i) else { return Ok(model) };
+                let (words, language, broken) = writer.write(track, part)?;
+                say(&Say::Words { part: i, words, language, broken });
+            }
+        };
+        let done: Vec<Result<Model, String>> = std::thread::scope(|s| {
+            let all: Vec<_> = (0..at_once)
+                .map(|_| {
+                    let model = models.pop();
+                    // (After trouble nobody begins another part.)
+                    s.spawn(|| work(model).inspect_err(|_| next.store(parts.len(), Ordering::Relaxed)))
+                })
+                .collect();
+            // (One that crashed takes the engine with it: a part may be lost.)
+            all.into_iter().map(|w| w.join().unwrap_or_else(|e| std::panic::resume_unwind(e))).collect()
+        });
+        models.extend(done.into_iter().collect::<Result<Vec<_>, _>>()?);
+        self.models = Some((path.to_owned(), models));
+        Ok(Say::Written)
+    }
+}
+
+/// Writes one part after another.
+struct Writer {
+    session: Session,
+    options: RunOptions,
+}
+
+impl Writer {
+    fn new(model: &Model, threads: usize, names: &[String]) -> Result<Writer, String> {
         let wrong = |e: Error| e.to_string();
         let timestamps = match model.capabilities().map_err(wrong)?.max_timestamp_kind {
             TimestampKind::Token => TimestampKind::Word,
             kind => kind,
         };
-        let vocabulary = if model.supports(Feature::Vocabulary) { names } else { Vec::new() };
+        let vocabulary = if model.supports(Feature::Vocabulary) { names.to_vec() } else { Vec::new() };
         let options = RunOptions { timestamps, vocabulary, ..Default::default() };
-        let mut session = model.session_with(&SessionOptions { n_threads: threads(), ..Default::default() }).map_err(wrong)?;
-        let track = self.track(track)?;
-        for (i, part) in parts.iter().enumerate() {
-            let mut sound = Vec::with_capacity(samples(part.ms()));
-            for s in &part.0 {
-                sound.extend(track.read(s.from, s.to).map_err(|e| e.to_string())?);
-            }
-            let (found, broken) = match session.run(&sound, &options) {
-                Ok(t) => (t, false),
-                // What it had until then counts.
-                Err(Error::OutputTruncated { partial, .. } | Error::OutputRepetition { partial, .. }) => (partial.map(|p| *p).unwrap_or_default(), true),
-                Err(Error::InputTooShort(_)) => (Transcript::default(), false),
-                Err(e) => return Err(e.to_string()),
-            };
-            say(&Say::Words { part: i, words: words(&found, part), language: found.language.clone(), broken });
+        let session = model.session_with(&SessionOptions { n_threads: threads as i32, ..Default::default() }).map_err(wrong)?;
+        Ok(Writer { session, options })
+    }
+
+    /// The words, the language, and whether it broke off.
+    fn write(&mut self, track: &Track, part: &Part) -> Result<(Vec<Word>, Option<String>, bool), String> {
+        let mut sound = Vec::with_capacity(samples(part.ms()));
+        for s in &part.0 {
+            sound.extend(track.read(s.from, s.to).map_err(|e| e.to_string())?);
         }
-        Ok(Say::Written)
+        let (found, broken) = match self.session.run(&sound, &self.options) {
+            Ok(t) => (t, false),
+            // What it had until then counts.
+            Err(Error::OutputTruncated { partial, .. } | Error::OutputRepetition { partial, .. }) => (partial.map(|p| *p).unwrap_or_default(), true),
+            Err(Error::InputTooShort(_)) => (Transcript::default(), false),
+            Err(e) => return Err(e.to_string()),
+        };
+        Ok((words(&found, part), found.language, broken))
     }
 }
 
@@ -187,4 +253,26 @@ fn words(found: &Transcript, part: &Part) -> Vec<Word> {
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::crew;
+
+    #[test]
+    fn everybody_writes_a_part_when_there_is_room() {
+        const GB: u64 = 1 << 30;
+        let large = 2_350_000_000;
+        assert_eq!(crew(7, 300, large, Some(12 * GB)), (7, 1));
+        // Fewer parts than threads: no thread is left without work.
+        assert_eq!(crew(7, 3, large, Some(12 * GB)), (3, 2));
+        assert_eq!(crew(7, 1, large, Some(12 * GB)), (1, 7));
+        // Little memory, or nobody knows how much.
+        assert_eq!(crew(7, 300, large, Some(4 * GB)), (2, 3));
+        assert_eq!(crew(7, 300, large, Some(GB)), (1, 7));
+        // Many cores.
+        assert_eq!(crew(16, 300, large, Some(24 * GB)), (8, 2));
+        assert_eq!(crew(7, 300, large, None), (1, 7));
+        assert_eq!(crew(1, 0, 0, None), (1, 1));
+    }
 }

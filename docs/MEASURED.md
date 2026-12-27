@@ -180,23 +180,43 @@ On a private PipeWire without hardware (`tools/sound-test`):
 
 ## Speed and size on that laptop
 
-The laptop was busy with other work, so these are on the low side.
+Measured on 27 December with 192 seconds of sound in 32 parts, while other programs
+used less than one core.
 
-| Model | Download | Memory | Speed | 90-minute call, both tracks |
+| Model | Download | Memory, at most | Speed | 90-minute call, both tracks |
 | --- | --- | --- | --- | --- |
-| Cohere Transcribe 2 | 2.35 GB | 2.6 GB | 5x | about 18 min |
-| Cohere Transcribe 2 Nano | 528 MB | 0.8 GB | 15x | about 6 min |
-| Parakeet Ultra | 740 MB | 1.2 GB | 5 to 7x | about 15 min |
-| Nemotron 3 Diarization | 109 MB | 0.15 GB | 21 to 37x | 3 to 4 min |
+| Cohere Transcribe 2 | 2.35 GB | 3.1 GB | 10x | about 9 min |
+| Cohere Transcribe 2 Nano | 528 MB | 1.3 GB | 43x | about 2 min |
+| Parakeet Ultra | 740 MB | 3.6 GB | 29x | about 3 min |
+| Nemotron 3 Diarization | 109 MB | 0.15 GB | 50x | 3 to 4 min |
 | Silero voice detector | 1.2 MB | tiny | 800x | seconds |
 
-Other work slows this down more than its share. While another program compiled on
-all cores, 25 seconds of speech took 13 seconds with Cohere Transcribe 2 Nano, and 2
-seconds when it was done: the threads wait for the slowest of them, and the engine
-lowers its own priority to leave the computer to the person.
+**Parts side by side.** Since 27 December the engine writes a part on each fast core, 7
+at once here. Before that all 7 worked on one part. The threads then wait for the
+slowest of them at every step, thousands of times a part, and beside busy programs one
+of them is always waiting for its turn. Seconds for writing those 192 seconds
+(`research/bench/busy.py`):
+
+| Model | One part at a time | Side by side | One at a time, beside 9 busy programs | Side by side, beside 9 |
+| --- | --- | --- | --- | --- |
+| Cohere Transcribe 2 | 36.6 | 18.5 | not measured | 33.3 |
+| Cohere Transcribe 2 Nano | 6.5 | 4.4 | more than 120 | 10.8 to 12.4 |
+| Parakeet Ultra | 14.1 | 6.7 | not measured | 14.7 |
+
+These are one or two runs each. The busy programs stopped before the 120 seconds were
+over, so it would have been more. Every word and time was the same in all of them. Each
+part that is written at the same time takes memory of its own, 0.1 GB with the Cohere
+models and 0.4 GB with Parakeet. The model itself is in memory once. With little memory
+to spare the engine writes fewer parts at once, down to one, and then it is as slow as
+before.
+
+Finding who speaks when didn't get faster. It took 3.4 to 4 seconds, and 16 to 25 beside
+9 busy programs. Nothing that was tried helped: fewer threads, both tracks at once,
+shorter turns on the processor, or sleeping in place of waiting.
 
 **Threads.** The engine takes one for each fast core it may use, 7 here (Olo keeps one
-for its window server). Everything from loading to the last word, for 32 seconds of
+for its window server). This was measured with one part at a time, which is still how
+a single short part goes. Everything from loading to the last word, for 32 seconds of
 sound, five runs each during which other programs used less than one core
 (`research/bench/threads.py`):
 
