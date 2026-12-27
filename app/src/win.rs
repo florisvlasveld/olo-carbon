@@ -13,7 +13,7 @@ use carbon_core::{
     transcript::clock,
 };
 use olo_kit::{
-    ClickEvent, Cx, Element, FocusHandle, FontWeight, InteractiveElement as _, IntoElement as _, KeyDownEvent, Menu, MenuBar, ParentElement as _, ScrollHandle, SharedString, Styled as _, View, WindowHandle,
+    ClickEvent, Cx, Element, FocusHandle, FontWeight, InteractiveElement as _, IntoElement as _, KeyDownEvent, Menu, MenuBar, ParentElement as _, Pixels, Point, ScrollHandle, SharedString, Styled as _, View, WindowHandle,
     WindowOptions, app_menu, canvas, div, metrics as m, palette::Hue, point, px, style, theme,
     widgets::{
         Button, Column, ColumnListView, LinkButton, ListModel, Sidebar, StringView, open_alert, side_divider_within,
@@ -45,6 +45,9 @@ pub enum Msg {
     Read(Box<Read>),
     Chosen,
     Opened,
+    /// A recording in the list was right-clicked: its row, and where.
+    Menu(usize, Point<Pixels>),
+    Delete(String),
     /// A meeting of today, by its key.
     Meeting(String),
     /// One was pressed: with the pointer, not reached with a key.
@@ -304,8 +307,16 @@ impl Main {
         cx.work(move || Player::start(&folder, from).map_err(|f| say::fault(&f)), move |p| Msg::Plays(n, p));
     }
 
-    fn delete(&mut self, cx: &mut Cx<Self>) {
-        let Some(r) = self.chosen() else { return };
+    /// The menu of a recording in the list.
+    fn menu(&mut self, id: String, at: Point<Pixels>, cx: &mut Cx<Self>) {
+        let Some(r) = self.book.files.recordings.iter().find(|r| r.id == id) else { return };
+        let (what, to) = (if r.state == State::Recording { "Don’t Keep This One…" } else { "Delete…" }, cx.messenger());
+        // (Another one may be shown by the time that something is chosen.)
+        olo_kit::menu::context_menu(cx, Menu::new("Recording").item(what, "delete"), at, move |_, _| _ = to.send(Msg::Delete(id.clone())));
+    }
+
+    fn delete(&mut self, id: Option<String>, cx: &mut Cx<Self>) {
+        let Some(r) = self.book.files.recordings.iter().find(|r| Some(&r.id) == id.as_ref()) else { return };
         let (live, id) = (r.state == State::Recording, r.id.clone());
         let (title, said, verb) = if live {
             ("Stop, and keep nothing?", format!("Everything recorded of “{}” is deleted.", r.title), "Don’t Keep It")
@@ -369,8 +380,8 @@ impl Main {
             "stop" => self.ask(Ask::Stop, cx),
             "discard" => {
                 if let Some(l) = live {
-                    self.show(Some(l.id), cx);
-                    self.delete(cx);
+                    self.show(Some(l.id.clone()), cx);
+                    self.delete(Some(l.id), cx);
                 }
             }
             "models" => crate::models::open(),
@@ -392,7 +403,7 @@ impl Main {
                 self.pane.toggle();
                 cx.invalidate();
             }
-            "delete" => self.delete(cx),
+            "delete" => self.delete(self.chosen().map(|r| r.id.clone()), cx),
             "play" => {
                 if self.page.playing.take().is_none() {
                     self.play(0, cx);
@@ -648,6 +659,7 @@ impl Main {
         .row_height(sidebar::TWO_LINE_ROW)
         .row_key(|v: &Self, row| v.book.files.recordings.get(row).map_or(0, |r| style::key((&r.id, &r.title, v.state(r).0))))
         .type_select(|v: &Self, row| v.book.files.recordings.get(row).map(|r| r.title.clone()).unwrap_or_default().into())
+        .on_context(cx.msg_with(|(row, at): &(usize, Point<Pixels>)| Msg::Menu(*row, *at)))
         .on_select(cx.msg_with(|_: &()| Msg::Chosen));
         // (Beside the page there is nothing to open, and Return is for the
         // default button.)
@@ -706,6 +718,12 @@ impl View for Main {
                 self.pane.show_rest();
                 cx.invalidate();
             }
+            Msg::Menu(row, at) => {
+                if let Some(id) = self.book.files.recordings.get(row).map(|r| r.id.clone()) {
+                    self.menu(id, at, cx);
+                }
+            }
+            Msg::Delete(id) => self.delete(Some(id), cx),
             Msg::Meeting(key) => self.show_meeting(key, cx),
             Msg::Pressed => {
                 // (In a narrow window the page takes the list's place.)

@@ -3,6 +3,10 @@
 The newest first. The top part also stands with each release, where What’s New in
 Carbon leads.
 
+## The third release
+
+- A right click on a recording in the list has Delete…, which asks first.
+
 ## The second release
 
 - A model on your computer writes faster, because it works on several parts of the

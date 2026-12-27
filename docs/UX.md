@@ -21,6 +21,8 @@ right.
   month cost. A click on that opens Costs.
 - **A row** has a second line with the time, and its length or what is going on:
   "transcribing 40%", "no transcript", "needs attention", "two transcripts".
+  A right click on it has Delete…, or Don't Keep This One… while it is recorded. Both
+  ask first, and both are in the menu bar too.
 - **A line** plays from there when it is clicked. The line being spoken is
   marked. Space plays and stops.
 - **A name** opens "Who Is This?" when it is clicked. The new name holds for every

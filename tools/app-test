@@ -150,7 +150,12 @@ class T:
         click then goes past it."""
         self.wait("the window's picture", lambda: self.d.ask(w["pid"], {"window_picture": w["surface"]}).get("ready"))
 
-    def press(self, role, name, title="Carbon", of=""):
+    def menu(self):
+        """What the right-click menu that is open offers."""
+        w = self.d.window()
+        return [n["name"] for t in self.d.ask(w["pid"], {"tree": True}) if t["title"] != w["title"] for n in t["nodes"] if n["role"] == "MenuItem"]
+
+    def press(self, role, name, title="Carbon", of="", button=()):
         last = [None]
         def still():
             n = self.node(role, name, title, of)
@@ -163,7 +168,7 @@ class T:
         self.ts("ipc", json.dumps({"type": "activate", "id": w["id"]}))
         self.wait("the window in front", lambda: self.d.window(title)["focused"])
         c = next(v for v in json.loads(self.ts("ipc", '{"type":"list_windows"}'))["windows"] if v["id"] == w["id"])["content"]
-        self.ts("click", c["x"] + n["x"] + n["width"] / 2, c["y"] + n["y"] + n["height"] / 2)
+        self.ts("click", c["x"] + n["x"] + n["width"] / 2, c["y"] + n["y"] + n["height"] / 2, *button)
 
     def close(self, title="Carbon"):
         self.ts("ipc", json.dumps({"type": "close", "id": self.d.window(title)["id"]}))
@@ -812,6 +817,38 @@ def deleting_asks_first():
 
 
 @test
+def a_right_click_on_a_recording_offers_to_delete_it():
+    """That one, and not the one that was shown."""
+    t = yield T("right-click", "--local")
+    t.app()
+    t.sees("Transcribe Again")
+    was = [r[0] for r in t.recordings()]
+    id = next(r[0] for r in t.recordings() if "Architecture Review" in r)
+    title = lambda said: t.wait("the question", lambda: next((w["title"] for w in t.d.windows() if said in t.text(w["title"])), None))
+    def choose(row, item):
+        t.press("Row", row, button=("right",))
+        assert t.wait("the menu", t.menu) == [item], t.menu()
+        t.key(DOWN)
+        t.key(ENTER)
+    choose("Architecture Review", "Delete…")
+    asked = title("“Architecture Review” is deleted, with its sound and its transcript.")
+    t.press("Button", "Cancel", title=asked)
+    t.wait("no question", lambda: "Delete this recording?" not in "".join(t.text(w["title"]) for w in t.d.windows()))
+    assert [r[0] for r in t.recordings()] == was
+    choose("Architecture Review", "Delete…")
+    t.press("Button", "Delete", title=title("Delete this recording?"))
+    t.wait("it gone", lambda: [r[0] for r in t.recordings()] == [i for i in was if i != id])
+    # One that is being recorded, while another is shown.
+    t.cli("--record", "Overleg")
+    t.press("Row", "Weekly Standup")
+    t.sees("Transcribe Again")
+    choose("Overleg", "Don’t Keep This One…")
+    t.press("Button", "Don’t Keep It", title=title("Everything recorded of “Overleg” is deleted."))
+    t.wait("the others", lambda: [r[0] for r in t.recordings()] == [i for i in was if i != id])
+    t.sees("Record a Call")
+
+
+@test
 def a_line_plays_from_its_place():
     t = yield T("play", "--local")
     t.app()
@@ -942,8 +979,10 @@ def a_new_version_is_installed_when_the_recording_is_over():
     assert own.stat() == was and t.recordings()[0][3] == "Overleg", t.recordings()
     t.close("Names")
     t.wait("the new file", lambda: own.stat().st_ino != was.st_ino, 60)
-    for pid in (p.pid, service):
-        t.wait("the new program", lambda: program(pid) == str(own), 60)
+    t.wait("the new window", lambda: program(p.pid) == str(own), 60)
+    # (The service becomes the new version too. A window that is back sooner starts
+    # one itself, and then that one stays.)
+    t.wait("one new service", lambda: [program(s) for s in t.d.services()] == [str(own)], 60)
     assert p.poll() is None and t.cli("--version") == "carbon 2026.12.25-5"
     t.sees("Overleg")
     assert offer not in t.text() and left() == ["carbon", "carbon-engine"], left()
@@ -1236,7 +1275,7 @@ def run(name):
                 for w in t.d.windows():
                     print(f"“{w['title']}”:\n" + t.text(w["title"])[:1500], file=out)
             with contextlib.suppress(Exception):
-                print("the log:\n" + "\n".join((t.d.dir / "carbon.log").read_text().splitlines()[-8:]), file=out)
+                print("the log:\n" + "\n".join([l for l in (t.d.dir / "carbon.log").read_text().splitlines() if " INFO" not in l and "app_keys" not in l][-20:]), file=out)
         return name, out.getvalue()
     finally:
         if t:
