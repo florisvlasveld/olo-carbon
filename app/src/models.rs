@@ -10,7 +10,7 @@ use carbon_core::{
     service::{Answer, Ask, Fetching},
 };
 use olo_kit::{
-    ClickEvent, Cx, Element, IntoElement as _, ParentElement as _, ScrollHandle, SharedString, Styled as _, View, WindowCx, WindowHandle, WindowOptions, canvas, div, metrics as m, point, px, style, theme,
+    ClickEvent, Cx, Element, InteractiveElement as _, IntoElement as _, ParentElement as _, ScrollHandle, SharedString, Styled as _, View, WindowCx, WindowHandle, WindowOptions, canvas, div, metrics as m, point, px, style, theme,
     tip,
     widgets::{Banner, Button, MenuField, RadioButton, ScrollView, StatusBar, StringView, Tone, heading},
 };
@@ -74,6 +74,8 @@ fn dots(model: &Model, spoken: &[String]) -> Element {
         let names: Vec<&str> = q.unknown.iter().map(|l| say::language(l)).collect();
         said += &format!(" Not measured for {}.", say::all_of(&names));
     }
+    // (A tip hears presses, and it would pass for something to press.)
+    let row = row.agent("Status", format!("Quality of {}", model.name)).agent_value(said.clone()).agent_clickable(false);
     tip::on(row.into_element(), format!("dots-{}", model.id), said)
 }
 
@@ -142,7 +144,7 @@ impl Models {
         let (cells, button) = match (&model.cloud, &model.local) {
             (Some(c), _) => ([dots(model, &spoken), text(say::dollars(model.cost(2 * 3_600_000, !s.names.is_empty()))), text(c.place.clone()), text(String::new())], {
                 let (who, label) = (c.provider, if missing.is_some() { "Set Up…" } else { "Change…" });
-                Some(Button::new(label).id(format!("set-up-{}", model.id)).min_width(BUTTON).on_click(move |_: &ClickEvent, _| setup::open(who)).into_element())
+                Some(Button::new(label).id(format!("set-up-{}", model.id)).agent_value(model.name.clone()).min_width(BUTTON).on_click(move |_: &ClickEvent, _| setup::open(who)).into_element())
             }),
             (_, Some(l)) => {
                 let cells = [dots(model, &spoken), text(takes.unwrap_or_else(|| "–".into())), text(say::bytes(l.download.bytes)), text(say::bytes(l.memory_mb * 1_000_000))];
@@ -152,7 +154,7 @@ impl Models {
                     (_, true) => Button::new("Remove").on_click(does(cx, Ask::Remove(id))),
                     _ => Button::new("Download").on_click(does(cx, Ask::Download(id))),
                 };
-                (cells, Some(b.id(format!("get-{}", model.id)).min_width(BUTTON).into_element()))
+                (cells, Some(b.id(format!("get-{}", model.id)).agent_value(model.name.clone()).min_width(BUTTON).into_element()))
             }
             _ => ([(); 4].map(|()| text(String::new())), None),
         };

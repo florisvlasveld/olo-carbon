@@ -33,6 +33,15 @@ nothing in Olo. `--test` and `--clippy` run the tests and clippy.
 - `CARBON_DATEBOOK` is a program to ask for the day's events instead of Datebook.
   `tools/desk start NAME --meetings` makes one with invented meetings.
 
+## What agents read
+
+Olo's agents and its keyboard hints read a window as a tree (`tools/desk tree NAME`),
+which the kit's own controls fill. What Carbon draws itself says what it is with
+`agent`, `agent_value` and `agent_selected`: the bars in Costs, the dots in Models, the
+levels, and the names and lines of a transcript. Without that it isn't in the tree. A
+figure that only a tip has isn't there either. Buttons with the same words, such as
+Download, have the model as their value.
+
 ## Another provider
 
 1. A file like `core/src/deepgram.rs`: what it is asked, and how its answer is read.

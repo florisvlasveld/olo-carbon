@@ -77,13 +77,14 @@ def first_use(archive):
     text = t.cli("--print", t.recordings()[0][0])
     assert "\nMe: " in text and "\nSpeaker 1: " in text, text
     print(text)
-    t.ts("shot", HERE / f"work/release-transcript{WITH}.png")
     # One person of the sample talks, and is "Me" when all three of them are in
     # a room.
     alone = t.d.dir / "alone.opus"
     subprocess.run([next(p for p in [tests.desk.BIN / "examples/speech", *HERE.glob("work/olo-v*/target/*/examples/speech")] if p.exists()), alone], check=True, timeout=30)
     # (The sample of 32 seconds still plays.)
     time.sleep(18)
+    # (Not earlier: the window's tree has the text a moment before the screen.)
+    t.ts("shot", HERE / f"work/release-transcript{WITH}.png")
     t.do("voice")
     t.press("Button", "Talk for 30 Seconds", title="Your Voice")
     began = time.monotonic()

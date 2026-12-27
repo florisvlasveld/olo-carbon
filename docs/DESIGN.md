@@ -181,6 +181,73 @@ soon as it is transcribed (the default), or after you press "Done".
 
 **Names and terms** come from a list in Carbon and from the guests of the meeting.
 
+## New versions
+
+Decided on 27 December 2026. Nothing of this is built yet. It comes just before the first
+release.
+
+Carbon says when there is a new version for your Olo, and installs it when you press
+Install. It never installs anything by itself. Shelf, Datebook, Mailroom and Tickbox do
+it in the same way, with the same words. One crate, `olo-app-update`, looks, downloads,
+checks and installs for all five.
+
+1. **Look.** Once a day, and at once after an update of Olo, Carbon asks GitHub for the
+   list of its releases. While there is none for your Olo yet, it asks every hour. The
+   window does this when it opens or comes to the front: the service sleeps when it has
+   nothing to do, and isn't woken for this. The request says that Carbon asks, and
+   nothing about you or your recordings. GitHub sees your internet address, as with any
+   request.
+2. **Choose.** A release is named after the Olo it was built for, with a number:
+   `v2026.12.25-3`. Only those for the Olo you run count, and of those the highest
+   number. Olo's installer writes down which release it installed. An Olo built from
+   source has no such note, and then it is the Olo that this Carbon was built for. The
+   line then also says, once for each version, that there is a Carbon for a newer Olo. It
+   has What's New and OK, and no Install. A Carbon built from source doesn't look, and has
+   none of this in its menu.
+3. **Tell.** A line at the foot of the window: "Carbon 2026.12.25-6 is available.", with
+   Install, What's New, which opens the release's page, and Later, which hides the line
+   until the next day. There is no notification. Carbon has no line at the foot yet, so
+   this is a new part of the window.
+4. **Download.** The archive for your processor, about 19 MB. It goes on after a break, and
+   counts only when its SHA-256 is right. The line shows how far it is and has Stop.
+5. **Try.** It is unpacked in a folder of its own. The new program has to start there and
+   name the right version.
+6. **Wait.** Until nothing is being recorded, transcribed or downloaded and no form is
+   open. The line says what it waits for. The other apps put the new version in place
+   first and then wait. Carbon can't: its service starts `carbon-engine` from the disk
+   after each recording, so an old service would meet a new engine. If the window is closed
+   while it waits, nothing is installed, and the line is there again the next time.
+7. **Install.** The new files are copied beside the old ones and then renamed, the engine
+   before the program and the program last. `install.sh` isn't used for this. It stays for
+   installing by hand, and gets the same order.
+8. **Go on.** The service starts itself again as the new version, as it does now. The window
+   does so too, and shows what it showed. Olo's own programs do that, and Carbon's window
+   has the parts for it, but it hasn't been tried.
+
+When something fails before the program is renamed, for example because the disk is full,
+the old version is still there and works. The line says why and has Try Again.
+
+- **In the menu Carbon**, after About: Check for Updates… asks at once and always answers in
+  an alert, also when there is no Carbon for your Olo yet. Until then the line says
+  "Asking GitHub…". Check for Updates Automatically is on at first. When it is off,
+  nothing is asked of GitHub unless you choose Check for Updates….
+- **On the command line:** `carbon --check-update` prints what there is, for other programs,
+  and `carbon --update` installs it and has the open window start again as the new version.
+  While a recording is made or transcribed, it says so and changes nothing.
+- **When Carbon can't write in its own folder**, because somebody installed it for the
+  whole computer, the line has no Install.
+- **What the checksum is worth:** it finds a damaged download. It doesn't help when
+  somebody takes over the GitHub account, because they would change the checksum too. A
+  signature made by the release workflow has the same weakness. One made with a key
+  outside GitHub doesn't, but then every release waits for a person to sign it, also those
+  that now follow a new Olo by themselves. So there is no signature. That is as safe as
+  downloading the archive by hand. If signing comes later, it comes to all five apps.
+- **What a release needs:** its page has to begin with what changed. The workflow writes
+  only how to install it now.
+- **Tests:** the crate has its own, against a stand-in for GitHub. Carbon adds one on a test
+  desktop, from Install to the same window as the new version, and one that a recording and
+  its transcript are finished by the old version first.
+
 ## Later
 
 - An extension for Chrome that gives the names of the others in Google Meet.

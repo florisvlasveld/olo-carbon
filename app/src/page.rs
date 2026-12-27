@@ -9,7 +9,7 @@ use carbon_core::{
     recorder::Trouble,
     service::{Ask, Doing},
     store::{Recording, State, When},
-    transcript::{Transcript, clock},
+    transcript::{Line, Transcript, clock},
 };
 use olo_kit::{
     ClickEvent, Cx, Element, FontWeight, Hsla, InteractiveElement as _, IntoElement as _, Menu, ParentElement as _, ScrollHandle, SharedString, Styled as _, WindowCx, canvas, div, metrics as m, palette::Hue, px,
@@ -28,6 +28,8 @@ const TIME: f32 = 52.0;
 const APART: f32 = 12.0;
 /// Between a name, which can be pressed, and what they say.
 const UNDER: f32 = 2.0;
+/// What a press on a name does: its tip, and what agents read.
+const RENAME: &str = "Change this name";
 
 /// A transcript as it was read from the disk.
 #[derive(Default)]
@@ -108,10 +110,14 @@ fn over(t: &Transcript, i: usize) -> f32 {
     }
 }
 
+/// What a line says, or that nobody could make words of it.
+fn spoken(l: &Line) -> String {
+    if l.lost { format!("{} here could not be transcribed.", say::length(l.to - l.from)) } else { l.text() }
+}
+
 fn words(t: &Transcript, i: usize) -> StringView {
     let l = &t.lines[i];
-    let s = if l.lost { StringView::new(format!("{} here could not be transcribed.", say::length(l.to - l.from))) } else { StringView::new(l.text()) };
-    s.wrap(true).line(line_height()).dim(l.lost)
+    StringView::new(spoken(l)).wrap(true).line(line_height()).dim(l.lost)
 }
 
 /// Everyone keeps a colour: the same one in every line.
@@ -278,15 +284,19 @@ fn row(t: &Transcript, i: usize, lit: bool, (across, high): (f32, f32), target: 
     let mut said = div().w(px(across - TIME)).flex_shrink_0().flex().flex_col();
     if named {
         let (who, to) = (l.who.clone(), target.clone());
-        let name = StringView::new(t.name(&l.who).to_owned()).bold(true).color(ink(t, &l.who)).height(style::line_row(style::PLAIN_SIZE));
-        let name = div().id("name").flex_shrink_0().cursor_pointer().child(name).on_click(move |_: &ClickEvent, cx| {
+        let called = t.name(&l.who).to_owned();
+        let name = StringView::new(called.clone()).bold(true).color(ink(t, &l.who)).height(style::line_row(style::PLAIN_SIZE)).unlabelled();
+        let name = div().id("name").agent("Button", called).agent_value(RENAME).flex_shrink_0().cursor_pointer().child(name).on_click(move |_: &ClickEvent, cx| {
             // (Not also the line, which would play.)
             cx.stop_propagation();
             to.send(Msg::Who(who.clone()));
         });
-        said = said.child(div().w_full().pb(px(UNDER)).flex().flex_row().child(tip::on(name.into_element(), format!("name-{i}"), "Change this name")));
+        said = said.child(div().w_full().pb(px(UNDER)).flex().flex_row().child(tip::on(name.into_element(), format!("name-{i}"), RENAME)));
     }
-    let time = StringView::new(clock(l.from)).small(true).dim(true).beside(style::PLAIN_SIZE).height(if named { style::line_row(style::PLAIN_SIZE) } else { line_height() });
+    let time = StringView::new(clock(l.from)).small(true).dim(true).beside(style::PLAIN_SIZE).height(if named { style::line_row(style::PLAIN_SIZE) } else { line_height() }).unlabelled();
+    // (For agents: as large as its words, because a press in the middle of the
+    // whole row can meet the name.)
+    let line = div().w_full().agent("ListItem", spoken(l)).agent_value(clock(l.from)).agent_selected(Some(lit)).agent_clickable(true).child(words(t, i).unlabelled());
     let (from, target) = (l.from, target.clone());
     let mut row = div().id(i).relative().w_full().h(px(high)).pt(px(over(t, i))).flex().flex_row().items_start();
     if lit {
@@ -295,7 +305,7 @@ fn row(t: &Transcript, i: usize, lit: bool, (across, high): (f32, f32), target: 
     }
     row.on_click(move |_: &ClickEvent, _| _ = target.send(Msg::PlayFrom(from)))
     .child(div().w(px(TIME)).flex_shrink_0().child(time))
-    .child(said.child(words(t, i)))
+    .child(said.child(line))
     .into_element()
 }
 
@@ -414,7 +424,11 @@ pub fn level(i: usize, level: f32, name: Option<&'static str>, tells: &'static s
     })
     .paint_key(style::key((level * 60.0) as u32))
     .w(px(64.0))
-    .h(px(10.0));
+    .h(px(10.0))
+    .agent("Meter", tells)
+    .agent_value(format!("{:.0}%", level.clamp(0.0, 1.0) * 100.0))
+    // (A tip hears presses, and it would pass for something to press.)
+    .agent_clickable(false);
     let bar = tip::on(bar.into_element(), format!("level-{i}"), tells);
     let mut e = div().flex().flex_row().items_center().gap(px(m::TIGHT)).flex_shrink_0();
     if let Some(name) = name {

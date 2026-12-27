@@ -104,8 +104,9 @@ class T:
         w = self.d.window(title)
         return [n for t in self.d.ask(w["pid"], {"tree": True}) if t["title"] == w["title"] for n in t["nodes"]] if w else []
 
-    def node(self, role, name, title="Carbon"):
-        return next((n for n in self.nodes(title) if n["role"] == role and name in (n.get("name") or "")), None)
+    def node(self, role, name, title="Carbon", of=""):
+        """The first with this name, and with this value when several have the name."""
+        return next((n for n in self.nodes(title) if n["role"] == role and name in (n.get("name") or "") and of in (n.get("value") or "")), None)
 
     def text(self, title="Carbon"):
         return "\n".join(f"{n.get('name') or ''} {n.get('value') or ''}" for n in self.nodes(title))
@@ -143,10 +144,10 @@ class T:
         click then goes past it."""
         self.wait("the window's picture", lambda: self.d.ask(w["pid"], {"window_picture": w["surface"]}).get("ready"))
 
-    def press(self, role, name, title="Carbon"):
+    def press(self, role, name, title="Carbon", of=""):
         last = [None]
         def still():
-            n = self.node(role, name, title)
+            n = self.node(role, name, title, of)
             same, last[0] = n and last[0] and (n["x"], n["y"]) == (last[0]["x"], last[0]["y"]), n
             time.sleep(0.08)
             return n if same else None
@@ -457,7 +458,7 @@ def a_voice_that_says_nothing_isnt_learnt():
 def me_in_a_room_can_be_remembered():
     t = yield T("me", "--local", "--room")
     t.app()
-    t.press("Label", "Speaker 4")
+    t.press("Button", "Speaker 4")
     t.wait("the form", lambda: t.d.window("Who Is This?"))
     t.press("Button", "Me", title="Who Is This?")
     t.wait("the question", lambda: any("Remember your voice?" in t.text(w["title"]) for w in t.d.windows()))
@@ -469,8 +470,12 @@ def me_in_a_room_can_be_remembered():
     t.press("Button", "Learn from a Call", title="Your Voice")
     t.sees("The model that knows voices comes first", title="Your Voice")
     t.sees("The model couldn’t be downloaded", title="Your Voice")
+    # (It opens as the question closes, and lies over the names if the main
+    # window had the keyboard by then.)
+    t.do("close", title="Your Voice")
+    t.wait("it closed", lambda: not t.d.window("Your Voice"))
     # "Me" is taken now, so nobody else is offered it.
-    t.press("Label", "Speaker 1")
+    t.press("Button", "Speaker 1")
     t.wait("the form", lambda: t.d.window("Who Is This?"))
     t.sees("Sanne de Wit", title="Who Is This?")
     assert not t.node("Button", "Me", "Who Is This?")
@@ -533,7 +538,7 @@ def a_speaker_gets_a_name_everywhere():
     t = yield T("name", "--local")
     t.app()
     t.sees("Speaker 1", "gefixt")
-    t.press("Label", "Speaker 1")
+    t.press("Button", "Speaker 1")
     t.wait("the form", lambda: t.d.window("Who Is This?"))
     t.drawn(t.d.window("Who Is This?"))
     # Who was invited is on offer.
@@ -545,7 +550,7 @@ def a_speaker_gets_a_name_everywhere():
     t.sees("Sanne")
     text = next(w for n, w in t.written().items() if "Weekly Standup" in n)
     assert "\nSanne: Yes. The release" in text and "Speaker 1" not in text, text
-    t.press("Label", "Speaker 2")
+    t.press("Button", "Speaker 2")
     t.wait("the form", lambda: t.d.window("Who Is This?"))
     t.press("Button", "Tom Bakker", title="Who Is This?")
     t.misses("Speaker 2")
@@ -579,6 +584,57 @@ def the_limit_is_asked_about_and_the_cost_kept():
     assert ",Koffie met Sanne,Google Transcribe 1," in t.cli("--costs")
     t.do("costs")
     t.sees("Koffie met Sanne", title="Costs")
+
+
+@test
+def the_months_can_be_read_and_chosen_from_the_bars():
+    t = yield T("bars", "--google")
+    t.app()
+    t.do("costs")
+    bars = lambda: [n for n in t.nodes("Costs") if n["role"] == "ListItem"]
+    months = t.wait("the bars", bars)
+    assert len(months) == 12 and [bool(n.get("selected")) for n in months] == [False] * 11 + [True], months
+    last = months[-2]
+    assert last["value"].startswith("$") and last["value"] != "$0.00", last
+    t.press("ListItem", last["name"], title="Costs")
+    t.wait("that month", lambda: t.node("ComboBox", "Period", "Costs")["value"] == last["name"])
+    # The bar says what the total says.
+    assert t.node("Label", last["value"], "Costs"), t.text("Costs")
+    assert [n["name"] for n in bars() if n.get("selected")] == [last["name"]]
+
+
+@test
+def every_model_says_how_good_it_is_and_which_buttons_are_its_own():
+    t = yield T("which", "--google")
+    t.app()
+    t.do("models")
+    t.sees("Deepgram Nova-3", title="Models")
+    nodes = t.nodes("Models")
+    models = [n["name"] for n in nodes if n["role"] == "RadioButton"]
+    good = {n["name"]: n["value"] for n in nodes if n["role"] == "Status"}
+    assert len(models) > 5 and list(good) == [f"Quality of {m}" for m in models], (models, good)
+    assert all(" of 5: about " in v and "wrong words in 100" in v for v in good.values()), good
+    assert not any(n.get("clickable") for n in nodes if n["role"] == "Status"), "dots can't be pressed"
+    # Four buttons say "Set Up…", and each says for which model.
+    assert [n.get("value") for n in nodes if n["role"] == "Button" and n["name"] in ("Set Up…", "Change…", "Download")] == models, nodes
+    t.press("Button", "Set Up…", title="Models", of="Deepgram Nova-3")
+    t.wait("its window", lambda: t.d.window("Set Up Deepgram"))
+
+
+@test
+def the_levels_say_how_loud_it_is():
+    t = yield T("levels", "--empty")
+    t.app()
+    t.do("record")
+    loud = lambda name: int(t.wait(name, lambda: t.node("Meter", name))["value"].rstrip("%"))
+    assert loud("What the computer plays") == 0
+    assert not t.node("Meter", "Your microphone").get("clickable"), "a level can't be pressed"
+    t.talk("mic")
+    t.wait("a voice", lambda: loud("Your microphone") > 10)
+    assert loud("What the computer plays") == 0
+    t.talk("call")
+    t.wait("the call", lambda: loud("What the computer plays") > 10)
+    t.cli("--stop")
 
 
 @test
@@ -678,10 +734,16 @@ def deleting_asks_first():
 def a_line_plays_from_its_place():
     t = yield T("play", "--local")
     t.app()
-    t.press("Label", "vertalingen voor het onboarding-scherm")
+    line = "vertalingen voor het onboarding-scherm"
+    t.press("ListItem", line)
     t.wait("the sound", lambda: t.node("Button", "Stop  0:1") or t.node("Button", "Stop  0:2"))
+    # The line that is spoken is marked, and only that one.
+    marked = lambda: [n for n in t.nodes() if n["role"] == "ListItem" and n.get("selected")]
+    [now] = t.wait("the mark", marked)
+    assert line in now["name"] and now["value"] == "0:17", now
     t.key(SPACE)
     t.wait("silence", lambda: t.node("Button", "Play"))
+    assert not marked(), marked()
     t.key(SPACE)
     t.wait("it from the beginning", lambda: t.node("Button", "Stop  0:0"))
     t.do("record")
@@ -777,7 +839,8 @@ def lines_never_overlap_at_any_width():
     widths = set()
     for _ in range(14):
         c = content()
-        said = [n for n in t.nodes() if n["role"] == "Label" and n["x"] > 280 and n["y"] > 150 and n["width"] > 1]
+        said = [n for n in t.nodes() if (n["role"] == "ListItem" or n.get("value") == "Change this name") and n["x"] > 280 and n["y"] > 150 and n["width"] > 1]
+        assert len(said) > 5, said
         said.sort(key=lambda n: (n["y"], n["x"]))
         for a in said:
             for b in said:

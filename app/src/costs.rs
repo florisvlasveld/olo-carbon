@@ -132,7 +132,7 @@ impl Costs {
             })
             .paint_key(style::key((on.0, on.1, chosen, (dollars * 100.0) as i64, (most * 100.0) as i64)))
             .size_full();
-            let cell = div().w(px(each)).h_full().child(bar).on_mouse_down(MouseButton::Left, cx.listener(move |_: &mut Costs, _: &MouseDownEvent, cx| cx.send(Msg::Month(on))));
+            let cell = div().w(px(each)).h_full().agent("ListItem", said(on)).agent_value(say::dollars(dollars)).agent_selected(Some(chosen)).child(bar).on_mouse_down(MouseButton::Left, cx.listener(move |_: &mut Costs, _: &MouseDownEvent, cx| cx.send(Msg::Month(on))));
             row = row.child(tip::on(cell.into_element(), format!("month-{}-{}", on.0, on.1), format!("{}: {}", said(on), say::dollars(dollars))));
         }
         row.into_element()

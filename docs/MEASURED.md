@@ -192,8 +192,26 @@ The laptop was busy with other work, so these are on the low side.
 
 Other work slows this down more than its share. While another program compiled on
 all cores, 25 seconds of speech took 13 seconds with Cohere Transcribe 2 Nano, and 2
-seconds when it was done: the threads wait for the slowest of them. Whether fewer
-threads help has to be measured on a quiet computer.
+seconds when it was done: the threads wait for the slowest of them, and the engine
+lowers its own priority to leave the computer to the person.
+
+**Threads.** The engine takes one for each fast core it may use, 7 here (Olo keeps one
+for its window server). Everything from loading to the last word, for 32 seconds of
+sound, five runs each during which other programs used less than one core
+(`research/bench/threads.py`):
+
+| Threads | Cohere Transcribe 2 | Cohere Transcribe 2 Nano |
+| --- | --- | --- |
+| 3 | 6.8 s | 2.7 s |
+| 4 | 5.4 s | 2.2 s |
+| 5 | 4.8 s | 2.2 s |
+| 6 | 4.1 s | 2.0 s |
+| 7 | 3.8 s | 1.9 s |
+
+So 7 it stays. On a busy computer it was the other way round: with other programs
+building and testing, four runs each of Cohere Transcribe 2 took 12.2 seconds (10.1 to
+50.5) with 7 threads, and 6.3 (5.9 to 12.8) with 4. How busy it was differed from run
+to run, so that is only an indication. The engine doesn't look at the load.
 
 The last column is worked out, for 90 minutes of speech in total over both
 tracks. The graphics chip was not tried: the shader compiler (`glslc`) isn't
