@@ -29,6 +29,8 @@ right.
   typing leaves the ones that fit.
 - **What can't be transcribed** stands in the text as a grey line that says how
   long it is.
+- **Done**, with a green tick, stands beside Copy when transcripts wait for that before
+  they go to the folder. It is the default button: Return presses it.
 - In a narrow window the list and the transcript take turns.
 
 ![A narrow window](pictures/narrow.png)
@@ -142,6 +144,8 @@ transcript took its place at first, and nobody would have seen it.
 
 Transcribe Again keeps the first result. A card says there are two, shows either
 one, and keeps the one that is chosen.
+
+Neither button is the default one, because the transcript that isn't kept is deleted.
 
 ## Models
 

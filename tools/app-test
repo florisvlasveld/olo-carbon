@@ -428,6 +428,60 @@ def a_stray_return_ends_no_recording():
 
 
 @test
+def return_says_that_a_transcript_is_done():
+    """Its button has the ring, while the list has the keyboard."""
+    t = yield T("done", "--local")
+    for kept in t.d.dir.rglob("recording.json"):
+        it = json.loads(kept.read_text())
+        it.pop("file", None)
+        kept.write_text(json.dumps(it))
+    t.app()
+    t.do("when:approved")
+    t.press("Row", "Weekly Standup")
+    t.sees("Done")
+    t.key(ENTER)
+    t.wait("the file", lambda: t.node("Button", "Open File"))
+    assert not t.node("Button", "Done")
+
+
+@test
+def return_chooses_no_transcript():
+    """The one that isn't chosen is deleted, so that takes a click."""
+    t = yield T("choice", "--local", "--second")
+    t.app()
+    t.sees("There are two transcripts")
+    t.press("Row", "Weekly Standup")
+    t.key(ENTER)
+    # (Return got there before the arrow keys.)
+    t.key(DOWN)
+    t.wait("the next row", lambda: t.node("Row", "Roadmap").get("selected"))
+    t.key(UP)
+    t.sees("There are two transcripts")
+
+
+@test
+def names_and_terms_are_saved_with_command_and_return():
+    """Return is a new line there, so another key has to save them."""
+    t = yield T("terms", "--local")
+    t.app()
+    form = "Names and Terms"
+    kept = t.d.dir / "config/carbon/settings.json"
+    names = lambda: json.loads(kept.read_text())["names"]
+    t.do("names")
+    t.sees("Save", title=form)
+    before = names()
+    t.key(29, 30)
+    t.ts("type", "Mona Visser")
+    t.key(ENTER)
+    t.ts("type", "Olo")
+    t.wait("two lines", lambda: "Mona Visser\nOlo" in (t.node("TextInput", "Names and terms", title=form) or {}).get("value", ""))
+    assert names() == before
+    t.key(125, ENTER)
+    t.wait("the end of the form", lambda: not t.d.window(form))
+    t.wait("the names", lambda: names() == ["Mona Visser", "Olo"])
+
+
+@test
 def your_voice_is_learnt_and_forgotten():
     t = yield T("voice", "--local", models=True)
     t.app()

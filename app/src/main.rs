@@ -3,6 +3,7 @@
 
 mod cli;
 mod costs;
+mod filled;
 mod forms;
 mod hub;
 mod models;
@@ -10,6 +11,7 @@ mod page;
 mod say;
 mod service;
 mod setup;
+mod ticked;
 mod tray;
 mod update;
 mod voice;

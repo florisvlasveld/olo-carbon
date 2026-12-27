@@ -19,6 +19,7 @@ use olo_kit::{
 
 use crate::{
     say,
+    ticked::ticked,
     win::{Main, Msg},
 };
 
@@ -211,7 +212,7 @@ fn head(v: &Main, r: &Recording, cx: &mut Cx<Main>) -> Element {
     if r.file.is_some() {
         row = row.child(button(cx, "Open File", "open-file"));
     } else if v.book.files.settings.when == When::Approved && r.second.is_none() {
-        row = row.child(button(cx, "Done", "approve").default(true).tip("The names are right: put the transcript in the folder"));
+        row = row.child(ticked("approve", "Done".into(), "The names are right: put the transcript in the folder", does(cx, "approve")));
     }
     all = all.child(row);
     all.into_element()
@@ -224,7 +225,8 @@ fn cards(v: &Main, r: &Recording, cx: &mut Cx<Main>) -> Vec<Element> {
         let row = spaced()
             .child(button(cx, if v.page.new { "Show the First" } else { "Show the New One" }, "other").into_element())
             .child(button(cx, format!("Keep {}", first.model), "keep-first").into_element())
-            .child(button(cx, format!("Keep {}", second.model), "keep-new").default(true).into_element());
+            // (Neither is the default button: the other one is deleted.)
+            .child(button(cx, format!("Keep {}", second.model), "keep-new").into_element());
         let said = format!("One by {} and a new one by {}. You see the {} one. The other is deleted when you choose.", first.model, second.model, if v.page.new { "new" } else { "first" });
         out.push(alert_card(Tone::Note, "There are two transcripts", said, row.into_element()));
     }

@@ -3,6 +3,13 @@
 The newest first. The top part also stands with each release, where What’s New in
 Carbon leads.
 
+## The second release
+
+- Save in Names and Terms is blue, and ⌘Return presses it. Return is a new line there.
+- Done under a transcript has a green tick, and Return presses it, as its ring says.
+- Return no longer chooses between two transcripts of a recording. The other one is
+  deleted, so that takes a click.
+
 ## The first release
 
 - Carbon records calls and people in one room, and writes down who said what. A model

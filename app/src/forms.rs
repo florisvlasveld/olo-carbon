@@ -10,7 +10,11 @@ use olo_kit::{
     widgets::{Button, LinkButton, StringView, TextControl, TextField, TextFieldEvent, button_width, text_field},
 };
 
-use crate::{hub::hub, say};
+use crate::{
+    filled::{Size, filled},
+    hub::hub,
+    say,
+};
 
 /// So many names are on offer at once, each so high.
 const OFFERS: usize = 6;
@@ -152,13 +156,18 @@ impl View for Text {
     fn body(&mut self, cx: &mut Cx<Self>) -> Element {
         let ready = self.ready(cx);
         let least = button_width("Cancel", false).max(button_width("Save", false));
+        let save = cx.listener(|v: &mut Text, _: &ClickEvent, cx| v.done(cx));
         let buttons = div()
             .mt(px(m::TIGHT))
             .flex()
             .justify_end()
             .gap(px(m::SPACING))
             .child(Button::new("Cancel").id("cancel").min_width(least).on_click(cx.listener(|_: &mut Text, _: &ClickEvent, cx| cx.close_window())))
-            .child(Button::new("Save").id("done").default(true).enabled(ready).min_width(least).on_click(cx.listener(|v: &mut Text, _: &ClickEvent, cx| v.done(cx))));
+            .child(if self.many {
+                filled("done", "Save".into(), Size::Usual, least, save).enabled(ready).into_element()
+            } else {
+                Button::new("Save").id("done").default(true).enabled(ready).min_width(least).on_click(save).into_element()
+            });
         let field = div().w_full().child(TextControl::new(cx, &self.field));
         let field = if self.many { field.h(px(160.0)) } else { field };
         // (As high as at first, whatever is typed: the window doesn't jump.)
@@ -187,11 +196,17 @@ impl View for Text {
             .flex()
             .flex_col()
             .gap(px(m::STACK))
-            .on_window_key_down(cx.listener(|_: &mut Text, e: &KeyDownEvent, cx| {
-                if e.keystroke.key == "escape" {
+            .on_window_key_down(cx.listener(|v: &mut Text, e: &KeyDownEvent, cx| match e.keystroke.key.as_str() {
+                "escape" => {
                     cx.stop_propagation();
                     cx.close_window();
                 }
+                // (Where Return is a new line.)
+                "enter" if v.many && e.keystroke.modifiers.control => {
+                    cx.stop_propagation();
+                    v.done(cx);
+                }
+                _ => {}
             }))
             .child(field)
             .children((rows > 0 || self.over.is_some()).then_some(offers))

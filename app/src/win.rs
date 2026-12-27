@@ -648,8 +648,10 @@ impl Main {
         .row_height(sidebar::TWO_LINE_ROW)
         .row_key(|v: &Self, row| v.book.files.recordings.get(row).map_or(0, |r| style::key((&r.id, &r.title, v.state(r).0))))
         .type_select(|v: &Self, row| v.book.files.recordings.get(row).map(|r| r.title.clone()).unwrap_or_default().into())
-        .on_select(cx.msg_with(|_: &()| Msg::Chosen))
-        .on_open(cx.msg_with(|_: &usize| Msg::Opened));
+        .on_select(cx.msg_with(|_: &()| Msg::Chosen));
+        // (Beside the page there is nothing to open, and Return is for the
+        // default button.)
+        let list = if self.pane.alone() { list.on_open(cx.msg_with(|_: &usize| Msg::Opened)) } else { list };
         let ground = canvas(|g, b| {
             let p = theme::palette();
             style::fill_rect(g, b, sidebar::ground(&p));
