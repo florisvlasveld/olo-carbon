@@ -142,6 +142,12 @@ call, the one that Olo uses takes its place and the window says so.
   same transcript and file. What was transcribed already isn't sent to a cloud model
   again where the cuts stayed the same, and names that were given stay. When the
   calendar has another meeting now, it isn't offered.
+- **Who the other is.** With one other person in the calendar's meeting and one other voice
+  in the recording, the voice gets that name. Someone who declined doesn't count, and
+  someone whose name nobody knows does, so then there is no name. With more voices, or in
+  a room where Carbon doesn't know which voice is yours, everybody keeps a number. A name
+  that you gave stays, and choosing another meeting for the recording changes only one
+  that Carbon gave.
 - Ask to Record Calls, in the menu Carbon, turns the question off.
 
 Carbon asks the sound server who listens and who plays, and is told of each

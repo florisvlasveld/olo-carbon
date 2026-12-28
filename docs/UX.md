@@ -21,10 +21,21 @@ right.
   month cost. A click on that opens Costs.
 - **A row** has a second line with the time, and its length or what is going on:
   "transcribing 40%", "no transcript", "needs attention", "two transcripts".
-  A right click on it has Delete…, or Don't Keep This One… while it is recorded. Both
-  ask first, and both are in the menu bar too.
-- **A line** plays from there when it is clicked. The line being spoken is
-  marked. Space plays and stops.
+  A right click chooses it, as in every list of Olo, and has Rename…, Transcribe With,
+  Copy Transcript, Open File, Show File in Tracker and Delete…. What there isn't, such
+  as a file, isn't on offer. While it is recorded there are only Rename… and Don't Keep
+  This One…. All of it is in the menu bar too, with the same commands and keys. Deleting
+  asks first.
+- **The title and the buttons** stay in sight while the text scrolls, so that what plays
+  can always be stopped. Where they would take more than two fifths of the page, in a low
+  window or with a long title in a narrow one, they scroll along.
+- **A line** is chosen when it is clicked, and plays from there when it is double-clicked.
+  Play and Space begin at the chosen line, or else at the beginning. ⌘C copies the
+  line, and Escape lets go of it. The line being spoken is marked in yellow. A right click
+  chooses it too, and has Play from Here, Copy Line and Change Name…, which is for whoever
+  says it. The text can't be selected, so Copy Line is the way to one sentence. The kit
+  calls a press of any button a click, so what Carbon draws itself asks for the left one
+  (`standard_click`).
 - **A name** opens "Who Is This?" when it is clicked. The new name holds for every
   line of that speaker, and for the file. Each speaker keeps a colour. The people
   who were invited stand below the field, up to six. One click takes a name, and
@@ -71,7 +82,9 @@ it, or without meetings, the list has recordings only and no headings.
   in a calendar is time they keep for themselves. All-day events and what was declined
   aren't there either.
 - **How long**: until 15 minutes after the end, since a meeting may run late. The one
-  that goes on says "now", the others when they begin.
+  that goes on says "now", the others when they begin. One that has a recording is only
+  among the recordings. To record the rest of it as well, Record a Call takes the meeting
+  that is going on.
 - **How many**: the next five, in at most half of the height, and one in the smallest
   window.
 - **Choosing one records nothing.** It shows the time, the place and the guests, with
@@ -79,6 +92,8 @@ it, or without meetings, the list has recordings only and no headings.
   the meeting has a video link.
 - While a meeting is shown, the Record menu and the bar record that one. Otherwise
   Carbon takes the meeting that is going on, as it does for a call it notices.
+- **With one other person** in the meeting, the page says that the other voice gets
+  that name.
 - The arrow keys go from the meetings to the recordings and back.
 - **Rename…** has the meetings around the recording under the title: one click takes the
   title and the guests. Its file in the folder keeps its name.

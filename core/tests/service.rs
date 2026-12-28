@@ -8,6 +8,7 @@ use std::{
 };
 
 use carbon_core::{
+    calendar::Meeting,
     cloud::{self, Provider},
     fault::Fault,
     google::Google,
@@ -72,7 +73,7 @@ impl Bench {
     /// others another.)
     fn heard(&self, title: &str, room: bool, words: &[(i64, &str)]) -> Recording {
         let store = self.store();
-        let mut r = store.begin(&Zoned::now(), title, room, vec![]).unwrap();
+        let mut r = store.begin(&Zoned::now(), room, title.into()).unwrap();
         let mut w = sound::Writer::create(&store.folder(&r.id).join(MIC)).unwrap();
         w.push(&say(20_000, words)).unwrap();
         w.finish().unwrap();
@@ -84,7 +85,7 @@ impl Bench {
     /// A call of 40 seconds.
     fn recording(&self, title: &str, state: State) -> Recording {
         let store = self.store();
-        let mut r = store.begin(&Zoned::now(), title, false, vec![]).unwrap();
+        let mut r = store.begin(&Zoned::now(), false, title.into()).unwrap();
         let track = |name: &str, words: &[(i64, &str)]| {
             let mut w = sound::Writer::create(&store.folder(&r.id).join(name)).unwrap();
             w.push(&say(40_000, words)).unwrap();
@@ -211,19 +212,62 @@ fn a_name_changes_everywhere() {
     g.told();
     let before = b.folder();
     g.does(Ask::Name { id: r.id.clone(), speaker: "1".into(), name: " Ann  Smith ".into() });
-    g.does(Ask::Title { id: r.id.clone(), title: "Planning".into(), guests: None });
+    g.does(Ask::Title { id: r.id.clone(), title: "Planning".into(), meeting: None });
     let text = b.text(&r);
     assert!(text.starts_with("# Planning\n") && text.contains("\nAnn Smith: yes, that works\n") && !text.contains("Speaker 1"), "{text}");
     // The file keeps its name: others may have read it already.
     assert_eq!(b.folder(), before);
     // It was another meeting: its guests come with it, and stay when only
     // the title changes.
-    g.does(Ask::Title { id: r.id.clone(), title: "Retrospective".into(), guests: Some(vec!["Mona Visser".into()]) });
-    g.does(Ask::Title { id: r.id.clone(), title: "Retro".into(), guests: None });
+    g.does(Ask::Title { id: r.id.clone(), title: "Retrospective".into(), meeting: Some(Meeting { guests: vec!["Mona Visser".into()], ..Meeting::from("Retrospective") }) });
+    g.does(Ask::Title { id: r.id.clone(), title: "Retro".into(), meeting: None });
     let (kept, written) = (b.store().recording(&r.id).unwrap(), b.store().transcript(&r.id).unwrap());
     assert_eq!((kept.title.as_str(), kept.guests, written.invited), ("Retro", vec!["Mona Visser".to_owned()], vec!["Mona Visser".to_owned()]));
     g.does(Ask::Name { id: r.id.clone(), speaker: "1".into(), name: String::new() });
     assert!(b.text(&r).contains("\nSpeaker 1: okay."));
+}
+
+/// Who else was in the calendar's meeting is who else speaks, as long as
+/// there is one of both.
+#[test]
+fn in_a_meeting_of_two_the_other_voice_has_a_name() {
+    let b = Bench::new();
+    b.settings(Some(LOCAL));
+    b.helpers();
+    let with = |guest: &str| Meeting { guests: vec![guest.into()], two: true, ..Meeting::from("1:1") };
+    let of = |r: Recording, m: Meeting| {
+        let mut r = b.store().recording(&r.id).unwrap();
+        r.is(m);
+        b.store().save(&r).unwrap();
+        r
+    };
+    let mut g = b.start();
+    let mut text = |r: &Recording| {
+        g.transcribe(r, None);
+        g.told();
+        b.text(r)
+    };
+    let call = of(b.recording("1:1", State::Recorded), with("Mona Visser"));
+    assert!(text(&call).contains("\nMona Visser: yes, that works\n"), "{}", b.text(&call));
+    // More were invited, and one of them came.
+    let more = of(b.recording("Planning", State::Recorded), Meeting { two: false, ..with("Mona Visser") });
+    assert!(text(&more).contains("\nSpeaker 1: yes, that works\n"));
+    // Two voices in a room, and nobody knows which is the person's own.
+    let room = of(b.heard("Coffee", true, &ROOM), with("Mona Visser"));
+    let said = text(&room);
+    assert!(said.contains("\nSpeaker 1: ") && said.contains("\nSpeaker 2: ") && !said.contains("\nMona Visser: "), "{said}");
+    // It was another meeting, with another person.
+    let title = |m: Meeting| Ask::Title { id: call.id.clone(), title: "1:1".into(), meeting: Some(m) };
+    g.does(title(with("Piet Smit")));
+    assert!(b.text(&call).contains("\nPiet Smit: yes, that works\n"));
+    // Nobody in particular, and then again somebody.
+    g.does(title(Meeting::from("Planning")));
+    assert!(b.text(&call).contains("\nSpeaker 1: yes, that works\n"));
+    g.does(title(with("Piet Smit")));
+    // A name that the person gave stays, whatever the calendar says.
+    g.does(Ask::Name { id: call.id.clone(), speaker: "1".into(), name: "Ann".into() });
+    g.does(title(with("Mona Visser")));
+    assert!(b.text(&call).contains("\nAnn: yes, that works\n"));
 }
 
 /// A room where the person answers someone.
@@ -430,7 +474,7 @@ fn what_the_computer_stopped_in_the_middle_of_is_taken_up() {
     waited.wants = Some(LOCAL.into());
     b.store().save(&waited).unwrap();
     // Nothing was recorded of this one.
-    let empty = b.store().begin(&Zoned::now(), "Empty", false, vec![]).unwrap();
+    let empty = b.store().begin(&Zoned::now(), false, "Empty".into()).unwrap();
     let g = b.start();
     let mut told = [g.told(), g.told(), g.told()].map(|t| format!("{t:?}"));
     told.sort();
@@ -558,7 +602,7 @@ fn a_call_takes_its_two_tracks_and_the_speech() {
 #[test]
 fn a_window_of_the_version_before_is_understood() {
     let old: Ask = serde_json::from_str(r#"{"start":{"title":"Standup","room":true}}"#).unwrap();
-    assert_eq!(old, Ask::Start { title: "Standup".into(), room: true, guests: Vec::new() });
+    assert_eq!(old, Ask::Start { room: true, meeting: "Standup".into() });
     let old: Ask = serde_json::from_str(r#"{"title":{"id":"1","title":"Standup"}}"#).unwrap();
-    assert_eq!(old, Ask::Title { id: "1".into(), title: "Standup".into(), guests: None });
+    assert_eq!(old, Ask::Title { id: "1".into(), title: "Standup".into(), meeting: None });
 }

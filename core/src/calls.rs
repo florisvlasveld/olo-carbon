@@ -473,7 +473,7 @@ mod tests {
     }
 
     fn standup() -> Meeting {
-        Meeting { title: "Weekly Standup".into(), guests: vec!["Mona".into()] }
+        Meeting { guests: vec!["Mona".into()], ..Meeting::from("Weekly Standup") }
     }
 
     impl Desk {

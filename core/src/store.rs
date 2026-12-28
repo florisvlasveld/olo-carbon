@@ -19,6 +19,7 @@ use jiff::{Timestamp, ToSpan as _, Zoned};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
 use crate::{
+    calendar::Meeting,
     fault::Fault,
     mic::Mic,
     service::Speed,
@@ -54,6 +55,10 @@ pub struct Recording {
     /// More people share this microphone, so it isn't "Me".
     pub room: bool,
     pub guests: Vec<String>,
+    /// The guest is the only other person in the meeting ([`Meeting::two`]).
+    pub two: bool,
+    /// The meeting in the calendar that it is of ([`Meeting::key`]).
+    pub meeting: String,
     /// The model of the transcript.
     pub model: Option<String>,
     /// When the transcript was finished, in seconds since 1970.
@@ -75,6 +80,18 @@ pub struct Recording {
     /// It went on after it was transcribed: the next transcript takes the
     /// place of the one that is there.
     pub grown: bool,
+}
+
+impl Recording {
+    /// It is of this meeting. Its title is for others to change.
+    pub fn is(&mut self, meeting: Meeting) {
+        (self.guests, self.two, self.meeting) = (meeting.guests, meeting.two, meeting.key);
+    }
+
+    /// The one other person in the meeting.
+    pub fn other(&self) -> Option<&str> {
+        self.guests.first().filter(|_| self.two).map(String::as_str)
+    }
 }
 
 /// When a transcript goes to the folder.
@@ -253,13 +270,15 @@ impl Store {
     }
 
     /// A new recording with a folder of its own.
-    pub fn begin(&self, now: &Zoned, title: &str, room: bool, guests: Vec<String>) -> io::Result<Recording> {
+    pub fn begin(&self, now: &Zoned, room: bool, meeting: Meeting) -> io::Result<Recording> {
         let first = now.strftime("%Y%m%d-%H%M%S").to_string();
         for n in 1.. {
             let id = if n == 1 { first.clone() } else { format!("{first}-{n}") };
             match fs::create_dir(self.folder(&id)) {
                 Ok(()) => {
-                    let r = Recording { id, title: title.into(), started: stamp(now), state: State::Recording, room, guests, ..Recording::default() };
+                    let mut r = Recording { id, started: stamp(now), state: State::Recording, room, ..Recording::default() };
+                    r.title.clone_from(&meeting.title);
+                    r.is(meeting);
                     self.save(&r)?;
                     return Ok(r);
                 }
@@ -433,9 +452,9 @@ mod tests {
     fn recordings_come_back_newest_first() {
         let (_dir, store) = store();
         let now = at("2026-12-26T10:00:00");
-        let a = store.begin(&now, "First", false, vec![]).unwrap();
-        let b = store.begin(&now, "Same second", true, vec!["Ann".into()]).unwrap();
-        let c = store.begin(&at("2026-12-27T09:00:00"), "Next day", false, vec![]).unwrap();
+        let a = store.begin(&now, false, "First".into()).unwrap();
+        let b = store.begin(&now, true, Meeting { guests: vec!["Ann".into()], ..Meeting::from("Same second") }).unwrap();
+        let c = store.begin(&at("2026-12-27T09:00:00"), false, "Next day".into()).unwrap();
         assert_eq!(a.started, "2026-12-26T10:00:00+01:00");
         assert_eq!(store.recordings(), [c, b.clone(), a]);
         // One that can't be read doesn't hide the others.
@@ -446,7 +465,7 @@ mod tests {
     #[test]
     fn a_transcript_keeps_its_name_in_the_folder() {
         let (dir, store) = store();
-        let mut r = store.begin(&at("2026-12-26T10:00:00"), "Weekly Standup", false, vec![]).unwrap();
+        let mut r = store.begin(&at("2026-12-26T10:00:00"), false, "Weekly Standup".into()).unwrap();
         let mut t = transcript(&r);
         let first = store.export(&mut r, &t).unwrap();
         assert_eq!(first, dir.path().join("Documents/Carbon/2026-12-26 1000 Weekly Standup.md"));
@@ -454,7 +473,7 @@ mod tests {
         assert_eq!(store.export(&mut r, &t).unwrap(), first);
         assert!(fs::read_to_string(&first).unwrap().contains("\nMona: Goedemorgen.\n"));
         // Another recording of that name gets its own.
-        let mut other = store.begin(&at("2026-12-26T10:00:00"), "Weekly Standup", false, vec![]).unwrap();
+        let mut other = store.begin(&at("2026-12-26T10:00:00"), false, "Weekly Standup".into()).unwrap();
         assert!(store.export(&mut other, &t).unwrap().ends_with("2026-12-26 1000 Weekly Standup 2.md"));
         assert_eq!(fs::read_dir(dir.path().join("Documents/Carbon")).unwrap().count(), 4);
         assert_eq!(store.recording(&r.id).unwrap().file.as_deref(), Some("2026-12-26 1000 Weekly Standup"));
@@ -466,7 +485,7 @@ mod tests {
         let now = at("2026-12-26T10:00:00");
         let day = 86_400;
         let make = |title: &str, state: State, done: Option<i64>, written: bool| {
-            let mut r = store.begin(&now, title, false, vec![]).unwrap();
+            let mut r = store.begin(&now, false, title.into()).unwrap();
             (r.state, r.done) = (state, done);
             store.save(&r).unwrap();
             fs::write(store.folder(&r.id).join(MIC), "sound").unwrap();
@@ -495,7 +514,7 @@ mod tests {
     #[test]
     fn deleting_stays_in_its_folder() {
         let (_dir, store) = store();
-        let r = store.begin(&at("2026-12-26T10:00:00"), "", false, vec![]).unwrap();
+        let r = store.begin(&at("2026-12-26T10:00:00"), false, "".into()).unwrap();
         for id in ["", ".", "..", "../models", "/etc"] {
             assert!(store.delete(id).is_err(), "{id}");
         }

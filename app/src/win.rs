@@ -4,7 +4,7 @@
 use std::{sync::Arc, time::Duration};
 
 use carbon_core::{
-    calendar::{Meeting, Planned},
+    calendar::Planned,
     cloud::Provider,
     mic::Mic,
     player::Player,
@@ -47,7 +47,10 @@ pub enum Msg {
     Opened,
     /// A recording in the list was right-clicked: its row, and where.
     Menu(usize, Point<Pixels>),
-    Delete(String),
+    /// What was chosen there, for the recording with this ID.
+    On(String, String),
+    /// A line of the transcript was right-clicked: which one, and where.
+    Line(usize, Point<Pixels>),
     /// A meeting of today, by its key.
     Meeting(String),
     /// One was pressed: with the pointer, not reached with a key.
@@ -57,6 +60,8 @@ pub enum Msg {
     PastMeetings,
     PastRecordings,
     Command(String),
+    /// A line of the transcript was pressed, and pressed twice.
+    Pick(usize),
     PlayFrom(i64),
     /// A speaker's name was pressed.
     Who(String),
@@ -154,7 +159,7 @@ impl Main {
     /// The meeting that is shown.
     pub fn meeting(&self) -> Option<&Planned> {
         let key = self.plan.as_ref()?;
-        self.book.today.next().find(|p| p.key == *key)
+        self.book.meetings().find(|p| p.meeting.key == *key)
     }
 
     /// The recording that is shown.
@@ -183,9 +188,14 @@ impl Main {
 
     /// After the book or the choice changed: the row, and the page's text.
     fn fits(&mut self, cx: &mut Cx<Self>) {
-        if self.plan.is_some() && self.meeting().is_none() {
-            // (It is over, or it went from the calendar.)
-            self.plan = None;
+        if self.meeting().is_none()
+            && let Some(key) = self.plan.take()
+        {
+            // (It is over, or it went from the calendar, or it is recorded.)
+            if let Some(r) = self.book.files.recordings.iter().find(|r| r.meeting == key) {
+                self.on = Some(r.id.clone());
+                self.page = self.page.next();
+            }
             self.list.focus(cx);
         }
         let rs = &self.book.files.recordings;
@@ -307,12 +317,64 @@ impl Main {
         cx.work(move || Player::start(&folder, from).map_err(|f| say::fault(&f)), move |p| Msg::Plays(n, p));
     }
 
-    /// The menu of a recording in the list.
+    /// The menu of a recording in the list. Its commands are those of the
+    /// menu bar, and it shows their keys: a right click chooses the row, so
+    /// they are for the same recording.
     fn menu(&mut self, id: String, at: Point<Pixels>, cx: &mut Cx<Self>) {
         let Some(r) = self.book.files.recordings.iter().find(|r| r.id == id) else { return };
-        let (what, to) = (if r.state == State::Recording { "Don’t Keep This One…" } else { "Delete…" }, cx.messenger());
-        // (Another one may be shown by the time that something is chosen.)
-        olo_kit::menu::context_menu(cx, Menu::new("Recording").item(what, "delete"), at, move |_, _| _ = to.send(Msg::Delete(id.clone())));
+        let mut menu = Menu::new("Recording").item("Rename…", "rename");
+        if r.state == State::Recording {
+            menu = menu.separator().item("Don’t Keep This One…", "discard");
+        } else {
+            menu = menu.submenu(page::models_menu(self, r, "Transcribe With")).enabled(!r.silent);
+            let (text, file) = (r.model.is_some(), r.file.is_some());
+            if text || file {
+                menu = menu.separator();
+            }
+            if text {
+                menu = menu.item("Copy Transcript", "copy");
+            }
+            if file {
+                menu = menu.item("Open File", "open-file").item("Show File in Tracker", "show-file");
+            }
+            menu = menu.separator().item("Delete…", "delete");
+        }
+        let mut bar = self.menus();
+        olo_kit::menu::resolve(&mut bar, false);
+        menu.keys_from(&bar);
+        let to = cx.messenger();
+        olo_kit::menu::context_menu(cx, menu, at, move |c, _| _ = to.send(Msg::On(id.clone(), c.to_owned())));
+    }
+
+    /// Chooses a line of the transcript: what plays begins there.
+    fn pick(&mut self, i: usize, cx: &mut Cx<Self>) {
+        self.page.pick = Some(i);
+        cx.invalidate();
+    }
+
+    /// The menu of a line of the transcript.
+    fn line_menu(&mut self, i: usize, at: Point<Pixels>, cx: &mut Cx<Self>) {
+        let Some(l) = self.page.text().and_then(|t| t.lines.get(i)) else { return };
+        let (from, who, said) = (l.from, l.who.clone(), l.text());
+        let mut menu = Menu::new("Line").item("Play from Here", "from-here").enabled(self.plays()).item("Copy Line", "copy-line").enabled(!l.lost).separator().item("Change Name…", "who");
+        let mut bar = self.menus();
+        olo_kit::menu::resolve(&mut bar, false);
+        menu.keys_from(&bar);
+        let (view, shown) = (cx.view_ref(), self.page.shown());
+        olo_kit::menu::context_menu(cx, menu, at, move |c, cx| {
+            if c == "copy-line" {
+                return olo_kit::clipboard::write(olo_kit::ClipboardItem::new_string(said.clone()));
+            }
+            let (plays, who) = (c == "from-here", who.clone());
+            view.update(cx, move |v: &mut Main, cx| {
+                // (In another transcript this speaker can be someone else.)
+                match v.page.shown() == shown {
+                    true if plays => v.play(from, cx),
+                    true => v.rename_speaker(&who, cx),
+                    false => {}
+                }
+            });
+        });
     }
 
     fn delete(&mut self, id: Option<String>, cx: &mut Cx<Self>) {
@@ -373,8 +435,8 @@ impl Main {
         match command {
             "record" | "room" => {
                 // (Without one that is shown, the calendar says which it is.)
-                let Meeting { title, guests } = self.meeting().map(|p| p.meeting.clone()).unwrap_or_default();
-                self.ask(Ask::Start { title, room: command == "room", guests }, cx);
+                let meeting = self.meeting().map(|p| p.meeting.clone()).unwrap_or_default();
+                self.ask(Ask::Start { room: command == "room", meeting }, cx);
             }
             "pause" => self.ask(Ask::Pause(!live.is_some_and(|l| l.paused)), cx),
             "stop" => self.ask(Ask::Stop, cx),
@@ -406,18 +468,27 @@ impl Main {
             "delete" => self.delete(self.chosen().map(|r| r.id.clone()), cx),
             "play" => {
                 if self.page.playing.take().is_none() {
-                    self.play(0, cx);
+                    let from = self.page.picked().map_or(0, |l| l.from);
+                    self.play(from, cx);
                 }
                 cx.invalidate();
             }
             "other" => {
                 self.page.new = !self.page.new;
-                self.page.playing = None;
+                (self.page.playing, self.page.pick) = (None, None);
                 cx.invalidate();
             }
             "copy" => {
-                if let Some(t) = self.page.text().filter(|_| self.plan.is_none()) {
+                let Some(id) = self.chosen().map(|r| r.id.clone()) else { return true };
+                // (The page of one that was chosen just now may not be read yet.)
+                let read = || carbon_core::store::Store::open().ok().and_then(|s| s.second(&id).or_else(|| s.transcript(&id))).map(Arc::new);
+                if let Some(t) = self.page.text().cloned().or_else(read) {
                     olo_kit::clipboard::write(olo_kit::ClipboardItem::new_string(t.markdown()));
+                }
+            }
+            "copy-line" => {
+                if let Some(l) = self.page.picked().filter(|l| !l.lost) {
+                    olo_kit::clipboard::write(olo_kit::ClipboardItem::new_string(l.text()));
                 }
             }
             "ask" => hub().set(|s| s.ask = !s.ask),
@@ -426,7 +497,7 @@ impl Main {
                 let id = r.id.clone();
                 let began = say::unix(&r.started);
                 let ended = if r.state == State::Recording { olo_kit::when::now() } else { began + r.ms / 1000 };
-                forms::title(r.title.clone(), (began, ended), move |title, guests| hub().ask(Ask::Title { id: id.clone(), title, guests }, |_| ()));
+                forms::title(r.title.clone(), (began, ended), move |title, meeting| hub().ask(Ask::Title { id: id.clone(), title, meeting }, |_| ()));
             }
             "open-file" | "show-file" => {
                 let Some(file) = self.chosen().and_then(|r| r.file.clone()) else { return true };
@@ -443,7 +514,7 @@ impl Main {
                     self.pane.show_rest();
                     self.show(Some(id.to_owned()), cx);
                 } else if let Some(n) = command.strip_prefix("meeting:").and_then(|n| n.parse().ok()) {
-                    let Some(key) = self.book.today.next().nth(n).map(|p| p.key.clone()) else { return false };
+                    let Some(key) = self.book.meetings().nth(n).map(|p| p.meeting.key.clone()) else { return false };
                     self.pane.show_rest();
                     self.show_meeting(key, cx);
                 } else if let Some(p) = command.strip_prefix("set-up:").and_then(|id| Provider::ALL.into_iter().find(|p| p.id() == id)) {
@@ -548,7 +619,8 @@ impl Main {
             .separator()
             .item("Delete…", "delete")
             .enabled(still);
-        let edit = Menu::new("Edit").item("Copy Transcript", "copy").shift_key("c").enabled(text);
+        let line = still && self.page.picked().is_some_and(|l| !l.lost);
+        let edit = Menu::new("Edit").item("Copy Line", "copy-line").key("c").enabled(line).item("Copy Transcript", "copy").shift_key("c").enabled(text);
         vec![carbon, edit, record, t, Menu::new("View").item("Recordings", "sidebar").shift_key("l").checked(!self.pane.collapsed())]
     }
 
@@ -612,14 +684,14 @@ impl Main {
         }
         let room = if some { high / 2.0 } else { high };
         let fit = ((room - sidebar::height(&rows)) / sidebar::ROW).clamp(1.0, MEETINGS as f32) as usize;
-        let shown: Vec<&Planned> = self.book.today.next().take(fit).collect();
+        let shown: Vec<&Planned> = self.book.meetings().take(fit).collect();
         if shown.is_empty() {
             return None;
         }
         let at = self.book.today.at;
         let when = |p: &Planned| if p.on(at) { "now".to_owned() } else { say::time(p.from) };
         rows.splice(1..1, shown.iter().map(|p| Row::new("", p.meeting.title.clone()).value(when(p))));
-        let keys: Vec<String> = shown.iter().map(|p| p.key.clone()).collect();
+        let keys: Vec<String> = shown.iter().map(|p| p.meeting.key.clone()).collect();
         let chosen = self.plan.as_ref().and_then(|k| keys.iter().position(|key| key == k)).map(|i| i + 1);
         let tall = sidebar::height(&rows);
         let list = Sidebar::new(TODAY, rows, 0)
@@ -703,8 +775,13 @@ impl View for Main {
                     if r.second.is_some() != self.page.read.second.is_some() {
                         self.page.new = r.second.is_some();
                     }
+                    // (With another name in it, it has the same lines.)
+                    let was = self.page.text().cloned();
                     self.page.read = *r;
                     self.page.turn += 1;
+                    if was.map(|t| t.lines.len()) != self.page.text().map(|t| t.lines.len()) {
+                        self.page.pick = None;
+                    }
                 }
                 cx.invalidate();
             }
@@ -723,7 +800,20 @@ impl View for Main {
                     self.menu(id, at, cx);
                 }
             }
-            Msg::Delete(id) => self.delete(Some(id), cx),
+            Msg::On(id, command) => {
+                // (Another one can be shown by the time that something is chosen.)
+                if self.book.files.recordings.iter().any(|r| r.id == id) {
+                    if self.chosen().is_none_or(|r| r.id != id) {
+                        self.show(Some(id), cx);
+                    }
+                    self.does(&command, cx);
+                }
+            }
+            Msg::Pick(i) => self.pick(i, cx),
+            Msg::Line(i, at) => {
+                self.pick(i, cx);
+                self.line_menu(i, at, cx);
+            }
             Msg::Meeting(key) => self.show_meeting(key, cx),
             Msg::Pressed => {
                 // (In a narrow window the page takes the list's place.)
@@ -739,7 +829,7 @@ impl View for Main {
                 }
             }
             Msg::PastRecordings => {
-                if let Some(last) = self.book.today.next().take(MEETINGS).last().map(|p| p.key.clone()) {
+                if let Some(last) = self.book.meetings().take(MEETINGS).last().map(|p| p.meeting.key.clone()) {
                     self.show_meeting(last, cx);
                     sidebar::focus(cx, TODAY);
                 }
@@ -805,7 +895,7 @@ impl View for Main {
         let foot = update::foot(self, wide, cx);
         let high = if foot.is_some() { high - update::HIGH } else { high };
         // (First where the pane is: the strip has a way back to it.)
-        let bare = self.book.files.recordings.is_empty() && self.book.today.next().next().is_none();
+        let bare = self.book.files.recordings.is_empty() && self.book.meetings().next().is_none();
         let panes = if bare { Panes::Rest } else { self.pane.panes(wide, LEAST_PAGE) };
         let strip = self.strip(wide, cx);
         let main = match panes {
@@ -840,6 +930,9 @@ impl View for Main {
                 } else if e.keystroke.key == "space" && v.chosen().is_some() && v.page.text().is_some() {
                     v.does("play", cx);
                     cx.stop_propagation();
+                } else if e.keystroke.key == "escape" && v.page.pick.take().is_some() {
+                    cx.stop_propagation();
+                    cx.invalidate();
                 }
             }))
             .child(bar)

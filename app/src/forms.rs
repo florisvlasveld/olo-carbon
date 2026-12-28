@@ -3,7 +3,7 @@
 
 use std::cell::RefCell;
 
-use carbon_core::calendar::{self, Planned};
+use carbon_core::calendar::{self, Meeting, Planned};
 use jiff::{Timestamp, tz::TimeZone};
 use olo_kit::{
     Child, ClickEvent, Cx, Element, InteractiveElement as _, IntoElement as _, KeyDownEvent, ParentElement as _, SharedString, Styled as _, View, WindowOptions, div, metrics as m, open_window, px,
@@ -68,12 +68,12 @@ pub(crate) fn open<V: View>(title: impl Into<SharedString>, wide: f32, build: im
 /// What the text probably is: one click is enough.
 struct Offer {
     text: String,
-    /// The meeting it is the title of: when that began, and its guests.
-    meeting: Option<(i64, Vec<String>)>,
+    /// The meeting it is the title of, and when that began.
+    meeting: Option<(i64, Meeting)>,
 }
 
-/// The text, and the guests when it was a meeting on offer.
-type Done = Box<dyn Fn(String, Option<Vec<String>>) + Send>;
+/// The text, and the meeting when it was one on offer.
+type Done = Box<dyn Fn(String, Option<Meeting>) + Send>;
 
 /// One text, and what is done with it.
 struct Text {
@@ -224,13 +224,12 @@ fn that_day((began, ended): (i64, i64)) -> Vec<Offer> {
     let mut found = calendar::day(day).unwrap_or_default();
     found.retain(|p| p.soon() <= ended);
     found.sort_by_key(|p| (p.from - began).abs());
-    let offer = |Planned { meeting, from, .. }| Offer { text: meeting.title, meeting: Some((from, meeting.guests)) };
+    let offer = |Planned { meeting, from, .. }| Offer { text: meeting.title.clone(), meeting: Some((from, meeting)) };
     found.into_iter().map(offer).collect()
 }
 
-/// A recording's title, or the meeting that it was: with that come its
-/// guests. `while_on`: when it began and ended, in seconds since 1970.
-pub fn title(was: String, while_on: (i64, i64), done: impl Fn(String, Option<Vec<String>>) + Send + 'static) {
+/// A recording's title, or the meeting that it was. `while_on`: when it began and ended, in seconds since 1970.
+pub fn title(was: String, while_on: (i64, i64), done: impl Fn(String, Option<Meeting>) + Send + 'static) {
     open("Rename Recording", 320.0, move |cx| {
         let mut v = Text::new(cx, "Title", "The transcript in your folder gets this title too. Its file keeps its name.".into(), &was, (false, false), Box::new(done));
         if calendar::there() {

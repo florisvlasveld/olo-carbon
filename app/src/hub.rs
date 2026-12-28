@@ -79,6 +79,13 @@ pub struct Book {
 }
 
 impl Book {
+    /// Today's meetings that can still be recorded. One that has a recording
+    /// is there already, among those. (The rest of it can be recorded too:
+    /// "Record a Call" takes the meeting that is going on.)
+    pub fn meetings(&self) -> impl Iterator<Item = &Planned> {
+        self.today.next().filter(|p| !self.files.recordings.iter().any(|r| r.meeting == p.meeting.key))
+    }
+
     /// Whether a provider can be asked to transcribe, as far as is known.
     pub fn ready(&self, who: Provider) -> bool {
         who.set(&self.files.settings) && (who.page().is_none() || self.keys.contains(&who))
@@ -313,12 +320,16 @@ mod tests {
 
     #[test]
     fn a_meeting_stays_until_nobody_sits_there_any_more() {
-        let one = |key: &str, from, to| Planned { key: key.into(), meeting: Meeting::default(), from, to, place: String::new(), video: true };
+        let one = |key: &str, from, to| Planned { meeting: Meeting { key: key.into(), ..Meeting::default() }, from, to, place: String::new(), video: true };
         let all = vec![one("a", 0, 1800), one("b", 1800, 3600)];
-        let at = |at| Today { all: all.clone(), at }.next().map(|p| (p.key.clone(), p.on(at))).collect::<Vec<_>>();
+        let at = |at| Today { all: all.clone(), at }.next().map(|p| (p.meeting.key.clone(), p.on(at))).collect::<Vec<_>>();
         assert_eq!(at(1700), [("a".to_owned(), true), ("b".to_owned(), false)]);
         assert_eq!(at(1800), [("a".to_owned(), false), ("b".to_owned(), true)]);
         assert_eq!(at(2700), [("b".to_owned(), true)]);
         assert!(at(4500).is_empty());
+        // One that has a recording isn't offered as well.
+        let files = Files { recordings: vec![Recording { meeting: "a".into(), ..Recording::default() }, Recording::default()], ..Files::default() };
+        let book = Book { today: Arc::new(Today { all, at: 0 }), files: Arc::new(files), ..Book::default() };
+        assert_eq!(book.meetings().map(|p| p.meeting.key.as_str()).collect::<Vec<_>>(), ["b"]);
     }
 }

@@ -3,6 +3,20 @@
 The newest first. The top part also stands with each release, where What’s New in
 Carbon leads.
 
+## The fourth release
+
+- A click on a line of a transcript chooses it, and a double click plays from there. Play
+  and Space begin at the chosen line, and ⌘C copies it.
+- The title and the buttons of a transcript stay in sight while you scroll, so Stop is
+  always there.
+- When the calendar has one other person in the meeting, and one other voice is heard, it
+  gets that person's name instead of "Speaker 1". You can still change it.
+- A meeting that you record no longer stands in the list twice: it leaves Today.
+- A right click on a line of a transcript copies that line, plays from there, or changes
+  the name of who speaks.
+- A right click on a recording in the list also renames it, transcribes it with another
+  model, copies its transcript, and opens its file or shows it in Tracker.
+
 ## The third release
 
 - A right click on a recording in the list has Delete…, which asks first.

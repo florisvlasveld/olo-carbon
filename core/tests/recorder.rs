@@ -281,9 +281,9 @@ fn a_call_from_start_to_the_folder() {
     let (to, told) = std::sync::mpsc::channel();
     let to = Mutex::new(to);
     let service = Service::new(store.clone(), with, move |t| if t != Told::Idle { drop(to.lock().unwrap().send(t)) });
-    let Answer::Done(Some(id)) = service.ask(Ask::Start { title: "Weekly Standup".into(), room: false, guests: vec!["Mona Visser".into()] }) else { panic!() };
+    let Answer::Done(Some(id)) = service.ask(Ask::Start { room: false, meeting: Meeting { guests: vec!["Mona Visser".into()], two: true, ..Meeting::from("Weekly Standup") } }) else { panic!() };
     assert_eq!(store.recording(&id).unwrap().guests, ["Mona Visser"]);
-    assert_eq!(service.ask(Ask::Start { title: String::new(), room: true, guests: Vec::new() }), Answer::No(No::Recording));
+    assert_eq!(service.ask(Ask::Start { room: true, meeting: Meeting::default() }), Answer::No(No::Recording));
     assert_eq!(store.recording(&id).unwrap().state, State::Recording);
     let mut a = play(dir.path(), "talk", 2500, &[(200, "plan."), (1700, "goedemorgen")]);
     play(dir.path(), "speakers", 2500, &[(1000, "okay.")]).wait().unwrap();
@@ -295,9 +295,9 @@ fn a_call_from_start_to_the_folder() {
     assert_eq!(told.recv_timeout(end).unwrap(), Told::Transcribed { id: id.clone(), lost: 0 });
     let file = store.recording(&id).unwrap().file.unwrap();
     let text = std::fs::read_to_string(dir.path().join(format!("Documents/Carbon/{file}.md"))).unwrap();
-    assert!(text.ends_with("\nMe: plan.\n\nSpeaker 1: okay.\n\nMe: goedemorgen\n"), "{text}");
+    assert!(text.ends_with("\nMe: plan.\n\nMona Visser: okay.\n\nMe: goedemorgen\n"), "{text}");
     // And one that isn't kept.
-    let Answer::Done(Some(id)) = service.ask(Ask::Start { title: String::new(), room: true, guests: Vec::new() }) else { panic!() };
+    let Answer::Done(Some(id)) = service.ask(Ask::Start { room: true, meeting: Meeting::default() }) else { panic!() };
     assert_eq!(service.ask(Ask::Discard), Answer::Done(None));
     assert!(!store.folder(&id).exists() && service.idle());
 }
@@ -313,7 +313,7 @@ fn a_recording_that_ends_is_work_until_it_is_kept() {
     let service = Service::new(store.clone(), With { meeting: Box::new(|_| None), ..With::default() }, |_| {});
     for _ in 0..5 {
         let (watched, seen) = (service.clone(), store.clone());
-        let Answer::Done(Some(id)) = service.ask(Ask::Start { title: "Weekly Standup".into(), room: false, guests: Vec::new() }) else { panic!() };
+        let Answer::Done(Some(id)) = service.ask(Ask::Start { room: false, meeting: "Weekly Standup".into() }) else { panic!() };
         assert!(!service.idle());
         let of = id.clone();
         let watch = std::thread::spawn(move || {
@@ -352,7 +352,7 @@ fn a_call_that_comes_back_goes_on_in_its_recording() {
     let to = Mutex::new(to);
     let service = Service::new(store.clone(), with, move |t| if t != Told::Idle { drop(to.lock().unwrap().send(t)) });
     let end = Duration::from_secs(20);
-    let Answer::Done(Some(id)) = service.ask(Ask::Start { title: "Weekly Standup".into(), room: false, guests: Vec::new() }) else { panic!() };
+    let Answer::Done(Some(id)) = service.ask(Ask::Start { room: false, meeting: "Weekly Standup".into() }) else { panic!() };
     play(dir.path(), "talk", 1800, &[(700, "goedemorgen")]).wait().unwrap();
     assert_eq!(service.ask(Ask::Stop), Answer::Done(Some(id.clone())));
     assert_eq!(told.recv_timeout(end).unwrap(), Told::Transcribed { id: id.clone(), lost: 0 });
@@ -366,7 +366,7 @@ fn a_call_that_comes_back_goes_on_in_its_recording() {
     words.send(Word::Seen(Some(Seen { listening: vec![used(1)], playing: vec![used(2)] }))).unwrap();
     let Told::Call(Event::Began { call, meeting: None, .. }) = told.recv_timeout(end).unwrap() else { panic!() };
     assert_eq!(service.earlier(None).unwrap().id, id);
-    let other = Meeting { title: "Another".into(), guests: vec![] };
+    let other = Meeting::from("Another");
     assert_eq!(service.earlier(Some(&other)), None);
     words.send(Word::GoOn(call, id.clone())).unwrap();
     until("it records again", 5, || service.now().live.is_some_and(|l| l.id == id));

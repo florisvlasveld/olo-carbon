@@ -94,7 +94,10 @@ open any more, run `carbon --update`, or install the new archive by hand as abov
   does the work and tells you when it's ready.
 - While Carbon records you can read other transcripts. You can't play them,
   because the sound would end up in the new recording.
-- Click a line to hear it. Click a speaker's name to say who it is.
+- Double-click a line to hear it from there. A click chooses it, and Play and Space then
+  begin at that line. Click a speaker's name to say who it is.
+- In a meeting with one other person, that person's name stands at what the other voice
+  says. You can change it like any other name.
 - **Transcribe Again** takes another model. You see both results and choose
   which one to keep.
 - Carbon ▸ Models… shows for each model how good it is in your languages, and
@@ -105,8 +108,10 @@ open any more, run `carbon --update`, or install the new archive by hand as abov
   the time of every word.
 - The sound is deleted 2 days after it was transcribed. Carbon ▸ Keep Sound
   changes that.
-- A right click on a recording in the list, or Transcript ▸ Delete…, deletes it with
-  its sound and its transcript. The files in your folder stay.
+- A right click on a line copies it, plays from there, or changes the name of who speaks.
+  A right click on a recording in the list has what you can do with it.
+- Delete… there, or in the menu Transcript, deletes a recording with its sound and its
+  transcript. The files in your folder stay.
 
 Carbon doesn't tell the others in a call that you record. That is up to you, and in
 many places they have to agree.

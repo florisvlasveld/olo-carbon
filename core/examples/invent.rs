@@ -7,6 +7,7 @@
 //! voice is known. `--dutch`: their meetings are in Dutch too.
 
 use carbon_core::{
+    calendar::Meeting,
     fault::Fault,
     models::catalogue,
     service::Speed,
@@ -120,7 +121,7 @@ fn main() {
     ];
     for (n, (ago, long, title, room, others)) in meetings.into_iter().enumerate() {
         let at = now.checked_sub(Span::new().hours(ago)).expect("a time");
-        let mut r = store.begin(&at, title, room, if n == 0 { ["Sanne de Wit", "Tom Bakker", "Priya Nair", "Joost Kramer"].map(String::from).to_vec() } else { Vec::new() }).expect("a recording");
+        let mut r = store.begin(&at, room, Meeting { guests: if n == 0 { ["Sanne de Wit", "Tom Bakker", "Priya Nair", "Joost Kramer"].map(String::from).to_vec() } else { Vec::new() }, ..Meeting::from(title) }).expect("a recording");
         r.ms = long * 60_000 + 12_000;
         r.state = State::Recorded;
         let lines = said(r.ms, n);

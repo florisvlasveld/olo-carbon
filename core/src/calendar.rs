@@ -7,7 +7,7 @@
 use std::{path::PathBuf, process::Command, time::Duration};
 
 use jiff::{SignedDuration, Zoned, civil::Date};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::terms::output;
 
@@ -17,18 +17,29 @@ const EARLY: SignedDuration = SignedDuration::from_mins(15);
 const PATIENCE: Duration = Duration::from_secs(10);
 const LONGEST: u64 = 8 << 20;
 
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Meeting {
     pub title: String,
     /// The others' names.
     pub guests: Vec<String>,
+    /// There is one other person, and that is the guest. (Someone whose name
+    /// nobody knows isn't among the guests.)
+    pub two: bool,
+    /// What Datebook calls it. Empty for a title that somebody typed.
+    pub key: String,
+}
+
+/// One that isn't in the calendar.
+impl From<&str> for Meeting {
+    fn from(title: &str) -> Meeting {
+        Meeting { title: title.into(), ..Meeting::default() }
+    }
 }
 
 /// A meeting to choose from.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Planned {
-    /// Datebook's own name for it.
-    pub key: String,
     pub meeting: Meeting,
     /// Seconds since 1970.
     pub from: i64,
@@ -103,9 +114,19 @@ impl Event {
         self.guests.iter().filter(|g| !g.address.eq_ignore_ascii_case(&self.account) && !g.address.ends_with("resource.calendar.google.com"))
     }
 
+    /// The others who didn't say no.
+    fn coming(&self) -> impl Iterator<Item = &Guest> {
+        self.others().filter(|g| g.reply != "no")
+    }
+
+    fn meeting(&self, title: String) -> Meeting {
+        let guests = self.names();
+        Meeting { title, two: guests.len() == 1 && self.coming().count() == 1, guests, key: self.key.clone() }
+    }
+
     fn names(&self) -> Vec<String> {
         let mut names: Vec<String> = Vec::new();
-        for g in self.others().filter(|g| g.reply != "no") {
+        for g in self.coming() {
             let name = g.name.split_whitespace().collect::<Vec<_>>().join(" ");
             if let Some(n) = Some(name).filter(|n| !n.is_empty() && !n.contains('@')).or_else(|| from_address(&g.address)).filter(|n| !names.contains(n)) {
                 names.push(n);
@@ -133,7 +154,7 @@ fn choose(events: &[Event], now: &Zoned, room: bool) -> Option<Meeting> {
     found.sort_by_key(|(unlikely, far, _)| (*unlikely, *far));
     let (_, _, e) = found.first()?;
     let title = e.title.split_whitespace().collect::<Vec<_>>().join(" ");
-    (!title.is_empty()).then(|| Meeting { title, guests: e.names() })
+    (!title.is_empty()).then(|| e.meeting(title))
 }
 
 /// What is a meeting in a day's events, the first one first. Most of what
@@ -145,8 +166,8 @@ fn meetings(events: &[Event]) -> Vec<Planned> {
     let one = |e: &Event| {
         let some = e.others().next().is_some() || !e.video.is_empty() || !e.place.trim().is_empty();
         let title = Some(line(&e.title)).filter(|t| !t.is_empty())?;
-        let meeting = Meeting { title, guests: e.names() };
-        (some && !e.all_day && e.reply != "no").then_some(Planned { key: e.key.clone(), meeting, from: time(&e.start)?, to: time(&e.end)?, place: line(&e.place), video: !e.video.is_empty() })
+        let meeting = e.meeting(title);
+        (some && !e.all_day && e.reply != "no").then_some(Planned { meeting, from: time(&e.start)?, to: time(&e.end)?, place: line(&e.place), video: !e.video.is_empty() })
     };
     let mut found: Vec<Planned> = events.iter().filter_map(one).collect();
     found.sort_by_key(|p| (p.from, p.to));
@@ -238,6 +259,20 @@ mod tests {
             {"address":"late@example.com","name":"Late","reply":"no"},{"address":"c_1@resource.calendar.google.com","name":"Room 3","reply":"yes"}]"#;
         let m = at("10:05", false, &[event("Talk", "10:00", "11:00", guests)]).unwrap();
         assert_eq!(m.guests, ["Mona Visser", "Piet De Boer", "Anne-Marie Smit"]);
+    }
+
+    #[test]
+    fn a_meeting_of_two_says_who_the_other_is() {
+        let guest = |address: &str, name: &str, reply: &str| format!(r#"{{"address":"{address}","name":"{name}","reply":"{reply}"}}"#);
+        let of = |guests: &[String]| at("10:05", false, &[event("Talk", "10:00", "11:00", &format!(r#","guests":[{}]"#, guests.join(",")))]).unwrap();
+        let (me, mona, room) = (guest("me@example.com", "Me", "yes"), guest("mona@example.com", "Mona Visser", "yes"), guest("c_1@resource.calendar.google.com", "Room 3", "yes"));
+        let m = of(&[me.clone(), mona.clone(), room, guest("late@example.com", "Late", "no")]);
+        assert_eq!((m.guests.as_slice(), m.two, m.key.as_str()), (["Mona Visser".to_owned()].as_slice(), true, "k"));
+        // A third one is there too, whose name nobody knows.
+        let m = of(&[me.clone(), mona, guest("info@example.com", "", "yes")]);
+        assert_eq!((m.guests.len(), m.two), (1, false));
+        // And one whose name nobody knows is nobody to name.
+        assert!(!of(&[me, guest("info@example.com", "", "yes")]).two);
     }
 
     #[test]

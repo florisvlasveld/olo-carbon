@@ -126,7 +126,7 @@ pub fn run(args: &[String]) -> Option<ExitCode> {
         }
         ["--record", ref rest @ ..] => {
             let room = rest.first() == Some(&"--room");
-            does(&Ask::Start { title: rest[usize::from(room)..].join(" "), room, guests: Vec::new() })
+            does(&Ask::Start { room, meeting: rest[usize::from(room)..].join(" ").as_str().into() })
         }
         ["--pause"] => now().and_then(|n| does(&Ask::Pause(!n.live.is_some_and(|l| l.paused)))),
         ["--stop"] => does(&Ask::Stop),

@@ -25,7 +25,7 @@ desk = importlib.util.module_from_spec(importlib.util.spec_from_loader("desk", l
 loader.exec_module(desk)
 MODELS = HERE / "work/models"
 SPEECH = HERE / "core/src/sample.opus"
-ENTER, ESC, SPACE, UP, DOWN = 28, 1, 57, 103, 108
+ENTER, ESC, SPACE, UP, DOWN, BACKSPACE, CTRL, A, C, V = 28, 1, 57, 103, 108, 14, 29, 30, 46, 47
 
 
 class Skip(Exception):
@@ -151,11 +151,39 @@ class T:
         self.wait("the window's picture", lambda: self.d.ask(w["pid"], {"window_picture": w["surface"]}).get("ready"))
 
     def menu(self):
-        """What the right-click menu that is open offers."""
+        """What the right-click menu that is open offers, and whether each can be chosen."""
         w = self.d.window()
-        return [n["name"] for t in self.d.ask(w["pid"], {"tree": True}) if t["title"] != w["title"] for n in t["nodes"] if n["role"] == "MenuItem"]
+        return {n["name"]: n.get("enabled") is not False for t in self.d.ask(w["pid"], {"tree": True}) if t["title"] != w["title"] for n in t["nodes"] if n["role"] == "MenuItem"}
 
-    def press(self, role, name, title="Carbon", of="", button=()):
+    def choose(self, role, name, item, among):
+        """Right-clicks that, sees that the menu offers just these, and takes one of them."""
+        self.press(role, name, button=("right",))
+        there = self.wait("the menu", self.menu)
+        assert list(there) == among, there
+        assert there[item], there
+        # (The keys pass over what can't be chosen.)
+        for _ in range([n for n in there if there[n]].index(item) + 1):
+            self.key(DOWN)
+        self.key(ENTER)
+        self.wait("no menu", lambda: not self.menu())
+
+    def pasted(self):
+        """What is on the clipboard, as another field of Carbon gets it."""
+        form = "Names and Terms"
+        field = lambda: (self.node("TextInput", "Names and terms", title=form) or {}).get("value", "")
+        self.do("names")
+        self.sees("Save", title=form)
+        self.drawn(self.d.window(form))
+        self.key(CTRL, A)
+        self.key(BACKSPACE)
+        self.wait("an empty field", lambda: not field())
+        self.key(CTRL, V)
+        said = self.wait("what was copied", field)
+        self.key(ESC)
+        self.wait("the end of the form", lambda: not self.d.window(form))
+        return said
+
+    def press(self, role, name, title="Carbon", of="", button=(), twice=False):
         last = [None]
         def still():
             n = self.node(role, name, title, of)
@@ -168,7 +196,13 @@ class T:
         self.ts("ipc", json.dumps({"type": "activate", "id": w["id"]}))
         self.wait("the window in front", lambda: self.d.window(title)["focused"])
         c = next(v for v in json.loads(self.ts("ipc", '{"type":"list_windows"}'))["windows"] if v["id"] == w["id"])["content"]
-        self.ts("click", c["x"] + n["x"] + n["width"] / 2, c["y"] + n["y"] + n["height"] / 2, *button)
+        x, y = c["x"] + n["x"] + n["width"] / 2, c["y"] + n["y"] + n["height"] / 2
+        if twice:
+            self.ts("move", x, y)
+            press = [{"type": "button", "button": 0x110, "pressed": on} for on in (True, False)]
+            self.ts("ipc", json.dumps({"type": "synthetic", "events": press * 2}))
+        else:
+            self.ts("click", x, y, *button)
 
     def close(self, title="Carbon"):
         self.ts("ipc", json.dumps({"type": "close", "id": self.d.window(title)["id"]}))
@@ -816,6 +850,9 @@ def deleting_asks_first():
     assert any("Weekly Standup" in n for n in t.written())
 
 
+OF_A_RECORDING = ["Rename…", "Transcribe With", "Copy Transcript", "Open File", "Show File in Tracker", "Delete…"]
+
+
 @test
 def a_right_click_on_a_recording_offers_to_delete_it():
     """That one, and not the one that was shown."""
@@ -825,27 +862,87 @@ def a_right_click_on_a_recording_offers_to_delete_it():
     was = [r[0] for r in t.recordings()]
     id = next(r[0] for r in t.recordings() if "Architecture Review" in r)
     title = lambda said: t.wait("the question", lambda: next((w["title"] for w in t.d.windows() if said in t.text(w["title"])), None))
-    def choose(row, item):
-        t.press("Row", row, button=("right",))
-        assert t.wait("the menu", t.menu) == [item], t.menu()
-        t.key(DOWN)
-        t.key(ENTER)
-    choose("Architecture Review", "Delete…")
+    t.choose("Row", "Architecture Review", "Delete…", OF_A_RECORDING)
     asked = title("“Architecture Review” is deleted, with its sound and its transcript.")
     t.press("Button", "Cancel", title=asked)
     t.wait("no question", lambda: "Delete this recording?" not in "".join(t.text(w["title"]) for w in t.d.windows()))
     assert [r[0] for r in t.recordings()] == was
-    choose("Architecture Review", "Delete…")
+    t.choose("Row", "Architecture Review", "Delete…", OF_A_RECORDING)
     t.press("Button", "Delete", title=title("Delete this recording?"))
     t.wait("it gone", lambda: [r[0] for r in t.recordings()] == [i for i in was if i != id])
     # One that is being recorded, while another is shown.
     t.cli("--record", "Overleg")
     t.press("Row", "Weekly Standup")
     t.sees("Transcribe Again")
-    choose("Overleg", "Don’t Keep This One…")
+    t.choose("Row", "Overleg", "Don’t Keep This One…", ["Rename…", "Don’t Keep This One…"])
     t.press("Button", "Don’t Keep It", title=title("Everything recorded of “Overleg” is deleted."))
     t.wait("the others", lambda: [r[0] for r in t.recordings()] == [i for i in was if i != id])
     t.sees("Record a Call")
+
+
+@test
+def a_right_click_on_a_recording_does_what_the_menu_bar_does():
+    t = yield T("right-does", "--local")
+    t.app()
+    t.sees("Transcribe Again")
+    # One that isn't shown yet, and its transcript.
+    t.choose("Row", "Architecture Review", "Copy Transcript", OF_A_RECORDING)
+    said = t.pasted()
+    assert said.startswith("# Architecture Review") and "\nMe: " in said, said[:300]
+    t.choose("Row", "Roadmap for the second", "Rename…", OF_A_RECORDING)
+    t.sees("Save", title="Rename")
+    t.drawn(t.d.window("Rename"))
+    t.key(CTRL, A)
+    t.ts("type", "Roadmap")
+    t.key(ENTER)
+    t.wait("the title", lambda: any("Roadmap" in r for r in t.recordings()))
+    # What there isn't, isn't on offer: no transcript and no file here.
+    bare = ["Rename…", "Transcribe With", "Delete…"]
+    t.choose("Row", "Coffee with Sanne", "Rename…", bare)
+    t.sees("Save", title="Rename")
+    t.key(ESC)
+    t.wait("the end of the form", lambda: not t.d.window("Rename"))
+    # Its sound was deleted, so no model can hear it again.
+    t.press("Row", "1:1 Tom", button=("right",))
+    there = t.wait("the menu", t.menu)
+    assert there == {n: n != "Transcribe With" for n in OF_A_RECORDING}, there
+
+
+@test
+def a_right_click_on_a_line_copies_it_or_plays_from_it():
+    t = yield T("right-line", "--local")
+    t.app()
+    line, offers = "translations for the onboarding screen", ["Play from Here", "Copy Line", "Change Name…"]
+    said = t.wait("the line", lambda: t.node("ListItem", line))["name"]
+    t.choose("ListItem", line, "Copy Line", offers)
+    assert t.pasted() == said, said
+    # (It is chosen, as a recording in the list is.)
+    assert t.node("ListItem", line).get("selected")
+    # (Only the left button plays, and only that one asks for a name.)
+    t.choose("Button", "Speaker 2", "Copy Line", offers)
+    assert t.pasted() == said, said
+    assert not t.node("Button", "Stop  ") and not t.d.window("Who Is This?")
+    t.choose("ListItem", line, "Play from Here", offers)
+    t.wait("the sound", lambda: t.node("Button", "Stop  0:1") or t.node("Button", "Stop  0:2"))
+    t.key(SPACE)
+    t.wait("silence", lambda: t.node("Button", "Play"))
+    # Whoever says that line, also when their name isn't over it.
+    who = next(r["who"] for r in json.loads(next(t.folder().rglob(f"{t.recordings()[0][0]}/transcript.json")).read_text())["lines"] if line in " ".join(w["text"] for w in r["words"]))
+    was = {"me": "Me", "s1": "Speaker 1", "s2": "Speaker 2", "s3": "Speaker 3"}[who]
+    t.choose("ListItem", line, "Change Name…", offers)
+    t.sees("Save", title="Who Is This?")
+    t.drawn(t.d.window("Who Is This?"))
+    t.press("Button", "Tom Bakker", title="Who Is This?")
+    t.wait("the name", lambda: f"\nTom Bakker: " in t.cli("--print", t.recordings()[0][0]))
+    assert f"\n{was}: " not in t.cli("--print", t.recordings()[0][0])
+    # What is recorded now would hear it.
+    t.do("record")
+    t.press("Row", "Weekly Standup")
+    t.press("ListItem", line, button=("right",))
+    there = t.wait("the menu", t.menu)
+    assert there == {"Play from Here": False, "Copy Line": True, "Change Name…": True}, there
+    t.key(ESC)
+    t.cli("--stop")
 
 
 @test
@@ -853,20 +950,58 @@ def a_line_plays_from_its_place():
     t = yield T("play", "--local")
     t.app()
     line = "translations for the onboarding screen"
+    there = lambda: t.wait("the sound", lambda: t.node("Button", "Stop  0:1") or t.node("Button", "Stop  0:2"))
+    chosen = lambda: [n["value"] for n in t.nodes() if n["role"] == "ListItem" and n.get("selected")]
+    spoken = lambda: [n["value"] for n in t.nodes() if n["role"] == "ListItem" and "playing" in (n.get("value") or "")]
+    # Pressed once, it is chosen, and nothing is heard.
     t.press("ListItem", line)
-    t.wait("the sound", lambda: t.node("Button", "Stop  0:1") or t.node("Button", "Stop  0:2"))
-    # The line that is spoken is marked, and only that one.
-    marked = lambda: [n for n in t.nodes() if n["role"] == "ListItem" and n.get("selected")]
-    [now] = t.wait("the mark", marked)
-    assert line in now["name"] and now["value"] == "0:18", now
+    said = t.wait("the choice", lambda: chosen() == ["0:18"] and t.node("ListItem", line))["name"]
+    assert t.node("Button", "Play") and not t.node("Button", "Stop  ")
+    t.key(CTRL, C)
+    assert t.pasted() == said, said
+    # Pressed twice it plays, and the line that is spoken is marked.
+    t.press("ListItem", line, twice=True)
+    there()
+    assert t.wait("the mark", spoken) == ["0:18, playing"], spoken()
     t.key(SPACE)
     t.wait("silence", lambda: t.node("Button", "Play"))
-    assert not marked(), marked()
+    assert not spoken() and chosen() == ["0:18"], (spoken(), chosen())
+    # What is chosen is where it begins.
+    t.key(SPACE)
+    there()
+    t.key(SPACE)
+    t.wait("silence", lambda: t.node("Button", "Play"))
+    t.key(ESC)
+    t.wait("no choice", lambda: not chosen())
     t.key(SPACE)
     t.wait("it from the beginning", lambda: t.node("Button", "Stop  0:0"))
     t.do("record")
     t.wait("silence", lambda: not t.node("Button", "Stop  "))
     t.cli("--stop")
+
+
+@test
+def the_buttons_stay_while_the_text_scrolls():
+    t = yield T("stays", "--local")
+    t.app()
+    line = lambda: t.wait("a line", lambda: next((n for n in t.nodes() if n["role"] == "ListItem"), None))
+    def scrolled():
+        """Scrolls the text a little. How far the buttons moved."""
+        places = lambda: [t.node(*n)["y"] for n in (("Button", "Transcribe Again"), ("Button", "Copy"))]
+        was, first = places(), line()
+        c = next(v for v in json.loads(t.ts("ipc", '{"type":"list_windows"}'))["windows"] if v["title"] == "Carbon")["content"]
+        t.ts("move", c["x"] + c["width"] - 60, c["y"] + c["height"] - 30)
+        t.ts("scroll", 0, 40)
+        t.wait("other lines", lambda: line()["y"] != first["y"] or line()["name"] != first["name"])
+        return [a - b for a, b in zip(was, places())]
+    t.sees("Transcribe Again")
+    assert scrolled() == [0, 0]
+    # In a low window they would leave no room to read.
+    c = next(v for v in json.loads(t.ts("ipc", '{"type":"list_windows"}'))["windows"] if v["title"] == "Carbon")["content"]
+    t.ts("drag", c["x"] + c["width"] + 3, c["y"] + c["height"] + 3, c["x"] + c["width"] + 3, c["y"] + 250)
+    t.wait("a low window", lambda: next(v for v in json.loads(t.ts("ipc", '{"type":"list_windows"}'))["windows"] if v["title"] == "Carbon")["content"]["height"] < 300)
+    t.drawn(t.d.window())
+    assert all(moved > 0 for moved in scrolled())
 
 
 @test
@@ -1128,6 +1263,8 @@ def a_meeting_of_today_can_be_recorded():
     t.press("Button", "Record This in a Room")
     t.sees("Stop", "The transcript is made after you stop")
     assert guests(t, "Retrospective") == ["Sanne de Wit", "Tom Bakker", "Priya Nair"]
+    # It is in the list as a recording, and not as a meeting any more.
+    t.wait("the meeting in one place", lambda: t.node("Row", "Retrospective") and not t.node("ListItem", "Retrospective"))
     # Another one can be looked at, and not recorded as well.
     t.press("ListItem", "Design Review")
     t.sees("Room 3")
@@ -1139,6 +1276,14 @@ def a_meeting_of_today_can_be_recorded():
     t.wait("the call", lambda: t.recordings()[0][2:] == ["recording", "Design Review"])
     assert len(guests(t, "Design Review")) == 4
     t.cli("--stop")
+    # With one other person, it is known who that is.
+    t.press("ListItem", "1:1 Tom")
+    t.sees("When one other person speaks, that is Tom Bakker")
+    t.press("Button", "Record This Call")
+    t.wait("the call", lambda: t.recordings()[0][2:] == ["recording", "1:1 Tom"])
+    t.cli("--stop")
+    [r] = [json.loads(p.read_text()) for p in t.folder().glob(f"recordings/{t.recordings()[0][0]}/recording.json")]
+    assert r["two"] and r["guests"] == ["Tom Bakker"], r
 
 
 @test

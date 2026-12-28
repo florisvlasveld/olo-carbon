@@ -12,9 +12,9 @@ use carbon_core::{
     transcript::{Line, Transcript, clock},
 };
 use olo_kit::{
-    ClickEvent, Cx, Element, FontWeight, Hsla, InteractiveElement as _, IntoElement as _, Menu, ParentElement as _, ScrollHandle, SharedString, Styled as _, WindowCx, canvas, div, metrics as m, palette::Hue, px,
+    ClickEvent, Cx, Element, FontWeight, Hsla, InteractiveElement as _, IntoElement as _, Menu, MouseButton, MouseDownEvent, ParentElement as _, ScrollHandle, SharedString, Styled as _, WindowCx, canvas, div, metrics as m, palette::Hue, px,
     style, theme, tip,
-    widgets::{Button, EmptyState, SCROLL_BAR, ScrollView, StatusBar, StringView, alert_card, banner::Tone, heading},
+    widgets::{Button, EmptyState, SCROLL_BAR, ScrollView, StatusBar, StringView, alert_card, banner::Tone, heading, sidebar},
 };
 
 use crate::{
@@ -27,8 +27,15 @@ use crate::{
 const TIME: f32 = 52.0;
 /// Over a line where someone else begins.
 const APART: f32 = 12.0;
+/// The ground of a marked line goes so far past it, sideways and up and down.
+const ROUND: (f32, f32) = (8.0, 4.0);
 /// Between a name, which can be pressed, and what they say.
 const UNDER: f32 = 2.0;
+/// The buttons under the title take about this width.
+const BUTTONS: f32 = 390.0;
+/// The part of the page that the title and the buttons may keep for
+/// themselves while the text scrolls.
+const HEAD: f32 = 0.4;
 /// What a press on a name does: its tip, and what agents read.
 const RENAME: &str = "Change this name";
 
@@ -50,6 +57,8 @@ pub struct Page {
     pub new: bool,
     pub scroll: ScrollHandle,
     pub playing: Option<Playing>,
+    /// The line that was chosen.
+    pub pick: Option<usize>,
     /// Width and scale that the tops are for.
     laid: (u64, u32, u32),
     tops: Rc<[f32]>,
@@ -70,6 +79,16 @@ impl Page {
         self.read.second.as_ref().filter(|_| self.new).or(self.read.text.as_ref())
     }
 
+    /// Which transcript is shown: another one for each text, and for each of
+    /// two.
+    pub fn shown(&self) -> u64 {
+        self.turn * 2 + u64::from(self.new)
+    }
+
+    pub fn picked(&self) -> Option<&Line> {
+        self.text()?.lines.get(self.pick?)
+    }
+
     /// The line that is spoken at a moment.
     pub fn line_at(&self, ms: i64) -> Option<usize> {
         let t = self.text()?;
@@ -77,7 +96,7 @@ impl Page {
     }
 
     fn lay(&mut self, wide: f32, scale: f32) {
-        let key = (self.turn * 2 + u64::from(self.new), wide.to_bits(), scale.to_bits());
+        let key = (self.shown(), wide.to_bits(), scale.to_bits());
         if self.laid == key {
             return;
         }
@@ -190,7 +209,7 @@ fn head(v: &Main, r: &Recording, cx: &mut Cx<Main>) -> Element {
     let t = v.page.text().cloned();
     let title = StringView::new(r.title.clone()).size(style::LEAD_SIZE).bold(true).wrap(true);
     let title = div().id("title").w_full().on_click(cx.listener(|v: &mut Main, e: &ClickEvent, cx| {
-        if e.click_count() == 2 {
+        if e.click_count() == 2 && e.standard_click() {
             v.does("rename", cx);
         }
     })).child(title);
@@ -216,6 +235,14 @@ fn head(v: &Main, r: &Recording, cx: &mut Cx<Main>) -> Element {
     }
     all = all.child(row);
     all.into_element()
+}
+
+/// About how high [`head`] is.
+fn head_height(v: &Main, r: &Recording, t: &Transcript, wide: f32) -> f32 {
+    let title = StringView::new(r.title.clone()).size(style::LEAD_SIZE).bold(true).lines_at(wide) as f32 * style::line_row(style::LEAD_SIZE);
+    let facts = StringView::new(facts(v, r, Some(t))).small(true).lines_at(wide) as f32 * style::line_row(style::SMALL_SIZE);
+    let rows = if wide < BUTTONS { 2.0 } else { 1.0 };
+    title + facts + rows * (m::CONTROL_HEIGHT + m::TIGHT) + 2.0 * m::TIGHT
 }
 
 /// A card about something that needs an answer.
@@ -279,7 +306,7 @@ fn nothing_yet(v: &Main, r: &Recording, low: bool, cx: &mut Cx<Main>) -> Element
     }
 }
 
-fn row(t: &Transcript, i: usize, lit: bool, (across, high): (f32, f32), target: &olo_kit::Messenger<Msg>) -> Element {
+fn row(t: &Transcript, i: usize, (lit, picked): (bool, bool), (across, high): (f32, f32), target: &olo_kit::Messenger<Msg>) -> Element {
     let l = &t.lines[i];
     let p = theme::palette();
     let named = names(t, i);
@@ -288,24 +315,37 @@ fn row(t: &Transcript, i: usize, lit: bool, (across, high): (f32, f32), target: 
         let (who, to) = (l.who.clone(), target.clone());
         let called = t.name(&l.who).to_owned();
         let name = StringView::new(called.clone()).bold(true).color(ink(t, &l.who)).height(style::line_row(style::PLAIN_SIZE)).unlabelled();
-        let name = div().id("name").agent("Button", called).agent_value(RENAME).flex_shrink_0().cursor_pointer().child(name).on_click(move |_: &ClickEvent, cx| {
-            // (Not also the line, which would play.)
-            cx.stop_propagation();
-            to.send(Msg::Who(who.clone()));
+        let name = div().id("name").agent("Button", called).agent_value(RENAME).flex_shrink_0().cursor_pointer().child(name).on_click(move |e: &ClickEvent, cx| {
+            if e.standard_click() {
+                // (Not also the line, which would play.)
+                cx.stop_propagation();
+                to.send(Msg::Who(who.clone()));
+            }
         });
         said = said.child(div().w_full().pb(px(UNDER)).flex().flex_row().child(tip::on(name.into_element(), format!("name-{i}"), RENAME)));
     }
     let time = StringView::new(clock(l.from)).small(true).dim(true).beside(style::PLAIN_SIZE).height(if named { style::line_row(style::PLAIN_SIZE) } else { line_height() }).unlabelled();
     // (For agents: as large as its words, because a press in the middle of the
     // whole row can meet the name.)
-    let line = div().w_full().agent("ListItem", spoken(l)).agent_value(clock(l.from)).agent_selected(Some(lit)).agent_clickable(true).child(words(t, i).unlabelled());
-    let (from, target) = (l.from, target.clone());
+    let line = div().w_full().agent("ListItem", spoken(l)).agent_value(format!("{}{}", clock(l.from), if lit { ", playing" } else { "" })).agent_selected(Some(picked)).agent_clickable(true).child(words(t, i).unlabelled());
+    let (from, menu, target) = (l.from, target.clone(), target.clone());
     let mut row = div().id(i).relative().w_full().h(px(high)).pt(px(over(t, i))).flex().flex_row().items_start();
-    if lit {
-        let mark = canvas(move |g, b| style::fill_rect(g, b, style::c(olo_kit::palette::mix(p.document_background, p.hue(Hue::Yellow), 0.25)))).paint_key(1).absolute().inset_0();
+    if lit || picked {
+        let ground = if lit { olo_kit::palette::mix(p.document_background, p.hue(Hue::Yellow), 0.25) } else { style::selection_ground(&p, p.document_background, false) };
+        let mark = canvas(move |g, b| style::fill_rect(g, b, style::c(ground))).paint_key(1 + u64::from(lit)).absolute();
+        let mark = mark.top(px(over(t, i) - ROUND.1)).bottom(px(-ROUND.1)).left(px(-ROUND.0)).right(px(-ROUND.0));
         row = row.child(mark);
     }
-    row.on_click(move |_: &ClickEvent, _| _ = target.send(Msg::PlayFrom(from)))
+    row.on_click(move |e: &ClickEvent, _| {
+        // (The kit calls any button's a click. The right one is the menu's.)
+        match e.click_count() {
+            _ if !e.standard_click() => {}
+            1 => _ = target.send(Msg::Pick(i)),
+            2 => _ = target.send(Msg::PlayFrom(from)),
+            _ => {}
+        }
+    })
+    .on_mouse_down(MouseButton::Right, move |e: &MouseDownEvent, _| _ = menu.send(Msg::Line(i, e.position)))
     .child(div().w(px(TIME)).flex_shrink_0().child(time))
     .child(said.child(line))
     .into_element()
@@ -347,7 +387,11 @@ fn meeting(v: &Main, p: &Planned, cx: &mut Cx<Main>) -> Element {
         let named = say::all_of(&named.iter().map(String::as_str).collect::<Vec<_>>());
         all = all.child(div().mt(px(m::SPACING)).child(heading("Guests"))).child(StringView::new(named).wrap(true));
     }
-    let gets = if guests.is_empty() { "The recording gets this title." } else { "The recording gets this title, and these names to choose from when you say who is who." };
+    let gets = match &guests[..] {
+        [] => "The recording gets this title.".to_owned(),
+        [one] if p.meeting.two => format!("The recording gets this title. When one other person speaks, that is {one}, unless you change it."),
+        _ => "The recording gets this title, and these names to choose from when you say who is who.".into(),
+    };
     all.child(div().mt(px(m::SPACING)).child(StringView::new(gets).small(true).dim(true).wrap(true))).into_element()
 }
 
@@ -371,7 +415,14 @@ pub fn view(v: &mut Main, wide: f32, high: f32, cx: &mut Cx<Main>) -> Element {
         return ground(e.compact(low).into_element());
     };
     let inner = (wide - 2.0 * m::WINDOW_INSET).max(120.0);
-    let mut all = div().w_full().flex().flex_col().gap(px(m::SPACING)).px(px(m::WINDOW_INSET)).pt(px(m::WINDOW_INSET)).pb(px(m::SECTION)).child(head(v, &r, cx));
+    let loaded = v.page.read.id == r.id;
+    let text = v.page.text().cloned().filter(|_| loaded);
+    // The title and the buttons stay in sight while the text scrolls, where
+    // that leaves enough of it to read.
+    let stays = text.as_ref().is_some_and(|t| !t.lines.is_empty() && r.state != State::Recording && head_height(v, &r, t, inner) <= HEAD * high);
+    let top = head(v, &r, cx);
+    let all = div().w_full().flex().flex_col().gap(px(m::SPACING)).px(px(m::WINDOW_INSET)).pb(px(m::SECTION));
+    let (top, mut all) = if stays { (Some(top), all.pt(px(m::SPACING))) } else { (None, all.pt(px(m::WINDOW_INSET)).child(top)) };
     if let Some(live) = v.book.now.live.as_ref().filter(|l| l.id == r.id) {
         for t in live.trouble.iter().filter(|t| !matches!(t, Trouble::Heard(_) | Trouble::Back(_) | Trouble::Chosen)) {
             let (said, more) = say::trouble(t);
@@ -387,8 +438,7 @@ pub fn view(v: &mut Main, wide: f32, high: f32, cx: &mut Cx<Main>) -> Element {
     for c in cards(v, &r, cx) {
         all = all.child(c);
     }
-    let loaded = v.page.read.id == r.id;
-    let Some(t) = v.page.text().cloned().filter(|_| loaded) else {
+    let Some(t) = text else {
         if doing.is_some() || !loaded || r.state == State::Done {
             return ground(all.into_element());
         }
@@ -407,15 +457,20 @@ pub fn view(v: &mut Main, wide: f32, high: f32, cx: &mut Cx<Main>) -> Element {
     let across = inner - SCROLL_BAR;
     v.page.lay(across, cx.scale_factor());
     let (tops, target) = (v.page.tops.clone(), cx.messenger());
-    let lit = v.page.playing.as_ref().and_then(|p| p.line);
+    let (lit, pick) = (v.page.playing.as_ref().and_then(|p| p.line), v.page.pick);
     let make = {
         let tops = tops.clone();
-        move |near: std::ops::Range<usize>| near.map(|i| row(&t, i, lit == Some(i), (across, tops[i + 1] - tops[i]), &target)).collect()
+        move |near: std::ops::Range<usize>| near.map(|i| row(&t, i, (lit == Some(i), pick == Some(i)), (across, tops[i + 1] - tops[i]), &target)).collect()
     };
     let turn = v.page.laid;
-    let rows = olo_kit::sized_rows(tops, make).row_key_by::<Main>(move |_, i| style::key((turn, i, lit == Some(i))));
+    let rows = olo_kit::sized_rows(tops, make).row_key_by::<Main>(move |_, i| style::key((turn, i, lit == Some(i), pick == Some(i))));
     all = all.child(rows);
-    ground(ScrollView::new(&v.page.scroll).border(false).auto_hide(true).background(p.document_background).child(all).into_element())
+    let scrolls = ScrollView::new(&v.page.scroll).border(false).auto_hide(true).background(p.document_background).child(all).into_element();
+    let Some(top) = top else { return ground(scrolls) };
+    let edge = sidebar::edge(&p);
+    let line = canvas(move |g, b| style::fill_rect(g, b, edge)).paint_key(0).w_full().h(px(1.0)).flex_shrink_0();
+    let top = div().w_full().flex_shrink_0().px(px(m::WINDOW_INSET)).pt(px(m::WINDOW_INSET)).pb(px(m::SPACING)).child(top);
+    ground(div().size_full().flex().flex_col().child(top).child(line).child(div().flex_1().min_h_0().w_full().child(scrolls)).into_element())
 }
 
 /// How loud something is, now.

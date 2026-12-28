@@ -49,10 +49,9 @@ pub enum Ask {
     /// Start recording: a call, or people in one room. Without a title it
     /// gets the one in the calendar, and its guests.
     Start {
-        title: String,
         room: bool,
-        #[serde(default)]
-        guests: Vec<String>,
+        #[serde(flatten)]
+        meeting: Meeting,
     },
     Pause(bool),
     Stop,
@@ -64,12 +63,12 @@ pub enum Ask {
     Cancel(String),
     /// There are two transcripts: keep the new one, or the first.
     Choose { id: String, new: bool },
-    /// Another title, and other guests when it was another meeting.
+    /// Another title, and which meeting it was when that is another one.
     Title {
         id: String,
         title: String,
         #[serde(default)]
-        guests: Option<Vec<String>>,
+        meeting: Option<Meeting>,
     },
     Name { id: String, speaker: String, name: String },
     /// The names are right: the transcript may go to the folder.
@@ -483,14 +482,14 @@ impl Service {
     pub fn ask(&self, ask: Ask) -> Answer {
         let done = match ask {
             Ask::Now | Ask::Watch => return Answer::Now(self.now()),
-            Ask::Start { title, room, guests } => self.start(&title, room, None, guests).map(Some),
+            Ask::Start { room, meeting } => self.start(meeting, room, None).map(Some),
             Ask::Pause(on) => self.pause(on).map(|()| None),
             Ask::Stop => self.stop(true).map(Some),
             Ask::Discard => self.stop(false).map(|_| None),
             Ask::Transcribe { id, model, over } => self.transcribe(&id, model.as_deref(), over).map(|()| None),
             Ask::Cancel(id) => self.cancel(&id).map(|()| None),
             Ask::Choose { id, new } => self.choose(&id, new).map(|()| None),
-            Ask::Title { id, title, guests } => self.title(&id, &title, guests).map(|()| None),
+            Ask::Title { id, title, meeting } => self.title(&id, &title, meeting).map(|()| None),
             Ask::Name { id, speaker, name } => self.name(&id, &speaker, &name).map(|()| None),
             Ask::Approve(id) => self.approve(&id).map(|()| None),
             Ask::Delete(id) => self.delete(&id).map(|()| None),
@@ -582,16 +581,17 @@ impl Service {
         }
     }
 
-    fn start(&self, title: &str, room: bool, call: Option<u64>, guests: Vec<String>) -> Result<String, No> {
+    fn start(&self, mut meeting: Meeting, room: bool, call: Option<u64>) -> Result<String, No> {
         let _turns = self.turns();
         let _one = self.0.starting.lock().unwrap();
         if self.going().live.is_some() {
             return Err(No::Recording);
         }
-        let title = title.split_whitespace().collect::<Vec<_>>().join(" ");
+        let title = meeting.title.split_whitespace().collect::<Vec<_>>().join(" ");
         let named = !title.is_empty();
         let title = if named { title } else { UNNAMED.to_owned() };
-        let r = self.0.store.begin(&Zoned::now(), &title, room, guests).map_err(disk)?;
+        meeting.title.clone_from(&title);
+        let r = self.0.store.begin(&Zoned::now(), room, meeting).map_err(disk)?;
         let me = Arc::downgrade(&self.0);
         let recorder = match Recorder::start(&self.0.store.folder(&r.id), &Sources { mic: self.mic(), computer: !room }, move |t| Service::troubled(&me, t)) {
             Ok(recorder) => recorder,
@@ -619,12 +619,12 @@ impl Service {
         let Some(m) = (self.0.with.meeting)(room) else { return };
         let mut title = None;
         let _ = self.edit(id, |r| {
-            if r.guests.is_empty() {
-                r.guests = m.guests;
-            }
             if r.title == UNNAMED {
                 r.title.clone_from(&m.title);
-                title = Some(m.title);
+                title = Some(m.title.clone());
+            }
+            if r.guests.is_empty() && r.meeting.is_empty() {
+                r.is(m);
             }
         });
         self.turn(|g| {
@@ -754,8 +754,7 @@ impl Service {
     }
 
     fn record(&self, call: u64, meeting: Option<Meeting>) {
-        let (title, guests) = meeting.map(|m| (m.title, m.guests)).unwrap_or_default();
-        if let Err(no) = self.start(&title, false, Some(call), guests) {
+        if let Err(no) = self.start(meeting.unwrap_or_default(), false, Some(call)) {
             self.tell(Told::NotStarted(no));
         }
     }
@@ -1017,6 +1016,10 @@ impl Service {
         if let Some(first) = &first {
             carry(first, &mut t);
         }
+        // (In the first one, somebody may have changed that name.)
+        if first.as_ref().is_none_or(|f| f.speakers.iter().all(|s| s.id == ME)) {
+            the_other(&r, None, &mut t);
+        }
         if first.is_some() && !r.grown {
             store.save_second(id, &t).map_err(disk)?;
             r.second = Some(model.id.clone());
@@ -1101,7 +1104,7 @@ impl Service {
         Ok(())
     }
 
-    fn title(&self, id: &str, title: &str, guests: Option<Vec<String>>) -> Result<(), No> {
+    fn title(&self, id: &str, title: &str, meeting: Option<Meeting>) -> Result<(), No> {
         let title = title.split_whitespace().collect::<Vec<_>>().join(" ");
         if title.is_empty() {
             return Ok(());
@@ -1111,17 +1114,20 @@ impl Service {
                 on.title.clone_from(&title);
             }
         });
-        let invited = |r: &mut Recording| r.guests = guests.unwrap_or(std::mem::take(&mut r.guests));
         if self.0.store.transcript(id).is_none() {
             return self.edit(id, |r| {
                 r.title = title;
-                invited(r);
+                meeting.into_iter().for_each(|m| r.is(m));
             });
         }
         self.revise(id, |r, t| {
             (r.title, t.title) = (title.clone(), title);
-            invited(r);
-            t.invited.clone_from(&r.guests);
+            if let Some(m) = meeting {
+                let was = r.other().map(str::to_owned);
+                r.is(m);
+                t.invited.clone_from(&r.guests);
+                the_other(r, was.as_deref(), t);
+            }
         })
     }
 
@@ -1498,6 +1504,20 @@ fn who_is(t: &Transcript, speaker: &str, turns: &[Turn]) -> Option<u32> {
 
 fn numbered(id: &str) -> String {
     if id == ME { "Me".into() } else { format!("Speaker {id}") }
+}
+
+/// In a meeting of two, the one other voice is the one other person. With two
+/// more voices nobody can tell, nor in a room where nobody is "Me". `was`: the
+/// name that it got in this way before. One that somebody gave stays.
+fn the_other(r: &Recording, was: Option<&str>, t: &mut Transcript) {
+    let me = t.speakers.iter().any(|s| s.id == ME);
+    let mut others = t.speakers.iter_mut().filter(|s| s.id != ME);
+    if let (Some(s), None) = (others.next(), others.next())
+        && (me || !r.room)
+        && (s.name == numbered(&s.id) || Some(s.name.as_str()) == was)
+    {
+        s.name = r.other().map_or_else(|| numbered(&s.id), str::to_owned);
+    }
 }
 
 /// Names someone gave in the first transcript, for the second one: whoever
