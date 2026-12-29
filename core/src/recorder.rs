@@ -48,7 +48,7 @@ pub enum Trouble {
     DiskLow(u64),
     /// The disk is full, or writing failed. The recording has ended, with
     /// everything up to here.
-    Ended(String),
+    Ended(Fault),
 }
 
 /// One of the two tracks.
@@ -262,7 +262,7 @@ impl Work {
         self.stands_in(instead);
         let done = self.record();
         if let Err(e) = &done {
-            (self.tell)(Trouble::Ended(e.to_string()));
+            (self.tell)(Trouble::Ended(e.clone()));
         }
         // Closed first: no more sound comes while the files are finished.
         for lane in &mut self.lanes {

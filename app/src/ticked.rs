@@ -17,7 +17,7 @@ fn green(p: &Palette, face: Rgba) -> Rgba {
     readable(p.hue_text(Hue::Green), face, 3.5)
 }
 
-pub fn ticked(id: &'static str, said: SharedString, tip: &'static str, on_click: impl Fn(&ClickEvent, &mut WindowCx) + 'static) -> Element {
+pub fn ticked(id: &'static str, said: SharedString, tip: SharedString, on_click: impl Fn(&ClickEvent, &mut WindowCx) + 'static) -> Element {
     let plain = || style::ui_font(FontWeight::NORMAL);
     let words = f32::from(style::text_width(said.clone(), style::PLAIN_SIZE, plain()));
     let all = TICK + GAP + words;

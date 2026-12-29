@@ -1,0 +1,1141 @@
+# Carbon in zh-Hant: the words that aren't in Olo's own catalog, or mean something else here. The format: app/src/words.rs.
+
+Costs
+費用
+
+Limit for a month in dollars
+每月上限（美元）
+
+Carbon costs
+Carbon 費用
+
+Save as CSV
+儲存為 CSV
+
+Meeting
+會議
+
+Sound Sent
+已傳送的聲音
+
+Deleted recording
+已刪除的錄音
+
+Nothing was sent to a cloud. Models on this computer cost nothing.
+沒有傳送任何內容到雲端。使用這部電腦上的模型不收費。
+
+The file wasn’t saved
+檔案未能儲存
+
+All months
+所有月份
+
+Period
+期間
+
+Save as CSV…
+儲存為 CSV…
+
+nothing sent
+未傳送
+
+of your limit of {}
+，上限為 {}
+
+Ask before a month costs more than $
+每月費用超過此金額前先詢問：US$
+
+Worked out from the price lists of {}, without tax. The provider’s bill is what counts.
+依 {} 的價目表計算，不含稅。以供應商的帳單為準。
+
+Rename Recording
+重新命名錄音
+
+The transcript in your folder gets this title too. Its file keeps its name.
+檔案夾中的逐字稿也會使用這個標題。檔案名稱保持不變。
+
+Looking in your calendar…
+正在查詢您的行事曆…
+
+Every line of {} in this transcript gets this name.
+這份逐字稿中 {} 的每一行都會使用這個名字。
+
+Who Is This?
+這是誰？
+
+Names and Terms
+姓名和術語
+
+One on each line: people, products, words that are often misheard. Models that can use them write these correctly more often. A cloud model gets this list with the sound.
+每行一個：人名、產品名稱、常被聽錯的詞。能使用它們的模型會更常寫對。雲端模型會隨聲音一起收到這份清單。
+
+Names and terms
+姓名和術語
+
+not measured
+未測量
+
+{} of 5: about {} wrong words in 100 for {}. {}.
+{} / 5：每 100 個詞約錯 {} 個（{}）。{}。
+
+Not measured for {}.
+未測量：{}。
+
+Quality of {}
+{} 的品質
+
+{} for an hour  ·  sound goes to {}
+每小時 {}  ·  聲音傳送到：{}
+
+{}  ·  up to {} of memory
+{}  ·  最多佔用 {} 記憶體
+
+90 min in {}  ·  {}
+90 分鐘的聲音需 {}  ·  {}
+
+up to {}
+最多 {}
+
+May train on your sound.
+可能會用您的聲音進行訓練。
+
+It trains on your sound unless you switch that off in your account there. Carbon can’t do that for you, and can’t see whether you did. Set Up says where the switch is.
+它會用您的聲音進行訓練，除非您在自己的帳號中關閉此選項。Carbon 無法代您關閉，也無法得知您是否已關閉。「設定」中說明了開關的位置。
+
+Measuring how fast it is on this computer…
+正在測量它在這部電腦上的速度…
+
+Until you choose, the dots under Quality are for {}. Point at them for the figures.
+在您選擇之前，「品質」下的圓點是針對：{}。指向圓點可查看數字。
+
+The dots under Quality are for these languages. Point at them for the figures.
+「品質」下的圓點是針對這些語言。指向圓點可查看數字。
+
+In your meetings:
+您會議中使用的語言：
+
+Languages
+語言
+
+Prices of {}, for both sides of a call. None trains on your sound unless it says so.
+{} 的價格，依通話雙方的聲音計算。除非另有說明，否則都不會用您的聲音進行訓練。
+
+These work without a network, on the processor. The sound stays here.
+這些模型不需要網路，在處理器上執行。聲音留在這裡。
+
+{} for {} of sound, of a limit of {}
+{1} 的聲音花費 {0}，上限為 {2}
+
+{} for {} of sound
+{1} 的聲音花費 {0}
+
+Costs…
+費用…
+
+This Month
+本月
+
+{} here could not be transcribed.
+此處有 {} 無法轉錄。
+
+free [price]
+免費
+
+free, {}
+免費，{}
+
+not downloaded
+未下載
+
+Models…
+模型…
+
+in a room
+在房間裡
+
+sound deleted
+聲音已刪除
+
+sound kept until {}
+聲音保留到 {}
+
+sound kept until it is transcribed
+聲音保留到轉錄完成
+
+sound kept
+聲音已保留
+
+Not while you record: it would be in the new recording too
+錄音時不能播放：聲音也會錄進新的錄音
+
+Transcribe Again
+重新轉錄
+
+Copy the whole transcript
+拷貝整份逐字稿
+
+The names are right: put the transcript in the folder
+姓名正確：將逐字稿放入檔案夾
+
+Keep {}
+保留 {}
+
+One by {} and a new one by {}. You see the new one. The other is deleted when you choose.
+一份由 {} 轉錄，新的一份由 {} 轉錄。您看到的是新的一份。選擇後，另一份會被刪除。
+
+One by {} and a new one by {}. You see the first one. The other is deleted when you choose.
+一份由 {} 轉錄，新的一份由 {} 轉錄。您看到的是第一份。選擇後，另一份會被刪除。
+
+There are two transcripts
+有兩份逐字稿
+
+With {}
+使用 {}
+
+The sound was deleted before it was transcribed.
+聲音在轉錄之前已被刪除。
+
+Choose what writes the transcript: a model on this computer, or one in the cloud.
+選擇用什麼來寫逐字稿：這部電腦上的模型，或雲端的模型。
+
+{} does it for about {}.
+{} 可以完成，費用約為 {}。
+
+{} does it here, in about {}.
+{} 可以在這裡完成，約需 {}。
+
+{} does it on this computer.
+{} 可以在這部電腦上完成。
+
+playing
+正在播放
+
+going on now
+正在進行
+
+Something is being recorded already
+已經在錄音
+
+{} more [guests]
+另外 {} 人
+
+The recording gets this title.
+錄音會使用這個標題。
+
+The recording gets this title. When one other person speaks, that is {}, unless you change it.
+錄音會使用這個標題。如果只有一位其他人說話，那就是 {}，除非您更改。
+
+The recording gets this title, and these names to choose from when you say who is who.
+錄音會使用這個標題；當您指明誰是誰時，可以從這些名字中選擇。
+
+Carbon records your microphone and what the computer plays, and writes down who said what. Nothing is sent anywhere unless you choose a cloud model.
+Carbon 會錄下您的麥克風和電腦播放的聲音，並寫下誰說了什麼。除非您選擇雲端模型，否則不會傳送內容到任何地方。
+
+No recordings yet
+還沒有錄音
+
+Record a Call
+錄製通話
+
+No recording chosen
+未選擇錄音
+
+Choose one from the list to read what was said.
+從列表中選擇一個，即可閱讀所說的內容。
+
+The transcript is made after you stop. Everything that is heard is on the disk already.
+停止後會產生逐字稿。聽到的一切都已儲存在磁碟上。
+
+Nobody says anything in this recording.
+這段錄音中沒有人說話。
+
+{} paused
+{} 已暫停
+
+Me
+我
+
+Speaker {}
+說話者 {}
+
+less than {}
+不到 {}
+
+${}
+US${}
+
+{} GB
+{} GB
+
+Waiting for the one before it
+正在等待前一個完成
+
+Getting what the model needs: {} of {}
+正在取得模型所需的內容：{} / {}
+
+Listening for who speaks when: track {} of {}
+正在聽誰在何時說話：音軌 {} / {}
+
+Listening for who speaks when
+正在聽誰在何時說話
+
+Writing down what was said: {} of {}
+正在寫下所說的內容：{} / {}
+
+The provider can’t be reached. Carbon tries again by itself when you’re online.
+無法連線到供應商。您連上網路後，Carbon 會自動重試。
+
+The provider is too busy at the moment. Carbon tries again by itself.
+供應商目前過於忙碌。Carbon 會自動重試。
+
+There is no Google Cloud sign-in on this computer. Run “{}” in Terminal, then try again.
+這部電腦上沒有登入 Google Cloud。請在「終端機」中執行「{}」，然後重試。
+
+Your Google Cloud sign-in has ended. Run “{}” in Terminal, then try again.
+您的 Google Cloud 登入已過期。請在「終端機」中執行「{}」，然後重試。
+
+Carbon can’t use this kind of Google Cloud sign-in ({}). Run “{}” in Terminal to sign in as yourself.
+Carbon 無法使用這種 Google Cloud 登入方式（{}）。請在「終端機」中執行「{}」，以您本人的身分登入。
+
+Google Cloud refused. Your account may not use this project, or the project has no Vertex AI. It said: {}
+Google Cloud 拒絕了要求。您的帳號可能無權使用這個專案，或者專案沒有啟用 Vertex AI。它的回覆是：{}
+
+The provider refused: {}
+供應商拒絕了要求：{}
+
+Carbon has no key for {}. Fill it in under Models, with Set Up.
+Carbon 沒有 {} 的金鑰。請在「模型」中透過「設定」填寫。
+
+{} doesn’t accept the key. Fill in another one under Models.
+{} 不接受這個金鑰。請在「模型」中填寫另一個。
+
+Your credit at {} is used up. Add some in your account there, then try again.
+您在 {} 的餘額已用完。請在您的帳號中加值，然後重試。
+
+{} couldn’t do it: {}
+{} 未能完成：{}
+
+Carbon can’t use the login keyring, where it keeps keys: {}.
+Carbon 無法使用存放金鑰的登入鑰匙圈：{}。
+
+The model can’t be used: {}.
+無法使用該模型：{}。
+
+The model on this computer failed: {}.
+這部電腦上的模型發生錯誤：{}。
+
+The sound can’t be used: {}.
+無法使用該聲音：{}。
+
+Carbon can’t write to the disk: {}.
+Carbon 無法寫入磁碟：{}。
+
+This would pass your limit for this month.
+這會超出您本月的上限。
+
+It was stopped.
+已停止。
+
+Something is being recorded already.
+已經在錄音。
+
+Nothing is being recorded.
+沒有正在進行的錄音。
+
+That recording isn’t there any more.
+該錄音已不存在。
+
+The sound of this recording was deleted, so it can’t be transcribed again.
+這段錄音的聲音已被刪除，因此無法重新轉錄。
+
+No model is chosen yet.
+尚未選擇模型。
+
+Google needs a project. Fill it in under Models, with Set Up.
+Google 需要一個專案。請在「模型」中透過「設定」填寫。
+
+{} needs the name of your Speech resource. Fill it in under Models, with Set Up.
+{} 需要您的 Speech 資源名稱。請在「模型」中透過「設定」填寫。
+
+That model is being used right now.
+該模型正在使用中。
+
+This costs at most {}. You have spent {} this month, and your limit is {}.
+這最多花費 {}。您本月已花費 {}，上限為 {}。
+
+Your microphone is silent
+您的麥克風沒有聲音
+
+Carbon hears nothing at all from it. It may be switched off, or another microphone is in use.
+Carbon 完全聽不到它的聲音。它可能已關閉，或者正在使用另一個麥克風。
+
+The call is silent
+通話沒有聲音
+
+The computer hasn’t played anything since the recording began.
+自錄音開始以來，電腦沒有播放任何聲音。
+
+The microphone is gone
+麥克風中斷了
+
+Carbon goes on with the call, and with the microphone as soon as it is back.
+Carbon 會繼續錄製通話，並在麥克風恢復後立即繼續錄製麥克風。
+
+The sound of the call is gone
+通話的聲音中斷了
+
+Carbon goes on with your microphone, and with the call as soon as it can.
+Carbon 會繼續錄製您的麥克風，並在可行時立即繼續錄製通話。
+
+The microphone you chose isn’t connected
+您選擇的麥克風未連接
+
+Carbon records the one that Olo uses, until yours is back.
+在您的麥克風恢復之前，Carbon 會錄製 Olo 使用的麥克風。
+
+The disk is almost full
+磁碟空間快用完了
+
+{} MB is free. The recording ends when nothing is left.
+剩餘 {} MB。空間用完時錄音會結束。
+
+Recording again
+已恢復錄音
+
+The recording ended
+錄音已結束
+
+{} Everything until then was kept.
+{}在此之前的內容都已保留。
+
+Carbon still records “{}”.
+Carbon 仍在錄製「{}」。
+
+A call in {}
+{} 中的通話
+
+“{}” has started
+「{}」已開始
+
+“{}” goes on
+「{}」仍在繼續
+
+Go on in the same recording?
+在同一段錄音中繼續嗎？
+
+Go on in “{}”, which ended just now?
+在剛剛結束的「{}」中繼續嗎？
+
+Go On
+繼續
+
+New Recording
+新錄音
+
+The call is over
+通話已結束
+
+Keep Recording
+繼續錄音
+
+Is the call over?
+通話結束了嗎？
+
+Stop Recording
+停止錄音
+
+Is this another meeting?
+這是另一場會議嗎？
+
+Same Meeting
+同一場會議
+
+A recording was cut off
+一段錄音被中斷
+
+The computer, or Carbon itself, stopped during “{}”. What was recorded until then is kept.
+在錄製「{}」期間，電腦或 Carbon 本身停止了。在此之前錄下的內容已保留。
+
+“{}” is recorded
+「{}」已錄製
+
+Choose a Model
+選擇模型
+
+“{}” would pass your limit
+「{}」會超出您的上限
+
+Transcribe Anyway
+仍然轉錄
+
+The call isn’t recorded
+通話未被錄製
+
+{} of it could not be transcribed. The places are marked.
+其中 {} 無法轉錄。相應位置已標出。
+
+The transcript is ready.
+逐字稿已完成。
+
+“{}” isn’t transcribed yet
+「{}」尚未轉錄
+
+“{}” isn’t in the folder
+「{}」不在檔案夾中
+
+Set Up {}
+設定 {}
+
+name or endpoint
+名稱或端點
+
+Kept. Type another to replace it
+已儲存。輸入另一個即可取代
+
+Key [of a provider]
+金鑰
+
+That isn’t the name of a resource on Azure, or its endpoint.
+這不是 Azure 資源的名稱，也不是它的端點。
+
+That can’t be a key. A key is one word of at least 8 letters and digits.
+這不可能是金鑰。金鑰是一個至少有 8 個字母和數字的詞。
+
+No resource answers to that name. Is it spelled as in the Azure portal, and are you online?
+沒有資源回應該名稱。拼寫與 Azure 入口網站中的一致嗎？您連上網路了嗎？
+
+{} can’t be reached. Are you online?
+無法連線到 {}。您連上網路了嗎？
+
+{} is too busy at the moment. Try again in a minute.
+{} 目前過於忙碌。請一分鐘後重試。
+
+{} doesn’t accept the key.
+{} 不接受這個金鑰。
+
+The project that pays, and that your sound is sent to. You sign in with “{}” in Terminal. Carbon keeps no password.
+付費的專案，您的聲音也會傳送到那裡。您在「終端機」中用「{}」登入。Carbon 不儲存密碼。
+
+Its name or its endpoint, as the Azure portal shows them.
+它的名稱或端點，與 Azure 入口網站中顯示的一致。
+
+Carbon asks whether the key works before it keeps it, in your login keyring. No sound is sent for that.
+Carbon 會先詢問金鑰是否有效，然後才將它儲存到您的登入鑰匙圈。此過程不會傳送聲音。
+
+Get a key from {}
+從 {} 取得金鑰
+
+Paused: {}, {}
+已暫停：{}，{}
+
+Recording {}
+正在錄製 {}
+
+Recording {}, {}
+正在錄製 {}，{}
+
+Don’t Keep This One
+不保留這段錄音
+
+Delete the Recording
+刪除錄音
+
+Carbon {} is installed. Close Carbon and open it again.
+Carbon {} 已安裝。請關閉 Carbon，然後重新打開。
+
+Carbon {} is ready. It is installed when the recording is over.
+Carbon {} 已準備好。錄音結束後安裝。
+
+Carbon {} is ready. It is installed when the transcript is written.
+Carbon {} 已準備好。逐字稿寫完後安裝。
+
+Carbon {} is ready. It is installed when the model is downloaded.
+Carbon {} 已準備好。模型下載完成後安裝。
+
+Carbon {} is ready. It is installed when your voice is learnt.
+Carbon {} 已準備好。學會您的聲音後安裝。
+
+Carbon {} is ready. It is installed when you close the form.
+Carbon {} 已準備好。您關閉表單後安裝。
+
+Your Voice
+您的聲音
+
+Carbon heard too little of you
+Carbon 聽到您說話太少
+
+It needs at least 12 seconds of you talking. Sit closer to the microphone, or use a call in which you say more.
+需要您至少說 12 秒的話。請坐得離麥克風近一些，或使用您說話更多的通話。
+
+Carbon heard more than one voice
+Carbon 聽到了不只一個聲音
+
+It can’t be certain which one is yours. Try it where nobody else talks, or use another call.
+它無法確定哪個是您的聲音。請在沒有其他人說話的地方再試，或使用另一段通話。
+
+The model couldn’t be downloaded
+無法下載模型
+
+It is 27 MB, and is needed once. Try again when you’re online.
+大小為 27 MB，只需下載一次。請在連上網路時重試。
+
+Your voice wasn’t learnt
+未能學會您的聲音
+
+The model that knows voices comes first
+首先需要能辨識聲音的模型
+
+Once. After that, this works without a network.
+只需一次。之後不需要網路即可使用。
+
+Carbon is listening
+Carbon 正在聽
+
+Read this aloud, as you would say it in a meeting. Or talk about something else.
+請像在會議中說話那樣大聲朗讀這段文字。或者說些別的。
+
+{} of {} seconds
+{} / {} 秒
+
+Carbon learns your voice
+Carbon 正在學習您的聲音
+
+You talked for it, {}.
+您為此說了話，{}。
+
+From your side of “{}”, {}.
+來自「{}」中您這一方，{}。
+
+Carbon knows your voice
+Carbon 認得您的聲音
+
+Carbon doesn’t know your voice
+Carbon 不認得您的聲音
+
+In a room, everybody shares one microphone. When Carbon knows your voice, what you say there is written down as “Me”.
+在房間裡，大家共用一個麥克風。Carbon 認得您的聲音後，您在那裡說的話會記為「我」。
+
+Forget It
+忘記
+
+Carbon deletes what it knows of your voice
+Carbon 會刪除它對您聲音的了解
+
+Learn from a Call
+從通話中學習
+
+Your side of “{}”, {}
+「{}」中您這一方，{}
+
+Talk for 30 Seconds
+說話 30 秒
+
+Not while you record
+錄音時無法使用
+
+Carbon keeps 256 numbers that describe your voice, on this computer. It doesn’t keep the sound, and it remembers nobody else’s voice.
+Carbon 在這部電腦上儲存 256 個描述您聲音的數字。它不儲存聲音，也不會記住其他任何人的聲音。
+
+Records meetings, and writes down who said what.
+錄製會議，並寫下誰說了什麼。
+
+This would pass your limit
+這會超出您的上限
+
+Choose a model first
+請先選擇模型
+
+That didn’t work
+未能成功
+
+Recording
+錄音
+
+Don’t Keep This One…
+不保留這段錄音…
+
+Copy Transcript
+拷貝逐字稿
+
+Play from Here
+從這裡播放
+
+Copy Line
+拷貝這一行
+
+Change Name…
+更改名字…
+
+Stop, and keep nothing?
+停止並且什麼都不保留？
+
+Everything recorded of “{}” is deleted.
+「{}」錄下的所有內容都會被刪除。
+
+Don’t Keep It
+不保留
+
+“{}” is deleted, with its sound and its transcript. The file in your folder stays.
+「{}」及其聲音和逐字稿會被刪除。您檔案夾中的檔案會保留。
+
+“{}” is deleted, with its sound and its transcript.
+「{}」及其聲音和逐字稿會被刪除。
+
+Delete this recording?
+刪除這段錄音？
+
+Folder for Transcripts
+逐字稿檔案夾
+
+Olo takes the sound of your speakers out of the microphone it uses, and not out of “{}”. In a call without headphones, what the others say could be written down as yours.
+Olo 會從它使用的麥克風中去除揚聲器的聲音，但不會從「{}」中去除。在不戴耳機的通話中，其他人說的話可能會被記為您說的。
+
+Wear headphones
+請戴上耳機
+
+Keep Sound
+保留聲音
+
+Put Transcripts in the Folder
+將逐字稿放入檔案夾
+
+When They Are Ready
+準備好時
+
+After I Say They Are Done
+在我標記完成之後
+
+Choose Folder…
+選擇檔案夾…
+
+Names and Terms…
+姓名和術語…
+
+Your Voice…
+您的聲音…
+
+Ask to Record Calls
+詢問是否錄製通話
+
+The One Olo Uses
+Olo 使用的麥克風
+
+not connected
+未連接
+
+Record in a Room
+在房間裡錄音
+
+Transcript
+逐字稿
+
+Recordings
+錄音
+
+{} of {} this month
+本月 {} / {}
+
+{} this month
+本月 {}
+
+transcribing
+正在轉錄
+
+transcribing {}%
+正在轉錄 {}%
+
+needs attention
+需要處理
+
+two transcripts
+兩份逐字稿
+
+no transcript
+無逐字稿
+
+Carbon can recognise you in the next room by itself. It keeps 256 numbers that describe your voice, on this computer, and no sound.
+下次在房間裡錄音時，Carbon 可以自動認出您。它在這部電腦上儲存 256 個描述您聲音的數字，不儲存聲音。
+
+Remember your voice?
+記住您的聲音？
+
+Remember It
+記住
+
+It can’t be played
+無法播放
+
+Go on in “{}”, which ended a minute ago?
+在一分鐘前結束的「{}」中繼續嗎？
+
+it was deleted
+它已被刪除
+
+nothing comes from the microphone
+麥克風沒有傳來任何聲音
+
+Carbon can't run it
+Carbon 無法執行它
+
+it wrote nothing on this computer
+它在這部電腦上什麼都沒寫出來
+
+the recorder crashed
+錄音程式當機了
+
+the download is damaged. Try it again
+下載的檔案已損壞。請重試
+
+its sound isn't there any more
+它的聲音已不存在
+
+Carbon’s service doesn’t answer
+Carbon 的服務沒有回應
+
+Arabic
+阿拉伯文
+
+Bulgarian
+保加利亞文
+
+Bengali
+孟加拉文
+
+Greek
+希臘文
+
+English
+英文
+
+Estonian
+愛沙尼亞文
+
+Hindi
+印地文
+
+Croatian
+克羅埃西亞文
+
+Hungarian
+匈牙利文
+
+Indonesian
+印尼文
+
+Korean
+韓文
+
+Lithuanian
+立陶宛文
+
+Latvian
+拉脫維亞文
+
+Marathi
+馬拉地文
+
+Maltese
+馬爾他文
+
+Romanian
+羅馬尼亞文
+
+Slovak
+斯洛伐克文
+
+Slovenian
+斯洛維尼亞文
+
+Tamil
+坦米爾文
+
+Telugu
+泰盧固文
+
+Thai
+泰文
+
+Turkish
+土耳其文
+
+Ukrainian
+烏克蘭文
+
+Vietnamese
+越南文
+
+Chinese
+中文
+
+Needs a Google Cloud project of your own
+需要您自己的 Google Cloud 專案
+
+Google, FLEURS test, December 2026
+Google，FLEURS 測試，2026 年 12 月
+
+EU
+歐盟
+
+Microsoft calls it a preview, and its price may go up
+微軟稱其為預覽版，價格可能上漲
+
+FLEURS test by Techsy, December 2026, with only 12 sentences for each language
+Techsy 的 FLEURS 測試，2026 年 12 月，每種語言只有 12 個句子
+
+Your region
+您的區域
+
+Costs a little more when you have a list of names
+如果您有姓名清單，費用會稍高
+
+FLEURS test by AssemblyAI, November 2026, of the version for live sound; English by Techsy, of the version before
+AssemblyAI 的 FLEURS 測試，2026 年 11 月，針對即時聲音版本；英文由 Techsy 測試，針對之前的版本
+
+US
+美國
+
+Takes about the first 40 of your names, and costs a little more then
+使用您清單中大約前 40 個姓名，此時費用會稍高
+
+FLEURS test by AssemblyAI, November 2026, for live sound; English by Techsy
+AssemblyAI 的 FLEURS 測試，2026 年 11 月，針對即時聲音；英文由 Techsy 測試
+
+The best on this computer
+這部電腦上最好的模型
+
+transcribe.cpp, FLEURS test, December 2026
+transcribe.cpp，FLEURS 測試，2026 年 12 月
+
+Small and fast
+小而快
+
+Takes your list of names
+使用您的姓名清單
+
+Your calendar has no meeting around that time.
+您的行事曆在那個時間前後沒有會議。
+
+Or the meeting it was:
+或者當時的會議：
+
+Quality
+品質
+
+An hour costs
+每小時費用
+
+Sound goes to
+聲音傳送到
+
+90 min takes
+90 分鐘需時
+
+In the cloud
+在雲端
+
+Change this name
+更改這個名字
+
+Show the First
+顯示第一份
+
+Show the New One
+顯示新的一份
+
+It wasn’t transcribed again
+未能重新轉錄
+
+It isn’t in the folder
+它不在檔案夾中
+
+No transcript
+沒有逐字稿
+
+Recorded, and not transcribed yet
+已錄音，尚未轉錄
+
+Choose a Model…
+選擇模型…
+
+It isn’t transcribed yet
+尚未轉錄
+
+Not transcribed yet
+尚未轉錄
+
+Transcribe
+轉錄
+
+Record This Call
+錄製這次通話
+
+Record This in a Room
+在房間裡錄製這場會議
+
+Room
+房間
+
+You [level]
+您
+
+Your microphone
+您的麥克風
+
+Call [level]
+通話
+
+What the computer plays
+電腦播放的聲音
+
+Google doesn’t train on your sound. A copy may stay in its cache for up to 24 hours, unless you switch that off for your project.
+Google 不會用您的聲音進行訓練。副本最多可能在快取中保留 24 小時，除非您為專案關閉此功能。
+
+Microsoft doesn’t train on your sound, and keeps nothing after it has answered. It stays in the region of your resource.
+微軟不會用您的聲音進行訓練，回覆後也不保留任何內容。聲音留在您資源所在的區域。
+
+Carbon uses AssemblyAI’s servers in the EU, where nothing is used for training. It deletes your sound there as soon as it has the words.
+Carbon 使用 AssemblyAI 位於歐盟的伺服器，那裡的內容不會用於訓練。它一拿到文字，就會刪除那裡的聲音。
+
+Deepgram trains on sound unless it is told not to. Carbon tells it with every request, and then it keeps nothing after it has answered.
+除非被告知不要這樣做，否則 Deepgram 會用聲音進行訓練。Carbon 在每次要求時都會告知，這樣 Deepgram 在回覆後就不會保留任何內容。
+
+ElevenLabs trains on your sound unless you switch that off in your account. Carbon can’t do that for you, and can’t see whether you did. On their site, choose Terms and Privacy under your profile, then Data Use, and switch off “Improve the models for everyone”.
+除非您在帳號中關閉此選項，否則 ElevenLabs 會用您的聲音進行訓練。Carbon 無法代您關閉，也無法得知您是否已關閉。請在他們的網站上，在您的個人檔案下選擇「Terms and Privacy」，再選擇「Data Use」，然後關閉「Improve the models for everyone」。
+
+Record it? Carbon doesn’t tell the others. That’s up to you.
+要錄音嗎？Carbon 不會告訴其他人。這由您決定。
+
+Record it?
+要錄音嗎？
+
+Speech resource
+Speech 資源
+
+Speech resource:
+Speech 資源：
+
+Key:
+金鑰：
+
+This takes a moment.
+這需要一點時間。
+
+It begins when the transcript that is being made is ready.
+正在產生的逐字稿完成後就會開始。
+
+Transcribe Again With
+重新轉錄所用模型
+
+Transcribe With
+轉錄所用模型
+
+Until It Is Transcribed
+直到轉錄完成
+
+For 1 Day
+1 天
+
+For 2 Days
+2 天
+
+For a Week
+一週
+
+For 30 Days
+30 天
+
+Stop Playing
+停止播放
+
+Recording [now]
+正在錄音
+
+{} of sound from {n} meetings
+other: {n} 場會議的聲音，共 {}
+
+Go on in “{}”, which ended {n} minutes ago?
+other: 在 {n} 分鐘前結束的「{}」中繼續嗎？
+
+The recording stops in {n} seconds.
+other: 錄音將在 {n} 秒後停止。
+
+{}, {}
+{}，{}
+
+Guests
+受邀者
+
+{} refused: {}
+{} 拒絕了：{}
+
+Asking {}…
+正在詢問 {}…
+
+Does your Olo include release {}?
+您的 Olo 包含 {} 版本嗎？
+
+Carbon {} is made for it. Carbon can’t tell, because your Olo was built from source. Without that release, Carbon may not work properly.
+Carbon {} 適用於該版本。您的 Olo 是從原始碼建置的，因此 Carbon 無法判斷。如果不包含該版本，Carbon 可能無法正常運作。
+
+Carbon {} is available.
+Carbon {} 可供使用。
+
+You have the newest Carbon for your Olo ({}).
+您的 Carbon 已是適用於您的 Olo 的最新版本（{}）。
+
+There is no Carbon for Olo {} yet. The one you have was made for Olo {}.
+還沒有適用於 Olo {} 的 Carbon。您現有的版本適用於 Olo {}。
+
+Carbon couldn’t look for a new version: {}.
+Carbon 無法檢查新版本：{}。
+
+GitHub couldn’t be reached
+無法連線至 GitHub
+
+the download was damaged
+下載的檔案已損毀
+
+the archive doesn’t hold what it should
+封存檔中缺少應有的內容
+
+the new version didn’t start on this computer
+新版本無法在這部電腦上啟動
+
+the disk is full
+磁碟已滿
+
+it couldn’t write to {}
+無法寫入 {}
+
+Asking GitHub…
+正在詢問 GitHub…
+
+Getting Carbon {}… {}%
+正在下載 Carbon {}… {}%
+
+Installing Carbon {}…
+正在安裝 Carbon {}…
+
+Carbon {} couldn’t be installed: {}. Nothing was changed.
+無法安裝 Carbon {}：{}。沒有任何變更。
+
+Check for Updates Automatically
+自動檢查更新
+
+What’s New
+新功能
+
+Always
+一律
+
+{} min
+{} 分鐘
+
+{} h
+{} 小時
+
+{} s
+{} 秒
+
+Download [size]
+下載

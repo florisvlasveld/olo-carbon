@@ -225,7 +225,7 @@ pub enum Told {
     /// About the recording that is going on.
     Trouble(Trouble),
     /// The recording ended by itself.
-    Ended { id: String, why: String },
+    Ended { id: String, why: Fault },
     /// The computer stopped in the middle of this one. What was recorded
     /// until then is there.
     Found { id: String },

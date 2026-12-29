@@ -181,6 +181,11 @@ it is complete:
 - The same name with `.json`: every word with its time, speaker and track, for
   other programs.
 
+"Me", "Speaker 2" and "Date" are English in these files whatever the language of the
+windows is, and so they are in a copied transcript: other programs look for them. A window
+translates them as it shows them (`say::person`), and a name that somebody types there is
+kept as the English one if it is one of these.
+
 **When you name a speaker after another program has read the file**, the file changes
 and that program may not look again. So a setting decides when the file appears: as
 soon as it is transcribed (the default), or after you press "Done".
@@ -205,10 +210,12 @@ checks and installs for all five.
 2. **Choose.** A release is named after the Olo it was built for, with a number:
    `v2026.12.25-3`. Only those for the Olo you run count, and of those the highest
    number. Olo's installer writes down which release it installed. An Olo built from
-   source has no such note, and then it is the Olo that this Carbon was built for. The
-   line then also says, once for each version, that there is a Carbon for a newer Olo. It
-   has OK and What's New, and no Install. A Carbon built from source doesn't look, and has
-   none of this in its menu.
+   source has a note of the folder it was built in, and `git` says there which release
+   was in it at that time. When that doesn't tell either, because the folder is gone for
+   example, it is the Olo that this Carbon was built for. When there is nothing newer for
+   that one but there is a Carbon for a newer Olo, Carbon offers it, and Install first asks
+   whether your Olo includes that release. A Carbon built from source doesn't look, and
+   has none of this in its menu.
 3. **Tell.** A line at the foot of the window: "Carbon 2026.12.25-6 is available.", with
    Later, which hides the line until the next day, What's New, which opens the release's
    page, and Install. There is no notification.

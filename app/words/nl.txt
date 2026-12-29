@@ -1,0 +1,1144 @@
+# Carbon in nl: the words that aren't in Olo's own catalog, or mean something else here. The format: app/src/words.rs.
+
+Costs
+Kosten
+
+Limit for a month in dollars
+Limiet voor een maand in dollars
+
+Carbon costs
+Kosten van Carbon
+
+Save as CSV
+Opslaan als csv
+
+Meeting
+Vergadering
+
+Sound Sent
+Verstuurd geluid
+
+Deleted recording
+Verwijderde opname
+
+Nothing was sent to a cloud. Models on this computer cost nothing.
+Er is niets naar een cloud gestuurd. Modellen op deze computer kosten niets.
+
+The file wasn’t saved
+Het bestand is niet opgeslagen
+
+All months
+Alle maanden
+
+Period
+Periode
+
+Save as CSV…
+Opslaan als csv…
+
+nothing sent
+niets verstuurd
+
+of your limit of {}
+van uw limiet van {}
+
+Ask before a month costs more than $
+Vragen voordat een maand meer kost dan $
+
+Worked out from the price lists of {}, without tax. The provider’s bill is what counts.
+Berekend met de prijslijsten van {}, zonder btw. De rekening van de aanbieder is wat telt.
+
+Rename Recording
+Naam van opname wijzigen
+
+The transcript in your folder gets this title too. Its file keeps its name.
+Het transcript in uw map krijgt deze titel ook. Het bestand houdt zijn naam.
+
+Looking in your calendar…
+Zoeken in uw agenda…
+
+Every line of {} in this transcript gets this name.
+Elke regel van {} in dit transcript krijgt deze naam.
+
+Who Is This?
+Wie is dit?
+
+Names and Terms
+Namen en termen
+
+One on each line: people, products, words that are often misheard. Models that can use them write these correctly more often. A cloud model gets this list with the sound.
+Eén per regel: mensen, producten, woorden die vaak verkeerd worden verstaan. Modellen die ze kunnen gebruiken, schrijven ze vaker goed. Een cloudmodel krijgt deze lijst samen met het geluid.
+
+Names and terms
+Namen en termen
+
+not measured
+niet gemeten
+
+{} of 5: about {} wrong words in 100 for {}. {}.
+{} van 5: ongeveer {} foute woorden op de 100 ({}). {}.
+
+Not measured for {}.
+Niet gemeten voor {}.
+
+Quality of {}
+Kwaliteit van {}
+
+{} for an hour  ·  sound goes to {}
+{} voor een uur  ·  geluid gaat naar: {}
+
+{}  ·  up to {} of memory
+{}  ·  tot {} geheugen
+
+90 min in {}  ·  {}
+90 min in {}  ·  {}
+
+up to {}
+tot {}
+
+May train on your sound.
+Traint misschien op uw geluid.
+
+It trains on your sound unless you switch that off in your account there. Carbon can’t do that for you, and can’t see whether you did. Set Up says where the switch is.
+Het traint op uw geluid, tenzij u dat uitzet in uw account daar. Carbon kan dat niet voor u doen en kan niet zien of u het hebt gedaan. In het venster Instellen staat waar de schakelaar is.
+
+Measuring how fast it is on this computer…
+Meten hoe snel het is op deze computer…
+
+Until you choose, the dots under Quality are for {}. Point at them for the figures.
+Zolang u niets kiest, zijn de stippen onder Kwaliteit voor {}. Wijs ze aan voor de cijfers.
+
+The dots under Quality are for these languages. Point at them for the figures.
+De stippen onder Kwaliteit zijn voor deze talen. Wijs ze aan voor de cijfers.
+
+In your meetings:
+In uw vergaderingen:
+
+Languages
+Talen
+
+Prices of {}, for both sides of a call. None trains on your sound unless it says so.
+Prijzen van {}, voor beide kanten van een gesprek. Geen ervan traint op uw geluid, tenzij het erbij staat.
+
+These work without a network, on the processor. The sound stays here.
+Deze werken zonder netwerk, op de processor. Het geluid blijft hier.
+
+{} for {} of sound, of a limit of {}
+{} voor {} geluid, van een limiet van {}
+
+{} for {} of sound
+{} voor {} geluid
+
+Costs…
+Kosten…
+
+This Month
+Deze maand
+
+{} here could not be transcribed.
+{} is hier niet te transcriberen.
+
+free [price]
+gratis
+
+free, {}
+gratis, {}
+
+not downloaded
+niet gedownload
+
+Models…
+Modellen…
+
+in a room
+in een ruimte
+
+sound deleted
+geluid verwijderd
+
+sound kept until {}
+geluid bewaard tot {}
+
+sound kept until it is transcribed
+geluid bewaard tot het is getranscribeerd
+
+sound kept
+geluid bewaard
+
+Not while you record: it would be in the new recording too
+Niet terwijl u opneemt: het zou ook in de nieuwe opname komen
+
+Transcribe Again
+Opnieuw transcriberen
+
+Copy the whole transcript
+Het hele transcript kopiëren
+
+The names are right: put the transcript in the folder
+De namen kloppen: zet het transcript in de map
+
+Keep {}
+{} houden
+
+One by {} and a new one by {}. You see the new one. The other is deleted when you choose.
+Eén van {} en een nieuwe van {}. U ziet de nieuwe. De andere wordt verwijderd als u kiest.
+
+One by {} and a new one by {}. You see the first one. The other is deleted when you choose.
+Eén van {} en een nieuwe van {}. U ziet de eerste. De andere wordt verwijderd als u kiest.
+
+There are two transcripts
+Er zijn twee transcripten
+
+With {}
+Met {}
+
+The sound was deleted before it was transcribed.
+Het geluid is verwijderd voordat het was getranscribeerd.
+
+Choose what writes the transcript: a model on this computer, or one in the cloud.
+Kies wat het transcript schrijft: een model op deze computer of een in de cloud.
+
+{} does it for about {}.
+{} doet het voor ongeveer {}.
+
+{} does it here, in about {}.
+{} doet het hier, in ongeveer {}.
+
+{} does it on this computer.
+{} doet het op deze computer.
+
+playing
+speelt nu
+
+going on now
+nu bezig
+
+Something is being recorded already
+Er wordt al iets opgenomen
+
+{} more [guests]
+nog {}
+
+The recording gets this title.
+De opname krijgt deze titel.
+
+The recording gets this title. When one other person speaks, that is {}, unless you change it.
+De opname krijgt deze titel. Als één ander spreekt, is dat {}, tenzij u het wijzigt.
+
+The recording gets this title, and these names to choose from when you say who is who.
+De opname krijgt deze titel, en deze namen om uit te kiezen als u zegt wie wie is.
+
+Carbon records your microphone and what the computer plays, and writes down who said what. Nothing is sent anywhere unless you choose a cloud model.
+Carbon neemt uw microfoon op en wat de computer afspeelt, en schrijft op wie wat zei. Er wordt niets verstuurd, tenzij u een cloudmodel kiest.
+
+No recordings yet
+Nog geen opnamen
+
+Record a Call
+Gesprek opnemen
+
+No recording chosen
+Geen opname gekozen
+
+Choose one from the list to read what was said.
+Kies er een uit de lijst om te lezen wat er is gezegd.
+
+The transcript is made after you stop. Everything that is heard is on the disk already.
+Het transcript wordt gemaakt nadat u stopt. Alles wat te horen is, staat al op de schijf.
+
+Nobody says anything in this recording.
+Niemand zegt iets in deze opname.
+
+{} paused
+{} gepauzeerd
+
+Me
+Ik
+
+Speaker {}
+Spreker {}
+
+less than {}
+minder dan {}
+
+${}
+$ {}
+
+{} GB
+{} GB
+
+Waiting for the one before it
+Wacht op het vorige
+
+Getting what the model needs: {} of {}
+Ophalen wat het model nodig heeft: {} van {}
+
+Listening for who speaks when: track {} of {}
+Luisteren wie wanneer spreekt: spoor {} van {}
+
+Listening for who speaks when
+Luisteren wie wanneer spreekt
+
+Writing down what was said: {} of {}
+Opschrijven wat er is gezegd: {} van {}
+
+The provider can’t be reached. Carbon tries again by itself when you’re online.
+De aanbieder is niet bereikbaar. Carbon probeert het vanzelf opnieuw als u online bent.
+
+The provider is too busy at the moment. Carbon tries again by itself.
+De aanbieder heeft het nu te druk. Carbon probeert het vanzelf opnieuw.
+
+There is no Google Cloud sign-in on this computer. Run “{}” in Terminal, then try again.
+Er is op deze computer geen aanmelding bij Google Cloud. Voer ‘{}’ uit in Terminal en probeer het dan opnieuw.
+
+Your Google Cloud sign-in has ended. Run “{}” in Terminal, then try again.
+Uw aanmelding bij Google Cloud is verlopen. Voer ‘{}’ uit in Terminal en probeer het dan opnieuw.
+
+Carbon can’t use this kind of Google Cloud sign-in ({}). Run “{}” in Terminal to sign in as yourself.
+Carbon kan dit soort aanmelding bij Google Cloud niet gebruiken ({}). Voer ‘{}’ uit in Terminal om u als uzelf aan te melden.
+
+Google Cloud refused. Your account may not use this project, or the project has no Vertex AI. It said: {}
+Google Cloud weigerde. Uw account mag dit project misschien niet gebruiken, of het project heeft geen Vertex AI. Het antwoord was: {}
+
+The provider refused: {}
+De aanbieder weigerde: {}
+
+Carbon has no key for {}. Fill it in under Models, with Set Up.
+Carbon heeft geen sleutel voor {}. Vul die in bij Modellen, met Instellen.
+
+{} doesn’t accept the key. Fill in another one under Models.
+{} accepteert de sleutel niet. Vul een andere in bij Modellen.
+
+Your credit at {} is used up. Add some in your account there, then try again.
+Uw tegoed bij {} is op. Vul het aan in uw account daar en probeer het dan opnieuw.
+
+{} couldn’t do it: {}
+{} kon het niet doen: {}
+
+Carbon can’t use the login keyring, where it keeps keys: {}.
+Carbon kan de sleutelbos, waarin het sleutels bewaart, niet gebruiken: {}.
+
+The model can’t be used: {}.
+Het model is niet te gebruiken: {}.
+
+The model on this computer failed: {}.
+Het model op deze computer werkte niet: {}.
+
+The sound can’t be used: {}.
+Het geluid is niet te gebruiken: {}.
+
+Carbon can’t write to the disk: {}.
+Carbon kan niet naar de schijf schrijven: {}.
+
+This would pass your limit for this month.
+Dit zou over uw limiet voor deze maand gaan.
+
+It was stopped.
+Het is gestopt.
+
+Something is being recorded already.
+Er wordt al iets opgenomen.
+
+Nothing is being recorded.
+Er wordt niets opgenomen.
+
+That recording isn’t there any more.
+Die opname is er niet meer.
+
+The sound of this recording was deleted, so it can’t be transcribed again.
+Het geluid van deze opname is verwijderd en kan dus niet opnieuw worden getranscribeerd.
+
+No model is chosen yet.
+Er is nog geen model gekozen.
+
+Google needs a project. Fill it in under Models, with Set Up.
+Google heeft een project nodig. Vul het in bij Modellen, met Instellen.
+
+{} needs the name of your Speech resource. Fill it in under Models, with Set Up.
+{} heeft de naam van uw Speech-resource nodig. Vul die in bij Modellen, met Instellen.
+
+That model is being used right now.
+Dat model wordt nu gebruikt.
+
+This costs at most {}. You have spent {} this month, and your limit is {}.
+Dit kost hoogstens {}. U hebt deze maand {} uitgegeven en uw limiet is {}.
+
+Your microphone is silent
+Uw microfoon is stil
+
+Carbon hears nothing at all from it. It may be switched off, or another microphone is in use.
+Carbon hoort er helemaal niets van. Misschien staat hij uit, of is een andere microfoon in gebruik.
+
+The call is silent
+Het gesprek is stil
+
+The computer hasn’t played anything since the recording began.
+De computer heeft niets afgespeeld sinds de opname begon.
+
+The microphone is gone
+De microfoon is weg
+
+Carbon goes on with the call, and with the microphone as soon as it is back.
+Carbon gaat door met het gesprek, en met de microfoon zodra die terug is.
+
+The sound of the call is gone
+Het geluid van het gesprek is weg
+
+Carbon goes on with your microphone, and with the call as soon as it can.
+Carbon gaat door met uw microfoon, en met het gesprek zodra het kan.
+
+The microphone you chose isn’t connected
+De microfoon die u koos, is niet verbonden
+
+Carbon records the one that Olo uses, until yours is back.
+Carbon neemt de microfoon op die Olo gebruikt, tot die van u terug is.
+
+The disk is almost full
+De schijf is bijna vol
+
+{} MB is free. The recording ends when nothing is left.
+Er is {} MB vrij. De opname eindigt als er niets over is.
+
+Recording again
+Er wordt weer opgenomen
+
+The recording ended
+De opname is geëindigd
+
+{} Everything until then was kept.
+{} Alles tot dat moment is bewaard.
+
+Carbon still records “{}”.
+Carbon neemt ‘{}’ nog op.
+
+A call in {}
+Een gesprek in {}
+
+“{}” has started
+‘{}’ is begonnen
+
+“{}” goes on
+‘{}’ gaat verder
+
+Go on in the same recording?
+Doorgaan in dezelfde opname?
+
+Go on in “{}”, which ended just now?
+Doorgaan in ‘{}’, die net is geëindigd?
+
+Go On
+Doorgaan
+
+New Recording
+Nieuwe opname
+
+The call is over
+Het gesprek is voorbij
+
+Keep Recording
+Blijven opnemen
+
+Is the call over?
+Is het gesprek voorbij?
+
+Stop Recording
+Opname stoppen
+
+Is this another meeting?
+Is dit een andere vergadering?
+
+Same Meeting
+Zelfde vergadering
+
+A recording was cut off
+Een opname is afgebroken
+
+The computer, or Carbon itself, stopped during “{}”. What was recorded until then is kept.
+De computer of Carbon zelf stopte tijdens ‘{}’. Wat tot dan toe was opgenomen, is bewaard.
+
+“{}” is recorded
+‘{}’ is opgenomen
+
+Choose a Model
+Model kiezen
+
+“{}” would pass your limit
+‘{}’ zou over uw limiet gaan
+
+Transcribe Anyway
+Toch transcriberen
+
+The call isn’t recorded
+Het gesprek wordt niet opgenomen
+
+{} of it could not be transcribed. The places are marked.
+{} ervan was niet te transcriberen. De plaatsen zijn gemarkeerd.
+
+The transcript is ready.
+Het transcript is klaar.
+
+“{}” isn’t transcribed yet
+‘{}’ is nog niet getranscribeerd
+
+“{}” isn’t in the folder
+‘{}’ staat niet in de map
+
+Set Up {}
+{} instellen
+
+name or endpoint
+naam of eindpunt
+
+Kept. Type another to replace it
+Bewaard. Typ een andere om hem te vervangen
+
+Key [of a provider]
+Sleutel
+
+That isn’t the name of a resource on Azure, or its endpoint.
+Dat is niet de naam van een resource op Azure, of het eindpunt ervan.
+
+That can’t be a key. A key is one word of at least 8 letters and digits.
+Dat kan geen sleutel zijn. Een sleutel is één woord van minstens 8 letters en cijfers.
+
+No resource answers to that name. Is it spelled as in the Azure portal, and are you online?
+Er antwoordt geen resource met die naam. Is de naam gespeld zoals in de Azure-portal, en bent u online?
+
+{} can’t be reached. Are you online?
+{} is niet bereikbaar. Bent u online?
+
+{} is too busy at the moment. Try again in a minute.
+{} heeft het nu te druk. Probeer het over een minuut opnieuw.
+
+{} doesn’t accept the key.
+{} accepteert de sleutel niet.
+
+The project that pays, and that your sound is sent to. You sign in with “{}” in Terminal. Carbon keeps no password.
+Het project dat betaalt en waar uw geluid naartoe gaat. U meldt zich aan met ‘{}’ in Terminal. Carbon bewaart geen wachtwoord.
+
+Its name or its endpoint, as the Azure portal shows them.
+De naam of het eindpunt, zoals de Azure-portal ze toont.
+
+Carbon asks whether the key works before it keeps it, in your login keyring. No sound is sent for that.
+Carbon vraagt of de sleutel werkt voordat het hem in uw sleutelbos bewaart. Daarvoor wordt geen geluid verstuurd.
+
+Get a key from {}
+Haal een sleutel bij {}
+
+Paused: {}, {}
+Gepauzeerd: {}, {}
+
+Recording {}
+Neemt {} op
+
+Recording {}, {}
+Neemt {} op, {}
+
+Don’t Keep This One
+Deze niet bewaren
+
+Delete the Recording
+Opname verwijderen
+
+Carbon {} is installed. Close Carbon and open it again.
+Carbon {} is geïnstalleerd. Sluit Carbon en open het opnieuw.
+
+Carbon {} is ready. It is installed when the recording is over.
+Carbon {} ligt klaar. Het wordt geïnstalleerd als de opname voorbij is.
+
+Carbon {} is ready. It is installed when the transcript is written.
+Carbon {} ligt klaar. Het wordt geïnstalleerd als het transcript is geschreven.
+
+Carbon {} is ready. It is installed when the model is downloaded.
+Carbon {} ligt klaar. Het wordt geïnstalleerd als het model is gedownload.
+
+Carbon {} is ready. It is installed when your voice is learnt.
+Carbon {} ligt klaar. Het wordt geïnstalleerd als uw stem is geleerd.
+
+Carbon {} is ready. It is installed when you close the form.
+Carbon {} ligt klaar. Het wordt geïnstalleerd als u het formulier sluit.
+
+Your Voice
+Uw stem
+
+Carbon heard too little of you
+Carbon hoorde te weinig van u
+
+It needs at least 12 seconds of you talking. Sit closer to the microphone, or use a call in which you say more.
+Het heeft minstens 12 seconden nodig waarin u praat. Ga dichter bij de microfoon zitten, of gebruik een gesprek waarin u meer zegt.
+
+Carbon heard more than one voice
+Carbon hoorde meer dan één stem
+
+It can’t be certain which one is yours. Try it where nobody else talks, or use another call.
+Het kan niet zeker weten welke van u is. Probeer het waar niemand anders praat, of gebruik een ander gesprek.
+
+The model couldn’t be downloaded
+Het model kon niet worden gedownload
+
+It is 27 MB, and is needed once. Try again when you’re online.
+Het is 27 MB en is één keer nodig. Probeer het opnieuw als u online bent.
+
+Your voice wasn’t learnt
+Uw stem is niet geleerd
+
+The model that knows voices comes first
+Eerst komt het model dat stemmen kent
+
+Once. After that, this works without a network.
+Eén keer. Daarna werkt dit zonder netwerk.
+
+Carbon is listening
+Carbon luistert
+
+Read this aloud, as you would say it in a meeting. Or talk about something else.
+Lees dit hardop, zoals u het in een vergadering zou zeggen. Of praat over iets anders.
+
+{} of {} seconds
+{} van {} seconden
+
+Carbon learns your voice
+Carbon leert uw stem
+
+You talked for it, {}.
+U hebt ervoor gepraat, {}.
+
+From your side of “{}”, {}.
+Van uw kant van ‘{}’, {}.
+
+Carbon knows your voice
+Carbon kent uw stem
+
+Carbon doesn’t know your voice
+Carbon kent uw stem niet
+
+In a room, everybody shares one microphone. When Carbon knows your voice, what you say there is written down as “Me”.
+In een ruimte deelt iedereen één microfoon. Als Carbon uw stem kent, wordt wat u daar zegt opgeschreven als ‘Ik’.
+
+Forget It
+Vergeten
+
+Carbon deletes what it knows of your voice
+Carbon verwijdert wat het van uw stem weet
+
+Learn from a Call
+Van een gesprek leren
+
+Your side of “{}”, {}
+Uw kant van ‘{}’, {}
+
+Talk for 30 Seconds
+30 seconden praten
+
+Not while you record
+Niet terwijl u opneemt
+
+Carbon keeps 256 numbers that describe your voice, on this computer. It doesn’t keep the sound, and it remembers nobody else’s voice.
+Carbon bewaart 256 getallen die uw stem beschrijven, op deze computer. Het bewaart het geluid niet en onthoudt de stem van niemand anders.
+
+Records meetings, and writes down who said what.
+Neemt vergaderingen op en schrijft op wie wat zei.
+
+This would pass your limit
+Dit zou over uw limiet gaan
+
+Choose a model first
+Kies eerst een model
+
+That didn’t work
+Dat lukte niet
+
+Recording
+Opname
+
+Don’t Keep This One…
+Deze niet bewaren…
+
+Copy Transcript
+Transcript kopiëren
+
+Play from Here
+Vanaf hier afspelen
+
+Copy Line
+Regel kopiëren
+
+Change Name…
+Naam wijzigen…
+
+Stop, and keep nothing?
+Stoppen en niets bewaren?
+
+Everything recorded of “{}” is deleted.
+Alles wat van ‘{}’ is opgenomen, wordt verwijderd.
+
+Don’t Keep It
+Niet bewaren
+
+“{}” is deleted, with its sound and its transcript. The file in your folder stays.
+‘{}’ wordt verwijderd, met het geluid en het transcript. Het bestand in uw map blijft.
+
+“{}” is deleted, with its sound and its transcript.
+‘{}’ wordt verwijderd, met het geluid en het transcript.
+
+Delete this recording?
+Deze opname verwijderen?
+
+Folder for Transcripts
+Map voor transcripten
+
+Olo takes the sound of your speakers out of the microphone it uses, and not out of “{}”. In a call without headphones, what the others say could be written down as yours.
+Olo haalt het geluid van uw luidsprekers uit de microfoon die het zelf gebruikt, en niet uit ‘{}’. In een gesprek zonder koptelefoon kan wat de anderen zeggen als uw woorden worden opgeschreven.
+
+Wear headphones
+Draag een koptelefoon
+
+Keep Sound
+Geluid bewaren
+
+Put Transcripts in the Folder
+Transcripten in de map zetten
+
+When They Are Ready
+Als ze klaar zijn
+
+After I Say They Are Done
+Nadat ik zeg dat ze kloppen
+
+Choose Folder…
+Map kiezen…
+
+Names and Terms…
+Namen en termen…
+
+Your Voice…
+Uw stem…
+
+Ask to Record Calls
+Vragen om gesprekken op te nemen
+
+The One Olo Uses
+Degene die Olo gebruikt
+
+not connected
+niet verbonden
+
+Record in a Room
+In een ruimte opnemen
+
+Transcript
+Transcript
+
+Recordings
+Opnamen
+
+{} of {} this month
+{} van {} deze maand
+
+{} this month
+{} deze maand
+
+transcribing
+transcriberen
+
+transcribing {}%
+transcriberen {}%
+
+needs attention
+vraagt aandacht
+
+two transcripts
+twee transcripten
+
+no transcript
+geen transcript
+
+Carbon can recognise you in the next room by itself. It keeps 256 numbers that describe your voice, on this computer, and no sound.
+Carbon kan u in de volgende ruimte vanzelf herkennen. Het bewaart 256 getallen die uw stem beschrijven, op deze computer, en geen geluid.
+
+Remember your voice?
+Uw stem onthouden?
+
+Remember It
+Onthouden
+
+It can’t be played
+Het kan niet worden afgespeeld
+
+Go on in “{}”, which ended a minute ago?
+Doorgaan in ‘{}’, die een minuut geleden is geëindigd?
+
+it was deleted
+het is verwijderd
+
+nothing comes from the microphone
+er komt niets van de microfoon
+
+Carbon can't run it
+Carbon kan het niet gebruiken
+
+it wrote nothing on this computer
+het schreef niets op deze computer
+
+the recorder crashed
+de recorder liep vast
+
+the download is damaged. Try it again
+de download is beschadigd. Probeer het opnieuw
+
+its sound isn't there any more
+het geluid is er niet meer
+
+Carbon’s service doesn’t answer
+de dienst van Carbon antwoordt niet
+
+Arabic
+Arabisch
+
+Bulgarian
+Bulgaars
+
+Bengali
+Bengaals
+
+Greek
+Grieks
+
+English
+Engels
+
+Estonian
+Ests
+
+Hindi
+Hindi
+
+Croatian
+Kroatisch
+
+Hungarian
+Hongaars
+
+Indonesian
+Indonesisch
+
+Korean
+Koreaans
+
+Lithuanian
+Litouws
+
+Latvian
+Lets
+
+Marathi
+Marathi
+
+Maltese
+Maltees
+
+Romanian
+Roemeens
+
+Slovak
+Slowaaks
+
+Slovenian
+Sloveens
+
+Tamil
+Tamil
+
+Telugu
+Telugu
+
+Thai
+Thai
+
+Turkish
+Turks
+
+Ukrainian
+Oekraïens
+
+Vietnamese
+Vietnamees
+
+Chinese
+Chinees
+
+Needs a Google Cloud project of your own
+Heeft een eigen Google Cloud-project nodig
+
+Google, FLEURS test, December 2026
+Google, FLEURS-test, december 2026
+
+EU
+EU
+
+Microsoft calls it a preview, and its price may go up
+Volgens Microsoft een preview, en de prijs kan stijgen
+
+FLEURS test by Techsy, December 2026, with only 12 sentences for each language
+FLEURS-test van Techsy, december 2026, met maar 12 zinnen per taal
+
+Your region
+Uw regio
+
+Costs a little more when you have a list of names
+Kost iets meer als u een lijst met namen hebt
+
+FLEURS test by AssemblyAI, November 2026, of the version for live sound; English by Techsy, of the version before
+FLEURS-test van AssemblyAI, november 2026, van de versie voor live geluid; Engels van Techsy, van de versie ervoor
+
+US
+VS
+
+Takes about the first 40 of your names, and costs a little more then
+Gebruikt ongeveer de eerste 40 van uw namen, en kost dan iets meer
+
+FLEURS test by AssemblyAI, November 2026, for live sound; English by Techsy
+FLEURS-test van AssemblyAI, november 2026, voor live geluid; Engels van Techsy
+
+The best on this computer
+Het beste op deze computer
+
+transcribe.cpp, FLEURS test, December 2026
+transcribe.cpp, FLEURS-test, december 2026
+
+Small and fast
+Klein en snel
+
+Takes your list of names
+Gebruikt uw lijst met namen
+
+Your calendar has no meeting around that time.
+Uw agenda heeft geen vergadering rond die tijd.
+
+Or the meeting it was:
+Of de vergadering die het was:
+
+Quality
+Kwaliteit
+
+An hour costs
+Een uur kost
+
+Sound goes to
+Geluid gaat naar
+
+90 min takes
+90 min duurt
+
+In the cloud
+In de cloud
+
+Change this name
+Deze naam wijzigen
+
+Show the First
+De eerste tonen
+
+Show the New One
+De nieuwe tonen
+
+It wasn’t transcribed again
+Het is niet opnieuw getranscribeerd
+
+It isn’t in the folder
+Het staat niet in de map
+
+No transcript
+Geen transcript
+
+Recorded, and not transcribed yet
+Opgenomen en nog niet getranscribeerd
+
+Choose a Model…
+Model kiezen…
+
+It isn’t transcribed yet
+Het is nog niet getranscribeerd
+
+Not transcribed yet
+Nog niet getranscribeerd
+
+Transcribe
+Transcriberen
+
+Record This Call
+Dit gesprek opnemen
+
+Record This in a Room
+Dit in een ruimte opnemen
+
+Room
+Ruimte
+
+You [level]
+U
+
+Your microphone
+Uw microfoon
+
+Call [level]
+Gesprek
+
+What the computer plays
+Wat de computer afspeelt
+
+Google doesn’t train on your sound. A copy may stay in its cache for up to 24 hours, unless you switch that off for your project.
+Google traint niet op uw geluid. Een kopie kan tot 24 uur in de cache blijven, tenzij u dat voor uw project uitzet.
+
+Microsoft doesn’t train on your sound, and keeps nothing after it has answered. It stays in the region of your resource.
+Microsoft traint niet op uw geluid en bewaart niets nadat het heeft geantwoord. Het blijft in de regio van uw resource.
+
+Carbon uses AssemblyAI’s servers in the EU, where nothing is used for training. It deletes your sound there as soon as it has the words.
+Carbon gebruikt de servers van AssemblyAI in de EU, waar niets voor training wordt gebruikt. Het verwijdert uw geluid daar zodra het de woorden heeft.
+
+Deepgram trains on sound unless it is told not to. Carbon tells it with every request, and then it keeps nothing after it has answered.
+Deepgram traint op geluid, tenzij wordt gezegd dat dit niet mag. Carbon zegt dat bij elk verzoek, en dan bewaart Deepgram niets nadat het heeft geantwoord.
+
+ElevenLabs trains on your sound unless you switch that off in your account. Carbon can’t do that for you, and can’t see whether you did. On their site, choose Terms and Privacy under your profile, then Data Use, and switch off “Improve the models for everyone”.
+ElevenLabs traint op uw geluid, tenzij u dat uitzet in uw account. Carbon kan dat niet voor u doen en kan niet zien of u het hebt gedaan. Kies op hun site onder uw profiel ‘Terms and Privacy’, dan ‘Data Use’, en zet ‘Improve the models for everyone’ uit.
+
+Record it? Carbon doesn’t tell the others. That’s up to you.
+Opnemen? Carbon zegt het niet tegen de anderen. Dat is aan u.
+
+Record it?
+Opnemen?
+
+Speech resource
+Speech-resource
+
+Speech resource:
+Speech-resource:
+
+Key:
+Sleutel:
+
+This takes a moment.
+Dit duurt even.
+
+It begins when the transcript that is being made is ready.
+Het begint als het transcript dat nu wordt gemaakt klaar is.
+
+Transcribe Again With
+Opnieuw transcriberen met
+
+Transcribe With
+Transcriberen met
+
+Until It Is Transcribed
+Tot het is getranscribeerd
+
+For 1 Day
+1 dag
+
+For 2 Days
+2 dagen
+
+For a Week
+Een week
+
+For 30 Days
+30 dagen
+
+Stop Playing
+Afspelen stoppen
+
+Recording [now]
+Opname loopt
+
+{} of sound from {n} meetings
+one: {} geluid van 1 vergadering
+other: {} geluid van {n} vergaderingen
+
+Go on in “{}”, which ended {n} minutes ago?
+one: Doorgaan in ‘{}’, die {n} minuut geleden is geëindigd?
+other: Doorgaan in ‘{}’, die {n} minuten geleden is geëindigd?
+
+The recording stops in {n} seconds.
+one: De opname stopt over {n} seconde.
+other: De opname stopt over {n} seconden.
+
+{}, {}
+{}, {}
+
+Guests
+Gasten
+
+{} refused: {}
+{} weigerde: {}
+
+Asking {}…
+{} wordt gevraagd…
+
+Does your Olo include release {}?
+Zit release {} in uw Olo?
+
+Carbon {} is made for it. Carbon can’t tell, because your Olo was built from source. Without that release, Carbon may not work properly.
+Carbon {} is daarvoor gemaakt. Carbon kan het niet zien, omdat uw Olo vanuit broncode is gebouwd. Zonder die release werkt Carbon misschien niet goed.
+
+Carbon {} is available.
+Carbon {} is beschikbaar.
+
+You have the newest Carbon for your Olo ({}).
+U hebt de nieuwste Carbon voor uw Olo ({}).
+
+There is no Carbon for Olo {} yet. The one you have was made for Olo {}.
+Er is nog geen Carbon voor Olo {}. Die van u is gemaakt voor Olo {}.
+
+Carbon couldn’t look for a new version: {}.
+Carbon kon niet naar een nieuwe versie zoeken: {}.
+
+GitHub couldn’t be reached
+GitHub is niet bereikbaar
+
+the download was damaged
+de download was beschadigd
+
+the archive doesn’t hold what it should
+het archief bevat niet wat het zou moeten
+
+the new version didn’t start on this computer
+de nieuwe versie startte niet op deze computer
+
+the disk is full
+de schijf is vol
+
+it couldn’t write to {}
+er kon niet worden geschreven in {}
+
+Asking GitHub…
+GitHub wordt gevraagd…
+
+Getting Carbon {}… {}%
+Carbon {} wordt opgehaald… {}%
+
+Installing Carbon {}…
+Carbon {} wordt geïnstalleerd…
+
+Carbon {} couldn’t be installed: {}. Nothing was changed.
+Carbon {} kon niet worden geïnstalleerd: {}. Er is niets veranderd.
+
+Check for Updates Automatically
+Automatisch controleren op updates
+
+What’s New
+Wat is er nieuw
+
+Always
+Altijd
+
+{} min
+{} min
+
+{} h
+{} u
+
+{} s
+{} s
+
+Download [size]
+Download

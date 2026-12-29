@@ -29,6 +29,7 @@ use crate::{
     page::{self, Page, Playing, Read},
     say,
     update::{self, Update},
+    words::w,
 };
 
 /// The smallest a window gets: with its frame, a third of a screen of 1280
@@ -125,7 +126,7 @@ fn first_items(menu: Menu) -> Menu {
 }
 
 fn about(cx: &mut olo_kit::WindowCx) {
-    let said = format!("Carbon {}\n\nRecords meetings, and writes down who said what.", crate::version());
+    let said = format!("Carbon {}\n\n{}", crate::version(), w("Records meetings, and writes down who said what."));
     open_alert(cx, "About Carbon", crate::APP_ID, &said, &["OK"], |_, _| {});
 }
 
@@ -252,7 +253,7 @@ impl Main {
         match (no, asked) {
             (No::Limit { .. }, Ask::Transcribe { id, model, .. }) => {
                 let over = Ask::Transcribe { id, model, over: true };
-                open_alert(cx, "This would pass your limit", crate::APP_ID, &said, &["Cancel", "Transcribe Anyway"], move |b, cx| {
+                open_alert(cx, &w("This would pass your limit"), crate::APP_ID, &said, &["Cancel", &w("Transcribe Anyway")], move |b, cx| {
                     if *b == Some(1) {
                         let over = over.clone();
                         view.update(cx, move |v: &mut Main, cx| v.ask(over, cx));
@@ -260,13 +261,13 @@ impl Main {
                 });
             }
             (No::NoModel | No::NoProject(_), _) => {
-                open_alert(cx, "Choose a model first", crate::APP_ID, &said, &["Cancel", "Models…"], |b, _| {
+                open_alert(cx, &w("Choose a model first"), crate::APP_ID, &said, &["Cancel", &w("Models…")], |b, _| {
                     if *b == Some(1) {
                         crate::models::open();
                     }
                 });
             }
-            _ => _ = open_alert(cx, "That didn’t work", crate::APP_ID, &said, &["OK"], |_, _| {}),
+            _ => _ = open_alert(cx, &w("That didn’t work"), crate::APP_ID, &said, &["OK"], |_, _| {}),
         }
     }
 
@@ -282,10 +283,11 @@ impl Main {
         let named = |g: &String| t.speakers.iter().any(|s| s.name == *g);
         // (In a room nobody is "Me" by themselves.)
         let me = Some("Me".to_owned()).filter(|m| r.room && !named(m));
-        let offers = me.into_iter().chain(r.guests.iter().filter(|g| !named(g)).cloned()).collect();
+        let offers = me.into_iter().chain(r.guests.iter().filter(|g| !named(g)).cloned()).map(|n| say::person(&n).to_string()).collect();
         let learns = r.room && !r.silent && self.book.files.voice.is_none();
         let to = cx.messenger();
         forms::speaker(t.name(who).to_owned(), offers, move |name| {
+            let name = say::kept_person(name);
             if learns && name == "Me" {
                 let _ = to.send(Msg::Mine(id.clone(), speaker.clone()));
             }
@@ -322,9 +324,9 @@ impl Main {
     /// they are for the same recording.
     fn menu(&mut self, id: String, at: Point<Pixels>, cx: &mut Cx<Self>) {
         let Some(r) = self.book.files.recordings.iter().find(|r| r.id == id) else { return };
-        let mut menu = Menu::new("Recording").item("Rename…", "rename");
+        let mut menu = Menu::new(w("Recording")).item(w("Rename…"), "rename");
         if r.state == State::Recording {
-            menu = menu.separator().item("Don’t Keep This One…", "discard");
+            menu = menu.separator().item(w("Don’t Keep This One…"), "discard");
         } else {
             menu = menu.submenu(page::models_menu(self, r, "Transcribe With")).enabled(!r.silent);
             let (text, file) = (r.model.is_some(), r.file.is_some());
@@ -332,12 +334,12 @@ impl Main {
                 menu = menu.separator();
             }
             if text {
-                menu = menu.item("Copy Transcript", "copy");
+                menu = menu.item(w("Copy Transcript"), "copy");
             }
             if file {
-                menu = menu.item("Open File", "open-file").item("Show File in Tracker", "show-file");
+                menu = menu.item(w("Open File"), "open-file").item(w("Show File in Tracker"), "show-file");
             }
-            menu = menu.separator().item("Delete…", "delete");
+            menu = menu.separator().item(w("Delete…"), "delete");
         }
         let mut bar = self.menus();
         olo_kit::menu::resolve(&mut bar, false);
@@ -356,7 +358,7 @@ impl Main {
     fn line_menu(&mut self, i: usize, at: Point<Pixels>, cx: &mut Cx<Self>) {
         let Some(l) = self.page.text().and_then(|t| t.lines.get(i)) else { return };
         let (from, who, said) = (l.from, l.who.clone(), l.text());
-        let mut menu = Menu::new("Line").item("Play from Here", "from-here").enabled(self.plays()).item("Copy Line", "copy-line").enabled(!l.lost).separator().item("Change Name…", "who");
+        let mut menu = Menu::new(w("Line")).item(w("Play from Here"), "from-here").enabled(self.plays()).item(w("Copy Line"), "copy-line").enabled(!l.lost).separator().item(w("Change Name…"), "who");
         let mut bar = self.menus();
         olo_kit::menu::resolve(&mut bar, false);
         menu.keys_from(&bar);
@@ -381,13 +383,18 @@ impl Main {
         let Some(r) = self.book.files.recordings.iter().find(|r| Some(&r.id) == id.as_ref()) else { return };
         let (live, id) = (r.state == State::Recording, r.id.clone());
         let (title, said, verb) = if live {
-            ("Stop, and keep nothing?", format!("Everything recorded of “{}” is deleted.", r.title), "Don’t Keep It")
+            (w("Stop, and keep nothing?"), say!("Everything recorded of “{}” is deleted.", say::title(&r.title)), w("Don’t Keep It"))
         } else {
-            let file = if r.file.is_some() { " The file in your folder stays." } else { "" };
-            ("Delete this recording?", format!("“{}” is deleted, with its sound and its transcript.{file}", r.title), "Delete")
+            let title = say::title(&r.title);
+            let said = if r.file.is_some() {
+                say!("“{}” is deleted, with its sound and its transcript. The file in your folder stays.", title)
+            } else {
+                say!("“{}” is deleted, with its sound and its transcript.", title)
+            };
+            (w("Delete this recording?"), said, w("Delete"))
         };
         let view = cx.view_ref();
-        open_alert(cx, title, "warning", &said, &["Cancel", verb], move |b, cx| {
+        open_alert(cx, &title, "warning", &said, &["Cancel", &verb], move |b, cx| {
             if *b == Some(1) {
                 let ask = if live { Ask::Discard } else { Ask::Delete(id.clone()) };
                 view.update(cx, move |v: &mut Main, cx| v.ask(ask, cx));
@@ -398,7 +405,7 @@ impl Main {
     fn choose_folder(&self) {
         let now = self.folder();
         let panel = olo_kit::file_panel::FilePanel::folder(now);
-        olo_kit::file_panel::show("Folder for Transcripts", panel, |a| {
+        olo_kit::file_panel::show(w("Folder for Transcripts"), panel, |a| {
             if let olo_kit::file_panel::PanelResult::Chosen(dir) = a.result {
                 hub().set(move |s| s.folder = Some(dir));
             }
@@ -417,8 +424,8 @@ impl Main {
         hub().set(|s| s.mic = chosen);
         // (Nobody hears a headset but the person at it.)
         if let Some(m) = there.filter(|m| !m.is_default && !m.private) {
-            let said = format!("Olo takes the sound of your speakers out of the microphone it uses, and not out of “{}”. In a call without headphones, what the others say could be written down as yours.", m.description);
-            open_alert(cx, "Wear headphones", crate::APP_ID, &said, &["OK"], |_, _| {});
+            let said = say!("Olo takes the sound of your speakers out of the microphone it uses, and not out of “{}”. In a call without headphones, what the others say could be written down as yours.", m.description);
+            open_alert(cx, &w("Wear headphones"), crate::APP_ID, &said, &["OK"], |_, _| {});
         }
     }
 
@@ -497,7 +504,7 @@ impl Main {
                 let id = r.id.clone();
                 let began = say::unix(&r.started);
                 let ended = if r.state == State::Recording { olo_kit::when::now() } else { began + r.ms / 1000 };
-                forms::title(r.title.clone(), (began, ended), move |title, meeting| hub().ask(Ask::Title { id: id.clone(), title, meeting }, |_| ()));
+                forms::title(say::title(&r.title).to_string(), (began, ended), move |title, meeting| hub().ask(Ask::Title { id: id.clone(), title: say::kept_title(title), meeting }, |_| ()));
             }
             "open-file" | "show-file" => {
                 let Some(file) = self.chosen().and_then(|r| r.file.clone()) else { return true };
@@ -541,36 +548,37 @@ impl Main {
 
     fn menus(&self) -> Vec<Menu> {
         let (s, live) = (&self.book.files.settings, self.book.now.live.as_ref());
-        let mut keep = Menu::new("Keep Sound");
+        let mut keep = Menu::new(w("Keep Sound"));
         for (days, said) in [(Some(0), "Until It Is Transcribed"), (Some(1), "For 1 Day"), (Some(2), "For 2 Days"), (Some(7), "For a Week"), (Some(30), "For 30 Days"), (None, "Always")] {
-            keep = keep.item(said, format!("keep:{}", days.map_or("always".into(), |d: u32| d.to_string()))).checked(s.keep_days == days);
+            keep = keep.item(w(said), format!("keep:{}", days.map_or("always".into(), |d: u32| d.to_string()))).checked(s.keep_days == days);
         }
-        let write = Menu::new("Put Transcripts in the Folder")
-            .item("When They Are Ready", "when:transcribed")
+        let write = Menu::new(w("Put Transcripts in the Folder"))
+            .item(w("When They Are Ready"), "when:transcribed")
             .checked(s.when == When::Transcribed)
-            .item("After I Say They Are Done", "when:approved")
+            .item(w("After I Say They Are Done"), "when:approved")
             .checked(s.when == When::Approved)
             .separator()
-            .item("Choose Folder…", "folder");
+            .item(w("Choose Folder…"), "folder");
         let mut carbon = first_items(Menu::new("Carbon"));
         if update::updates().is_some() {
-            carbon = carbon.item("Check for Updates…", "check-updates").item("Check for Updates Automatically", "updates").checked(s.updates);
+            carbon = carbon.item(w("Check for Updates…"), "check-updates").item(w("Check for Updates Automatically"), "updates").checked(s.updates);
         }
         let carbon = carbon
             .separator()
-            .item("Models…", "models")
-            .item("Costs…", "costs")
-            .item("Names and Terms…", "names")
-            .item("Your Voice…", "voice")
-            .item("Ask to Record Calls", "ask")
+            .item(w("Models…"), "models")
+            .item(w("Costs…"), "costs")
+            .item(w("Names and Terms…"), "names")
+            .item(w("Your Voice…"), "voice")
+            .item(w("Ask to Record Calls"), "ask")
             .checked(s.ask)
             .submenu(keep)
             .submenu(write)
-            .item("Open Folder", "open-folder")
+            .item(w("Open Folder"), "open-folder")
             .separator()
-            .item("Close", "close")
+            .item(w("Close"), "close")
+            .english("Close")
             .key("w");
-        let mut mics = Menu::new("Microphone").item("The One Olo Uses", "mic:").checked(s.mic.is_none());
+        let mut mics = Menu::new(w("Microphone")).item(w("The One Olo Uses"), "mic:").checked(s.mic.is_none());
         if let Some(m) = self.book.mics.iter().find(|m| m.is_default) {
             mics = mics.detail(m.description.clone());
         }
@@ -579,29 +587,29 @@ impl Main {
             mics = mics.item(m.description.clone(), format!("mic:{}", m.name)).checked(s.mic.as_ref().is_some_and(|c| c.name == m.name));
         }
         if let Some(gone) = s.mic.as_ref().filter(|c| !self.book.mics.iter().any(|m| m.name == c.name)) {
-            mics = mics.item(gone.label.clone(), format!("mic:{}", gone.name)).checked(true).detail("not connected");
+            mics = mics.item(gone.label.clone(), format!("mic:{}", gone.name)).checked(true).detail(w("not connected"));
         }
-        let record = Menu::new("Record")
-            .item("Record a Call", "record")
+        let record = Menu::new(w("Record"))
+            .item(w("Record a Call"), "record")
             .key("r")
             .enabled(live.is_none())
-            .item("Record in a Room", "room")
+            .item(w("Record in a Room"), "room")
             .shift_key("r")
             .enabled(live.is_none())
             .separator()
-            .item(if live.is_some_and(|l| l.paused) { "Go On" } else { "Pause" }, "pause")
+            .item(w(if live.is_some_and(|l| l.paused) { "Go On" } else { "Pause" }), "pause")
             .enabled(live.is_some())
-            .item("Stop", "stop")
+            .item(w("Stop"), "stop")
             .key(".")
             .enabled(live.is_some())
             .separator()
-            .item("Don’t Keep This One…", "discard")
+            .item(w("Don’t Keep This One…"), "discard")
             .enabled(live.is_some())
             .separator()
             .submenu(mics);
         let r = self.chosen();
         let (text, still) = (r.is_some() && self.page.text().is_some(), r.is_some_and(|r| r.state != State::Recording));
-        let mut t = Menu::new("Transcript").item(if self.page.playing.is_some() { "Stop Playing" } else { "Play" }, "play").key("p").enabled(self.plays());
+        let mut t = Menu::new(w("Transcript")).item(w(if self.page.playing.is_some() { "Stop Playing" } else { "Play" }), "play").key("p").enabled(self.plays());
         t = match r {
             Some(r) if still => t.submenu(page::models_menu(self, r, "Transcribe With")),
             _ => t,
@@ -609,19 +617,19 @@ impl Main {
         let filed = r.is_some_and(|r| r.file.is_some());
         t = t
             .separator()
-            .item("Rename…", "rename")
+            .item(w("Rename…"), "rename")
             .enabled(r.is_some())
-            .item("Open File", "open-file")
+            .item(w("Open File"), "open-file")
             .key("o")
             .enabled(filed)
-            .item("Show File in Tracker", "show-file")
+            .item(w("Show File in Tracker"), "show-file")
             .enabled(filed)
             .separator()
-            .item("Delete…", "delete")
+            .item(w("Delete…"), "delete")
             .enabled(still);
         let line = still && self.page.picked().is_some_and(|l| !l.lost);
-        let edit = Menu::new("Edit").item("Copy Line", "copy-line").key("c").enabled(line).item("Copy Transcript", "copy").shift_key("c").enabled(text);
-        vec![carbon, edit, record, t, Menu::new("View").item("Recordings", "sidebar").shift_key("l").checked(!self.pane.collapsed())]
+        let edit = Menu::new(w("Edit")).item(w("Copy Line"), "copy-line").key("c").enabled(line).item(w("Copy Transcript"), "copy").english("Copy Transcript").shift_key("c").enabled(text);
+        vec![carbon, edit, record, t, Menu::new(w("View")).item(w("Recordings"), "sidebar").shift_key("l").checked(!self.pane.collapsed())]
     }
 
     /// Over the whole width: what to record, or what is being recorded.
@@ -630,26 +638,29 @@ impl Main {
         let does = |command: &'static str| cx.listener(move |v: &mut Main, _: &ClickEvent, cx| _ = v.does(command, cx));
         let mut row = div().w_full().h(px(m::TOOLBAR_HEIGHT)).px(px(m::SPACING)).flex().flex_row().items_center().gap(px(m::SPACING)).flex_shrink_0();
         if self.pane.alone() && !self.pane.showing() {
-            row = row.child(Button::new("Recordings").id("back").on_click(does("sidebar")));
+            row = row.child(Button::new(w("Recordings")).id("back").on_click(does("sidebar")));
         }
         let space = || div().flex_1().min_w_0();
         if let Some(l) = &self.book.now.live {
             row = row.child(page::light(l.ms, l.paused));
-            let title = StringView::new(l.title.clone()).cut(true);
+            let title = StringView::new(say::title(&l.title)).cut(true);
             row = row.child(space().child(title));
             if wide >= 520.0 {
                 row = row.child(page::levels(l.levels, l.room, wide >= 640.0));
             }
             // (Return presses neither: a stray one would end the recording.)
-            row = row.child(Button::new(if l.paused { "Go On" } else { "Pause" }).id("pause").on_click(does("pause"))).child(Button::new("Stop").id("stop").on_click(does("stop")));
+            row = row.child(Button::new(w(if l.paused { "Go On" } else { "Pause" })).id("pause").on_click(does("pause"))).child(Button::new(w("Stop")).id("stop").on_click(does("stop")));
         } else {
-            row = row.child(Button::new("Record a Call").id("record").on_click(does("record"))).child(Button::new("Record in a Room").id("room").on_click(does("room"))).child(space());
+            row = row.child(Button::new(w("Record a Call")).id("record").on_click(does("record"))).child(Button::new(w("Record in a Room")).id("room").on_click(does("room"))).child(space());
             let f = &self.book.files;
             let spent = f.spent().0;
             if (spent > 0.0 || f.settings.limit.is_some()) && wide >= 640.0 {
-                let of = f.settings.limit.map_or(String::new(), |l| format!(" of {}", say::dollars(l)));
+                let month = match f.settings.limit {
+                    Some(l) => say!("{} of {} this month", say::dollars(spent), say::dollars(l)),
+                    None => say!("{} this month", say::dollars(spent)),
+                };
                 // (The point: at 1.25 times it is rounded out of its inset.)
-                row = row.child(div().pr(px(1.0)).child(LinkButton::new(format!("{}{of} this month", say::dollars(spent))).id("costs").on_click(does("costs"))));
+                row = row.child(div().pr(px(1.0)).child(LinkButton::new(month).id("costs").on_click(does("costs"))));
             }
         }
         let line = canvas(move |g, b| style::fill_rect(g, b, sidebar::edge(&p))).paint_key(0).w_full().h(px(1.0)).flex_shrink_0();
@@ -659,14 +670,14 @@ impl Main {
     /// Under a recording's title: when, how long, and what is going on.
     fn state(&self, r: &Recording) -> (SharedString, bool) {
         if let Some(l) = self.book.now.live.as_ref().filter(|l| l.id == r.id) {
-            return (format!("{}  {}", if l.paused { "Paused" } else { "Recording" }, clock(l.ms)).into(), true);
+            return (format!("{}  {}", w(if l.paused { "Paused" } else { "Recording [now]" }), clock(l.ms)).into(), true);
         }
         let task = self.book.now.tasks.iter().find(|t| t.id == r.id);
         let last = match task {
-            Some(t) => say::step(t.step).1.map_or_else(|| "transcribing".to_owned(), |f| format!("transcribing {:.0}%", f * 100.0)),
-            None if r.trouble.is_some() => "needs attention".into(),
-            None if r.second.is_some() => "two transcripts".into(),
-            None if r.state == State::Recorded => "no transcript".into(),
+            Some(t) => say::step(t.step).1.map_or_else(|| w("transcribing").to_string(), |f| say!("transcribing {}%", (f * 100.0).round() as u32)),
+            None if r.trouble.is_some() => w("needs attention").into(),
+            None if r.second.is_some() => w("two transcripts").into(),
+            None if r.state == State::Recorded => w("no transcript").into(),
             None => String::new(),
         };
         // (Its length is on its page. A row has room for one of the two.)
@@ -678,9 +689,9 @@ impl Main {
     /// list, and at least one. None when there are none.
     fn meetings(&self, high: f32, cx: &mut Cx<Self>) -> Option<(f32, Element)> {
         let some = !self.book.files.recordings.is_empty();
-        let mut rows = vec![Row::heading("Today")];
+        let mut rows = vec![Row::heading(w("Today"))];
         if some {
-            rows.push(Row::heading("Recordings"));
+            rows.push(Row::heading(w("Recordings")));
         }
         let room = if some { high / 2.0 } else { high };
         let fit = ((room - sidebar::height(&rows)) / sidebar::ROW).clamp(1.0, MEETINGS as f32) as usize;
@@ -689,7 +700,7 @@ impl Main {
             return None;
         }
         let at = self.book.today.at;
-        let when = |p: &Planned| if p.on(at) { "now".to_owned() } else { say::time(p.from) };
+        let when = |p: &Planned| if p.on(at) { w("now").to_string() } else { say::time(p.from) };
         rows.splice(1..1, shown.iter().map(|p| Row::new("", p.meeting.title.clone()).value(when(p))));
         let keys: Vec<String> = shown.iter().map(|p| p.meeting.key.clone()).collect();
         let chosen = self.plan.as_ref().and_then(|k| keys.iter().position(|key| key == k)).map(|i| i + 1);
@@ -708,7 +719,7 @@ impl Main {
     fn side(&self, high: f32, cx: &mut Cx<Self>) -> Element {
         let meetings = self.meetings(high, cx);
         let rows = self.book.files.recordings.len();
-        let list = ColumnListView::new(cx, "recordings", &self.list, [Column::new("Recording", 120.0)], rows, |v: &Self, cell, g| {
+        let list = ColumnListView::new(cx, "recordings", &self.list, [Column::new(w("Recording"), 120.0)], rows, |v: &Self, cell, g| {
             let Some(r) = v.book.files.recordings.get(cell.row) else { return };
             let p = theme::palette();
             let b = cell.bounds;
@@ -716,13 +727,13 @@ impl Main {
             let (first, second) = style::two_line_centres(b);
             let (line, live) = v.state(r);
             let (mut left, right) = (b.left() + px(m::WINDOW_INSET), b.right() - px(m::WINDOW_INSET));
-            style::label_fit(g, left, first, style::Align::Left, r.title.clone(), style::PLAIN_SIZE, style::ui_font(FontWeight::BOLD), cell.text_color, right - left);
+            style::label_fit(g, left, first, style::Align::Left, say::title(&r.title), style::PLAIN_SIZE, style::ui_font(FontWeight::BOLD), cell.text_color, right - left);
             if live {
                 style::dot(g, point(left + px(4.0), second), 7.0, style::c(p.hue(Hue::Red)));
                 left += px(8.0 + m::TIGHT);
             }
             style::label_fit(g, left, second, style::Align::Left, line.clone(), style::SMALL_SIZE, style::ui_font(FontWeight::NORMAL), quiet, right - left);
-            cell.say(format!("{}  {line}", r.title));
+            cell.say(format!("{}  {line}", say::title(&r.title)));
         })
         .no_header()
         .bare()
@@ -730,7 +741,7 @@ impl Main {
         .on_past_end(cx.msg_with(|down: &bool| if *down { Msg::Moved } else { Msg::PastRecordings }))
         .row_height(sidebar::TWO_LINE_ROW)
         .row_key(|v: &Self, row| v.book.files.recordings.get(row).map_or(0, |r| style::key((&r.id, &r.title, v.state(r).0))))
-        .type_select(|v: &Self, row| v.book.files.recordings.get(row).map(|r| r.title.clone()).unwrap_or_default().into())
+        .type_select(|v: &Self, row| v.book.files.recordings.get(row).map(|r| say::title(&r.title)).unwrap_or_default())
         .on_context(cx.msg_with(|(row, at): &(usize, Point<Pixels>)| Msg::Menu(*row, *at)))
         .on_select(cx.msg_with(|_: &()| Msg::Chosen));
         // (Beside the page there is nothing to open, and Return is for the
@@ -838,8 +849,8 @@ impl View for Main {
             Msg::PlayFrom(ms) => self.play(ms, cx),
             Msg::Who(who) => self.rename_speaker(&who, cx),
             Msg::Mine(id, speaker) => {
-                let said = "Carbon can recognise you in the next room by itself. It keeps 256 numbers that describe your voice, on this computer, and no sound.";
-                open_alert(cx, "Remember your voice?", crate::APP_ID, said, &["Not Now", "Remember It"], move |b, _| {
+                let said = w("Carbon can recognise you in the next room by itself. It keeps 256 numbers that describe your voice, on this computer, and no sound.");
+                open_alert(cx, &w("Remember your voice?"), crate::APP_ID, &said, &["Not Now", &w("Remember It")], move |b, _| {
                     if *b == Some(1) {
                         crate::voice::ask(Ask::Learn(Lesson::Speaker { id: id.clone(), speaker: speaker.clone() }));
                         crate::voice::open();
@@ -847,7 +858,7 @@ impl View for Main {
                 });
             }
             Msg::Plays(n, _) if n != self.turn => {}
-            Msg::Plays(_, Err(e)) => _ = open_alert(cx, "It can’t be played", crate::APP_ID, &e, &["OK"], |_, _| {}),
+            Msg::Plays(_, Err(e)) => _ = open_alert(cx, &w("It can’t be played"), crate::APP_ID, &e, &["OK"], |_, _| {}),
             Msg::Plays(n, Ok(player)) => {
                 self.page.playing = Some(Playing { player, line: None });
                 cx.send(Msg::Tick(n));

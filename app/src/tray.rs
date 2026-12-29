@@ -13,7 +13,7 @@ use zbus::{
     zvariant::{ObjectPath, OwnedValue, StructureBuilder, Value},
 };
 
-use crate::say;
+use crate::{say, words::w};
 
 const ITEM: &str = "/StatusNotifierItem";
 const MENU: &str = "/Menu";
@@ -41,7 +41,7 @@ struct Sign {
 
 impl Sign {
     fn of(l: &Live) -> Sign {
-        Sign { title: l.title.clone(), minutes: l.ms / 60_000, paused: l.paused, levels: l.levels.map(|v| (v * 8.0).round() as u8), computer: !l.room }
+        Sign { title: say::title(&l.title).to_string(), minutes: l.ms / 60_000, paused: l.paused, levels: l.levels.map(|v| (v * 8.0).round() as u8), computer: !l.room }
     }
 }
 
@@ -164,9 +164,9 @@ impl Item {
 fn tip(s: &Sign) -> String {
     let long = say::length(s.minutes * 60_000);
     match (s.paused, s.minutes) {
-        (true, _) => format!("Paused: {}, {long}", s.title),
-        (false, 0) => format!("Recording {}", s.title),
-        (false, _) => format!("Recording {}, {long}", s.title),
+        (true, _) => say!("Paused: {}, {}", s.title, long),
+        (false, 0) => say!("Recording {}", s.title),
+        (false, _) => say!("Recording {}, {}", s.title, long),
     }
 }
 
@@ -207,9 +207,9 @@ impl Entries {
         let children = vec![
             child(node(TITLE, vec![("label", label(&tip(&s))), ("enabled", own(false))], Vec::new())),
             child(node(LINE, vec![("type", own("separator"))], Vec::new())),
-            item(PAUSE, if s.paused { "Go On" } else { "Pause" }),
-            item(STOP, "Stop"),
-            child(node(DROP, vec![("label", label("Don’t Keep This One")), ("children-display", own("submenu"))], vec![item(REALLY, "Delete the Recording")])),
+            item(PAUSE, &w(if s.paused { "Go On" } else { "Pause" })),
+            item(STOP, &w("Stop")),
+            child(node(DROP, vec![("label", label(&w("Don’t Keep This One"))), ("children-display", own("submenu"))], vec![item(REALLY, &w("Delete the Recording"))])),
         ];
         node(0, vec![("children-display", own("submenu"))], children)
     }

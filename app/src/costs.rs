@@ -14,7 +14,9 @@ use olo_kit::{
     file_panel::{self, FilePanel, PanelResult},
     metrics as m,
     palette::{self, Hue},
-    point, px, size, style, theme, tip,
+    point, px, size,
+    style::{self, decimal_mark},
+    theme, tip,
     widgets::{Button, Column, ColumnListView, ListModel, MenuField, SCROLL_BAR, StatusBar, StringView, TextControl, TextField, TextFieldEvent, open_alert, sidebar, text_field},
 };
 
@@ -22,6 +24,7 @@ use crate::{
     hub::{Book, Ear, hub},
     say,
     win::MIN,
+    words::{count, fill, w},
 };
 
 /// The columns after the meeting: when, the model, the sound that was sent,
@@ -55,12 +58,12 @@ thread_local! {
 }
 
 pub fn open() {
-    KEPT.with_borrow_mut(|kept| olo_kit::open_or_raise(kept, WindowOptions::new("Costs", 640.0, 520.0).min_size(MIN.0, MIN.1).keep_size("costs").child(), Costs::new));
+    KEPT.with_borrow_mut(|kept| olo_kit::open_or_raise(kept, WindowOptions::new(w("Costs"), 640.0, 520.0).min_size(MIN.0, MIN.1).keep_size("costs").child(), Costs::new));
 }
 
 /// "December 2026".
 fn said((year, month): (i16, i8)) -> String {
-    format!("{} {year}", clock::month_name(month as u8, false))
+    clock::month_year(year.into(), month as u8, false)
 }
 
 fn model_name(id: &str) -> String {
@@ -72,8 +75,8 @@ impl Costs {
         let to = cx.messenger();
         let ear = hub().listen(move |b| _ = to.send(Msg::Book(Box::new(b.clone()))));
         let book = hub().book();
-        let limit = book.files.settings.limit.map(|l| format!("{l}")).unwrap_or_default();
-        let limit = text_field(cx, |f| f.name("Limit for a month in dollars").hint("none").max_len(8).with_text(limit));
+        let limit = book.files.settings.limit.map(|l| format!("{l}").replace('.', &decimal_mark().to_string())).unwrap_or_default();
+        let limit = text_field(cx, |f| f.name(w("Limit for a month in dollars")).hint(w("none")).max_len(8).with_text(limit));
         cx.subscribe(&limit, |v: &mut Costs, e: &TextFieldEvent, cx| {
             if let TextFieldEvent::Changed = e {
                 let limit = v.limit.read(cx).text().trim().trim_start_matches('$').replace(',', ".").parse().ok().filter(|l: &f64| l.is_finite() && *l >= 0.0);
@@ -93,10 +96,10 @@ impl Costs {
     }
 
     fn save(&self, cx: &mut Cx<Self>) {
-        let name = self.on.map_or_else(|| "Carbon costs.csv".to_owned(), |(y, m)| format!("Carbon costs {y}-{m:02}.csv"));
+        let name = self.on.map_or_else(|| format!("{}.csv", w("Carbon costs")), |(y, m)| format!("{} {y}-{m:02}.csv", w("Carbon costs")));
         let to = cx.messenger();
         let at = std::env::home_dir().unwrap_or_default();
-        file_panel::show("Save as CSV", FilePanel::save(at, name).types(&["csv"]), move |a| {
+        file_panel::show(w("Save as CSV"), FilePanel::save(at, name).types(&["csv"]), move |a| {
             if let PanelResult::Chosen(path) = a.result {
                 let _ = to.send(Msg::Save(path));
             }
@@ -127,7 +130,7 @@ impl Costs {
                 style::fill_rect(g, olo_kit::Bounds::new(at, size(thick, px(tall))), style::c(fill));
                 style::fill_rect(g, olo_kit::Bounds::new(point(b.left(), foot), size(b.size.width, px(1.0))), sidebar::edge(&p));
                 if dollars > 0.0 {
-                    style::label(g, b.center().x, at.y - px(8.0), style::Align::Center, format!("${dollars:.2}"), style::SMALL_SIZE, font, ink);
+                    style::label(g, b.center().x, at.y - px(8.0), style::Align::Center, say::money(dollars), style::SMALL_SIZE, font, ink);
                 }
             })
             .paint_key(style::key((on.0, on.1, chosen, (dollars * 100.0) as i64, (most * 100.0) as i64)))
@@ -141,12 +144,19 @@ impl Costs {
     fn table(&self, wide: f32, cx: &mut Cx<Self>) -> Element {
         let full = wide >= WIDE;
         let inner = wide - 2.0 * m::WINDOW_INSET - SCROLL_BAR - 4.0;
-        let used = if full { COLUMNS.iter().sum::<f32>() } else { COLUMNS[0] + COLUMNS[3] };
-        let first = Column::new("Meeting", (inner - used).max(80.0)).no_sort();
-        let when = Column::new("When", COLUMNS[0]).no_sort();
-        let cost = Column::new("Cost", COLUMNS[3]).right().no_sort();
+        // (As wide as their words at least, with the room that a cell keeps.)
+        let room = |t: SharedString| say::wide(&t, style::PLAIN_SIZE) + 2.0 * m::SPACING;
+        let mut columns = [("When", 0), ("Model", 1), ("Sound Sent", 2), ("Cost", 3)].map(|(t, i)| COLUMNS[i].max(room(w(t))));
+        for c in self.rows() {
+            columns[0] = columns[0].max(room(say::moment(c.at).into()));
+            columns[2] = columns[2].max(room(say::length(c.ms).into()));
+        }
+        let used = if full { columns.iter().sum::<f32>() } else { columns[0] + columns[3] };
+        let first = Column::new(w("Meeting"), (inner - used).max(80.0)).no_sort();
+        let when = Column::new(w("When"), columns[0]).no_sort();
+        let cost = Column::new(w("Cost"), columns[3]).right().no_sort();
         let columns = if full {
-            vec![first, when, Column::new("Model", COLUMNS[1]).no_sort(), Column::new("Sound Sent", COLUMNS[2]).right().no_sort(), cost]
+            vec![first, when, Column::new(w("Model"), columns[1]).no_sort(), Column::new(w("Sound Sent"), columns[2]).right().no_sort(), cost]
         } else {
             vec![first, when, cost]
         };
@@ -159,8 +169,8 @@ impl Costs {
             let plain = style::ui_font(FontWeight::NORMAL);
             match cell.column {
                 0 => match &c.title {
-                    Some(t) => cell.text(g, t.clone()),
-                    None => cell.text_with(g, "Deleted recording", plain, quiet),
+                    Some(t) => cell.text(g, say::title(t)),
+                    None => cell.text_with(g, w("Deleted recording"), plain, quiet),
                 },
                 1 => cell.text(g, say::moment(c.at)),
                 n if n == last => cell.text(g, say::dollars(c.dollars)),
@@ -169,7 +179,7 @@ impl Costs {
             }
         })
         .row_key(|v: &Self, row| v.rows().get(row).map_or(0, |c| style::key((&c.id, &c.title, &c.model, c.at, c.ms))))
-        .empty_text("Nothing was sent to a cloud. Models on this computer cost nothing.")
+        .empty_text(w("Nothing was sent to a cloud. Models on this computer cost nothing."))
         .on_open(cx.msg_with(|row: &usize| Msg::Open(*row)))
         .into_element()
     }
@@ -193,7 +203,7 @@ impl View for Costs {
                 cx.work(write, Msg::Saved);
             }
             Msg::Saved(Ok(())) => {}
-            Msg::Saved(Err(e)) => _ = open_alert(cx, "The file wasn’t saved", crate::APP_ID, &e, &["OK"], |_, _| {}),
+            Msg::Saved(Err(e)) => _ = open_alert(cx, &w("The file wasn’t saved"), crate::APP_ID, &e, &["OK"], |_, _| {}),
         }
         cx.invalidate();
     }
@@ -227,20 +237,19 @@ impl View for Costs {
             listed.sort_by_key(|m| std::cmp::Reverse(*m));
         }
         let at = self.on.and_then(|on| listed.iter().position(|m| *m == on)).unwrap_or(listed.len());
-        let names: Vec<SharedString> = listed.iter().map(|m| said(*m).into()).chain(["All months".into()]).collect();
-        let period = MenuField::new("period", names, at).name("Period").on_change(cx.listener(move |v: &mut Costs, i: &usize, cx| {
+        let names: Vec<SharedString> = listed.iter().map(|m| said(*m).into()).chain([w("All months")]).collect();
+        let period = MenuField::new("period", names, at).name(w("Period")).on_change(cx.listener(move |v: &mut Costs, i: &usize, cx| {
             v.on = listed.get(*i).copied();
             cx.invalidate();
         }));
-        let save = Button::new("Save as CSV…").id("save").enabled(!rows.is_empty()).on_click(cx.listener(|v: &mut Costs, _: &ClickEvent, cx| v.save(cx)));
+        let save = Button::new(w("Save as CSV…")).id("save").enabled(!rows.is_empty()).on_click(cx.listener(|v: &mut Costs, _: &ClickEvent, cx| v.save(cx)));
         let top = div().w_full().flex().flex_row().items_center().flex_shrink_0().child(period).child(div().flex_1()).child(save);
 
         // (The limit is for a month.)
         let limit = files.settings.limit.filter(|l| *l > 0.0 && self.on.is_some());
         let sent = match meetings {
-            0 => "nothing sent".to_owned(),
-            1 => format!("{} of sound from 1 meeting", say::length(ms)),
-            n => format!("{} of sound from {n} meetings", say::length(ms)),
+            0 => w("nothing sent").to_string(),
+            n => fill(count(n as u64, "{} of sound from 1 meeting", "{} of sound from {n} meetings").into(), &[&say::length(ms)]),
         };
         let total = div()
             .w_full()
@@ -250,7 +259,7 @@ impl View for Costs {
             .gap(px(m::SPACING))
             .flex_shrink_0()
             .child(StringView::new(say::dollars(dollars)).bold(true).size(20.0))
-            .child(StringView::new(limit.map_or_else(|| sent.clone(), |l| format!("of your limit of {}  ·  {sent}", say::dollars(l)))).dim(true).cut(true).beside(20.0));
+            .child(StringView::new(limit.map_or_else(|| sent.clone(), |l| format!("{}  ·  {sent}", say!("of your limit of {}", say::dollars(l))))).dim(true).cut(true).beside(20.0));
         let mut all = div().size_full().flex().flex_col().gap(px(m::STACK)).p(px(m::WINDOW_INSET)).child(top).child(total);
         if let Some(limit) = limit {
             all = all.child(div().w_full().flex_shrink_0().child(StatusBar::new((dollars / limit).min(1.0) as f32)));
@@ -265,10 +274,10 @@ impl View for Costs {
             .items_center()
             .gap(px(m::SPACING))
             .flex_shrink_0()
-            .child(StringView::new("Ask before a month costs more than $"))
+            .child(StringView::new(w("Ask before a month costs more than $")))
             .child(div().w(px(72.0)).flex_shrink_0().child(TextControl::new(cx, &self.limit)));
         let prices = say::day(say::unix(&format!("{}T12:00:00Z", catalogue().prices_of)));
-        let note = format!("Worked out from the price lists of {prices}, without tax. The provider’s bill is what counts.");
+        let note = say!("Worked out from the price lists of {}, without tax. The provider’s bill is what counts.", prices);
         all = all.child(div().w_full().flex_1().min_h(px(60.0)).child(self.table(wide, cx))).child(limit);
         all = all.child(div().w_full().flex_shrink_0().child(StringView::new(note).small(true).dim(true).wrap(true)));
         div().size_full().bg(style::c(p.panel_background)).child(all).into_element()

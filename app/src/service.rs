@@ -36,6 +36,7 @@ use olo_sync::Mutex;
 use crate::{
     say,
     tray::{Do, Tray},
+    words::{count, fill, w},
 };
 
 /// The sign is drawn again at most this often.
@@ -226,6 +227,8 @@ pub fn run() -> ExitCode {
     let waker = alarm.waker();
     let _watch = olo_kit::watch::watch(program().and_then(|p| p.parent().map(PathBuf::from)), move |_| waker.wake());
     loop {
+        // (What it says from now on is in the language that Olo has now.)
+        olo_kit::words::choose();
         for h in std::mem::take(&mut *heard.lock().unwrap()) {
             match h {
                 Heard::Told(t) => tell(&notes, &standing, &service, &t),
@@ -296,41 +299,43 @@ const CALL: &str = "call:";
 const END: &str = "end";
 
 fn tell_call(notes: &Notifier, standing: &Mutex<Notes>, service: &Service, e: &Event) {
-    let still = || format!("Carbon still records “{}”.", service.now().live.map(|l| l.title).unwrap_or_default());
+    let still = || say!("Carbon still records “{}”.", service.now().live.map(|l| say::title(&l.title)).unwrap_or_default());
     match e {
         Event::Began { call, app, meeting } => {
-            let said = meeting.as_ref().map_or_else(|| format!("A call in {app}"), |m| format!("“{}” has started", m.title));
+            let said = meeting.as_ref().map_or_else(|| say!("A call in {}", app), |m| say!("“{}” has started", m.title));
             // (Until the first call was recorded.)
             let new = service.store().recordings().iter().all(|r| r.room);
-            let body = if new { "Record it? Carbon doesn’t tell the others. That’s up to you." } else { "Record it?" };
+            let body = w(if new { "Record it? Carbon doesn’t tell the others. That’s up to you." } else { "Record it?" });
             let note = match service.earlier(meeting.as_ref()) {
                 Some(r) => {
                     let ago = (jiff::Timestamp::now().as_second() - r.ended.unwrap_or(0)) / 60;
                     let (said, body) = match (meeting, ago) {
-                        (Some(m), _) => (format!("“{}” goes on", m.title), "Go on in the same recording?".into()),
-                        (None, ..1) => (said, format!("Go on in “{}”, which ended just now?", r.title)),
-                        (None, 1) => (said, format!("Go on in “{}”, which ended a minute ago?", r.title)),
-                        (None, n) => (said, format!("Go on in “{}”, which ended {n} minutes ago?", r.title)),
+                        (Some(m), _) => (say!("“{}” goes on", m.title), w("Go on in the same recording?").into()),
+                        (None, ..1) => (said, say!("Go on in “{}”, which ended just now?", say::title(&r.title))),
+                        (None, n) => {
+                            let body = count(n.unsigned_abs(), "Go on in “{}”, which ended a minute ago?", "Go on in “{}”, which ended {n} minutes ago?");
+                            (said, fill(body.into(), &[&say::title(&r.title)]))
+                        }
                     };
-                    Note::new(said).body(body).action(format!("go-on:{}", r.id), "Go On").action("record", "New Recording")
+                    Note::new(said).body(body).action(format!("go-on:{}", r.id), w("Go On")).action("record", w("New Recording"))
                 }
-                None => Note::new(said).body(body).action("record", "Record"),
+                None => Note::new(said).body(body).action("record", w("Record")),
             };
-            put(notes, standing, &format!("{CALL}{call}"), note.action("no", "Not Now").answers().sticky(true));
+            put(notes, standing, &format!("{CALL}{call}"), note.action("no", w("Not Now")).answers().sticky(true));
         }
         Event::Left { call } => away(notes, standing, &format!("{CALL}{call}")),
         Event::Ending { left } => {
-            let body = format!("The recording stops in {}.", if *left == 1 { "1 second".into() } else { format!("{left} seconds") });
-            put(notes, standing, END, Note::new("The call is over").body(body).action("keep", "Keep Recording").action("stop", "Stop Now").answers().sticky(true));
+            let body = count(u64::from(*left), "The recording stops in 1 second.", "The recording stops in {n} seconds.");
+            put(notes, standing, END, Note::new(w("The call is over")).body(body).action("keep", w("Keep Recording")).action("stop", w("Stop Now")).answers().sticky(true));
         }
-        Event::Unsure => put(notes, standing, END, Note::new("Is the call over?").body(still()).action("keep", "Keep Recording").action("stop", "Stop Recording").answers().sticky(true)),
-        Event::Again => put(notes, standing, END, Note::new("Is this another meeting?").body(still()).action("another", "New Recording").action("keep", "Same Meeting").answers().sticky(true)),
+        Event::Unsure => put(notes, standing, END, Note::new(w("Is the call over?")).body(still()).action("keep", w("Keep Recording")).action("stop", w("Stop Recording")).answers().sticky(true)),
+        Event::Again => put(notes, standing, END, Note::new(w("Is this another meeting?")).body(still()).action("another", w("New Recording")).action("keep", w("Same Meeting")).answers().sticky(true)),
         Event::Clear | Event::Over => away(notes, standing, END),
     }
 }
 
 fn tell(notes: &Notifier, standing: &Mutex<Notes>, service: &Service, told: &Told) {
-    let title = |id: &str| service.store().recording(id).map(|r| r.title).unwrap_or_default();
+    let title = |id: &str| service.store().recording(id).map(|r| say::title(&r.title)).unwrap_or_default();
     let note = |about: &str, n: Note| put(notes, standing, about, n);
     match told {
         Told::Trouble(t) => {
@@ -346,37 +351,37 @@ fn tell(notes: &Notifier, standing: &Mutex<Notes>, service: &Service, told: &Tol
         }
         Told::Ended { id, why } => {
             let (said, more) = say::trouble(&Trouble::Ended(why.clone()));
-            note(&cut(id), Note::new(said).body(more).kind(NoteKind::Important).action("show", "Show").sticky(true));
+            note(&cut(id), Note::new(said).body(more).kind(NoteKind::Important).action("show", w("Show")).sticky(true));
         }
-        Told::Found { id } => note(&cut(id), Note::new("A recording was cut off").body(format!("The computer, or Carbon itself, stopped during “{}”. What was recorded until then is kept.", title(id))).kind(NoteKind::Important).action("show", "Show")),
+        Told::Found { id } => note(&cut(id), Note::new(w("A recording was cut off")).body(say!("The computer, or Carbon itself, stopped during “{}”. What was recorded until then is kept.", title(id))).kind(NoteKind::Important).action("show", w("Show"))),
         Told::NoModel { id } => {
-            let n = Note::new(format!("“{}” is recorded", title(id))).body("Choose what writes the transcript: a model on this computer, or one in the cloud.");
-            note(id, n.action("models", "Choose a Model").sticky(true));
+            let n = Note::new(say!("“{}” is recorded", title(id))).body(w("Choose what writes the transcript: a model on this computer, or one in the cloud."));
+            note(id, n.action("models", w("Choose a Model")).sticky(true));
         }
         Told::Limit { id, cost, spent, limit } => {
-            let n = Note::new(format!("“{}” would pass your limit", title(id))).body(say::limit_passed(*cost, *spent, *limit)).kind(NoteKind::Important);
-            note(id, n.action("over", "Transcribe Anyway").action("show", "Show").sticky(true));
+            let n = Note::new(say!("“{}” would pass your limit", title(id))).body(say::limit_passed(*cost, *spent, *limit)).kind(NoteKind::Important);
+            note(id, n.action("over", w("Transcribe Anyway")).action("show", w("Show")).sticky(true));
         }
         Told::Call(e) => tell_call(notes, standing, service, e),
-        Told::NotStarted(no) => note("recording", Note::new("The call isn’t recorded").body(say::no(no)).kind(NoteKind::Important).sticky(true)),
+        Told::NotStarted(no) => note("recording", Note::new(w("The call isn’t recorded")).body(say::no(no)).kind(NoteKind::Important).sticky(true)),
         Told::Transcribed { id, lost } => {
             for t in ["recording", track(Which::Mic), track(Which::Computer)] {
                 if service.now().live.is_none() {
                     away(notes, standing, t);
                 }
             }
-            let body = if *lost > 0 { format!("{} of it could not be transcribed. The places are marked.", say::length(*lost)) } else { "The transcript is ready.".into() };
-            note(id, Note::new(title(id)).body(body).action("show", "Show"));
+            let body = if *lost > 0 { say!("{} of it could not be transcribed. The places are marked.", say::length(*lost)) } else { w("The transcript is ready.").into() };
+            note(id, Note::new(title(id)).body(body).action("show", w("Show")));
         }
         Told::Failed { id, fault } => {
-            let n = Note::new(format!("“{}” isn’t transcribed yet", title(id))).body(say::fault(fault)).kind(NoteKind::Important);
-            note(id, n.action("again", "Try Again").action("show", "Show").sticky(!fault.passes()));
+            let n = Note::new(say!("“{}” isn’t transcribed yet", title(id))).body(say::fault(fault)).kind(NoteKind::Important);
+            note(id, n.action("again", w("Try Again")).action("show", w("Show")).sticky(!fault.passes()));
         }
         // (It woke the loop: a new version may wait for this.)
         Told::Idle => {}
         Told::NotWritten { id, fault } => {
-            let n = Note::new(format!("“{}” isn’t in the folder", title(id))).body(format!("The transcript is ready. {}", say::fault(fault))).kind(NoteKind::Important);
-            note(id, n.action("write", "Try Again").action("show", "Show").sticky(true));
+            let n = Note::new(say!("“{}” isn’t in the folder", title(id))).body(format!("{} {}", w("The transcript is ready."), say::fault(fault))).kind(NoteKind::Important);
+            note(id, n.action("write", w("Try Again")).action("show", w("Show")).sticky(true));
         }
     }
 }
@@ -417,6 +422,6 @@ fn press(notes: &Notifier, standing: &Mutex<Notes>, service: &Service, key: &str
     };
     away(notes, standing, about);
     if let Answer::No(n) = service.ask(ask) {
-        put(notes, standing, about, Note::new(service.store().recording(&id).map(|r| r.title).unwrap_or_default()).body(say::no(&n)).action("show", "Show"));
+        put(notes, standing, about, Note::new(service.store().recording(&id).map(|r| say::title(&r.title)).unwrap_or_default()).body(say::no(&n)).action("show", w("Show")));
     }
 }

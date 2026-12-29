@@ -3,6 +3,21 @@
 The newest first. The top part also stands with each release, where What’s New in
 Carbon leads.
 
+## The fifth release
+
+- Carbon’s windows, menus and notifications are now in the language that Olo is set to:
+  English, Chinese (Simplified and Traditional), Dutch, French, German, Hindi, Italian,
+  Japanese, Korean, Portuguese (Brazil), Russian or Spanish. Dates and amounts are written
+  as in that language.
+- Saved and copied transcripts keep their English “Me”, “Speaker 1” and “Date”, because
+  other programs read them. The commands in Terminal stay in English too.
+- This says nothing about the languages that Carbon can transcribe. Those are as they
+  were, and you choose them in Carbon ▸ Models….
+- Did you build Olo from source? Carbon now finds out by itself which release is in it, and
+  offers the Carbon for it, as it does for an Olo that you installed. Up to now it only said
+  that there was one, and you had to fetch it by hand. Where it can’t find out, Install
+  first asks you whether your Olo includes that release.
+
 ## The fourth release
 
 - A click on a line of a transcript chooses it, and a double click plays from there. Play

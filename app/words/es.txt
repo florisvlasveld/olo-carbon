@@ -1,0 +1,1144 @@
+# Carbon in es: the words that aren't in Olo's own catalog, or mean something else here. The format: app/src/words.rs.
+
+Costs
+Costes
+
+Limit for a month in dollars
+Límite para un mes en dólares
+
+Carbon costs
+Costes de Carbon
+
+Save as CSV
+Guardar como CSV
+
+Meeting
+Reunión
+
+Sound Sent
+Sonido enviado
+
+Deleted recording
+Grabación eliminada
+
+Nothing was sent to a cloud. Models on this computer cost nothing.
+No se envió nada a la nube. Los modelos en este ordenador no cuestan nada.
+
+The file wasn’t saved
+El archivo no se guardó
+
+All months
+Todos los meses
+
+Period
+Periodo
+
+Save as CSV…
+Guardar como CSV…
+
+nothing sent
+nada enviado
+
+of your limit of {}
+de tu límite de {}
+
+Ask before a month costs more than $
+Preguntar antes de que un mes cueste más de $
+
+Worked out from the price lists of {}, without tax. The provider’s bill is what counts.
+Calculado con las listas de precios del {}, sin impuestos. Lo que cuenta es la factura del proveedor.
+
+Rename Recording
+Cambiar el nombre de la grabación
+
+The transcript in your folder gets this title too. Its file keeps its name.
+La transcripción en tu carpeta recibe también este título. Su archivo conserva el nombre.
+
+Looking in your calendar…
+Buscando en tu calendario…
+
+Every line of {} in this transcript gets this name.
+Cada línea de {} en esta transcripción recibe este nombre.
+
+Who Is This?
+¿Quién es?
+
+Names and Terms
+Nombres y términos
+
+One on each line: people, products, words that are often misheard. Models that can use them write these correctly more often. A cloud model gets this list with the sound.
+Uno por línea: personas, productos, palabras que se suelen entender mal. Los modelos que saben usarlos los escriben bien más a menudo. Un modelo en la nube recibe esta lista junto con el sonido.
+
+Names and terms
+Nombres y términos
+
+not measured
+sin medir
+
+{} of 5: about {} wrong words in 100 for {}. {}.
+{} de 5: unas {} palabras erróneas de cada 100 ({}). {}.
+
+Not measured for {}.
+Sin medir para {}.
+
+Quality of {}
+Calidad de {}
+
+{} for an hour  ·  sound goes to {}
+{} por una hora  ·  el sonido va a: {}
+
+{}  ·  up to {} of memory
+{}  ·  hasta {} de memoria
+
+90 min in {}  ·  {}
+90 min en {}  ·  {}
+
+up to {}
+hasta {}
+
+May train on your sound.
+Puede que se entrene con tu sonido.
+
+It trains on your sound unless you switch that off in your account there. Carbon can’t do that for you, and can’t see whether you did. Set Up says where the switch is.
+Se entrena con tu sonido a menos que lo desactives en tu cuenta de allí. Carbon no puede hacerlo por ti ni ver si lo has hecho. La ventana «Configurar» dice dónde está el interruptor.
+
+Measuring how fast it is on this computer…
+Midiendo lo rápido que es en este ordenador…
+
+Until you choose, the dots under Quality are for {}. Point at them for the figures.
+Mientras no elijas, los puntos de «Calidad» son para {}. Señálalos para ver las cifras.
+
+The dots under Quality are for these languages. Point at them for the figures.
+Los puntos de «Calidad» son para estos idiomas. Señálalos para ver las cifras.
+
+In your meetings:
+En tus reuniones:
+
+Languages
+Idiomas
+
+Prices of {}, for both sides of a call. None trains on your sound unless it says so.
+Precios del {}, para los dos lados de una llamada. Ninguno se entrena con tu sonido salvo que se indique.
+
+These work without a network, on the processor. The sound stays here.
+Estos funcionan sin red, en el procesador. El sonido se queda aquí.
+
+{} for {} of sound, of a limit of {}
+{} por {} de sonido, de un límite de {}
+
+{} for {} of sound
+{} por {} de sonido
+
+Costs…
+Costes…
+
+This Month
+Este mes
+
+{} here could not be transcribed.
+{} de aquí no se pudieron transcribir.
+
+free [price]
+gratis
+
+free, {}
+gratis, {}
+
+not downloaded
+sin descargar
+
+Models…
+Modelos…
+
+in a room
+en una sala
+
+sound deleted
+sonido eliminado
+
+sound kept until {}
+sonido guardado hasta el {}
+
+sound kept until it is transcribed
+sonido guardado hasta que se transcriba
+
+sound kept
+sonido guardado
+
+Not while you record: it would be in the new recording too
+No mientras grabas: también estaría en la grabación nueva
+
+Transcribe Again
+Transcribir de nuevo
+
+Copy the whole transcript
+Copiar toda la transcripción
+
+The names are right: put the transcript in the folder
+Los nombres son correctos: poner la transcripción en la carpeta
+
+Keep {}
+Conservar {}
+
+One by {} and a new one by {}. You see the new one. The other is deleted when you choose.
+Una de {} y una nueva de {}. Ves la nueva. La otra se elimina cuando eliges.
+
+One by {} and a new one by {}. You see the first one. The other is deleted when you choose.
+Una de {} y una nueva de {}. Ves la primera. La otra se elimina cuando eliges.
+
+There are two transcripts
+Hay dos transcripciones
+
+With {}
+Con {}
+
+The sound was deleted before it was transcribed.
+El sonido se eliminó antes de transcribirse.
+
+Choose what writes the transcript: a model on this computer, or one in the cloud.
+Elige qué escribe la transcripción: un modelo en este ordenador o uno en la nube.
+
+{} does it for about {}.
+{} lo hace por unos {}.
+
+{} does it here, in about {}.
+{} lo hace aquí, en unos {}.
+
+{} does it on this computer.
+{} lo hace en este ordenador.
+
+playing
+reproduciendo
+
+going on now
+en curso ahora
+
+Something is being recorded already
+Ya se está grabando algo
+
+{} more [guests]
+{} más
+
+The recording gets this title.
+La grabación recibe este título.
+
+The recording gets this title. When one other person speaks, that is {}, unless you change it.
+La grabación recibe este título. Si habla una sola persona más, es {}, a menos que lo cambies.
+
+The recording gets this title, and these names to choose from when you say who is who.
+La grabación recibe este título, y estos nombres para elegir cuando digas quién es quién.
+
+Carbon records your microphone and what the computer plays, and writes down who said what. Nothing is sent anywhere unless you choose a cloud model.
+Carbon graba tu micrófono y lo que suena en el ordenador, y escribe quién dijo qué. No se envía nada a ningún sitio a menos que elijas un modelo en la nube.
+
+No recordings yet
+Aún no hay grabaciones
+
+Record a Call
+Grabar una llamada
+
+No recording chosen
+Ninguna grabación elegida
+
+Choose one from the list to read what was said.
+Elige una de la lista para leer lo que se dijo.
+
+The transcript is made after you stop. Everything that is heard is on the disk already.
+La transcripción se hace después de detener. Todo lo que se oye ya está en el disco.
+
+Nobody says anything in this recording.
+Nadie dice nada en esta grabación.
+
+{} paused
+{} en pausa
+
+Me
+Yo
+
+Speaker {}
+Hablante {}
+
+less than {}
+menos de {}
+
+${}
+{} $
+
+{} GB
+{} GB
+
+Waiting for the one before it
+Esperando a la anterior
+
+Getting what the model needs: {} of {}
+Obteniendo lo que necesita el modelo: {} de {}
+
+Listening for who speaks when: track {} of {}
+Escuchando quién habla y cuándo: pista {} de {}
+
+Listening for who speaks when
+Escuchando quién habla y cuándo
+
+Writing down what was said: {} of {}
+Escribiendo lo que se dijo: {} de {}
+
+The provider can’t be reached. Carbon tries again by itself when you’re online.
+No se puede contactar con el proveedor. Carbon lo intenta de nuevo por sí solo cuando tengas conexión.
+
+The provider is too busy at the moment. Carbon tries again by itself.
+El proveedor está demasiado ocupado en este momento. Carbon lo intenta de nuevo por sí solo.
+
+There is no Google Cloud sign-in on this computer. Run “{}” in Terminal, then try again.
+No hay ningún inicio de sesión de Google Cloud en este ordenador. Ejecuta «{}» en Terminal y vuelve a intentarlo.
+
+Your Google Cloud sign-in has ended. Run “{}” in Terminal, then try again.
+Tu sesión de Google Cloud ha caducado. Ejecuta «{}» en Terminal y vuelve a intentarlo.
+
+Carbon can’t use this kind of Google Cloud sign-in ({}). Run “{}” in Terminal to sign in as yourself.
+Carbon no puede usar este tipo de inicio de sesión de Google Cloud ({}). Ejecuta «{}» en Terminal para iniciar sesión con tu propia cuenta.
+
+Google Cloud refused. Your account may not use this project, or the project has no Vertex AI. It said: {}
+Google Cloud lo rechazó. Puede que tu cuenta no tenga permiso para usar este proyecto, o que el proyecto no tenga Vertex AI. Respondió: {}
+
+The provider refused: {}
+El proveedor lo rechazó: {}
+
+Carbon has no key for {}. Fill it in under Models, with Set Up.
+Carbon no tiene ninguna clave para {}. Escríbela en Modelos, con Configurar.
+
+{} doesn’t accept the key. Fill in another one under Models.
+{} no acepta la clave. Escribe otra en Modelos.
+
+Your credit at {} is used up. Add some in your account there, then try again.
+Tu saldo en {} se ha agotado. Añade más en tu cuenta de allí y vuelve a intentarlo.
+
+{} couldn’t do it: {}
+{} no pudo hacerlo: {}
+
+Carbon can’t use the login keyring, where it keeps keys: {}.
+Carbon no puede usar el depósito de claves de la sesión, donde guarda las claves: {}.
+
+The model can’t be used: {}.
+No se puede usar el modelo: {}.
+
+The model on this computer failed: {}.
+El modelo en este ordenador ha fallado: {}.
+
+The sound can’t be used: {}.
+No se puede usar el sonido: {}.
+
+Carbon can’t write to the disk: {}.
+Carbon no puede escribir en el disco: {}.
+
+This would pass your limit for this month.
+Esto superaría tu límite para este mes.
+
+It was stopped.
+Se ha detenido.
+
+Something is being recorded already.
+Ya se está grabando algo.
+
+Nothing is being recorded.
+No se está grabando nada.
+
+That recording isn’t there any more.
+Esa grabación ya no existe.
+
+The sound of this recording was deleted, so it can’t be transcribed again.
+El sonido de esta grabación se eliminó, así que no se puede transcribir de nuevo.
+
+No model is chosen yet.
+Aún no se ha elegido ningún modelo.
+
+Google needs a project. Fill it in under Models, with Set Up.
+Google necesita un proyecto. Escríbelo en Modelos, con Configurar.
+
+{} needs the name of your Speech resource. Fill it in under Models, with Set Up.
+{} necesita el nombre de tu recurso de Speech. Escríbelo en Modelos, con Configurar.
+
+That model is being used right now.
+Ese modelo se está usando ahora mismo.
+
+This costs at most {}. You have spent {} this month, and your limit is {}.
+Esto cuesta como mucho {}. Has gastado {} este mes, y tu límite es de {}.
+
+Your microphone is silent
+Tu micrófono está en silencio
+
+Carbon hears nothing at all from it. It may be switched off, or another microphone is in use.
+Carbon no oye nada en absoluto de él. Puede que esté apagado o que se esté usando otro micrófono.
+
+The call is silent
+La llamada está en silencio
+
+The computer hasn’t played anything since the recording began.
+El ordenador no ha reproducido nada desde que empezó la grabación.
+
+The microphone is gone
+El micrófono ha desaparecido
+
+Carbon goes on with the call, and with the microphone as soon as it is back.
+Carbon sigue con la llamada, y con el micrófono en cuanto vuelva.
+
+The sound of the call is gone
+El sonido de la llamada ha desaparecido
+
+Carbon goes on with your microphone, and with the call as soon as it can.
+Carbon sigue con tu micrófono, y con la llamada en cuanto pueda.
+
+The microphone you chose isn’t connected
+El micrófono que elegiste no está conectado
+
+Carbon records the one that Olo uses, until yours is back.
+Carbon graba el que usa Olo hasta que vuelva el tuyo.
+
+The disk is almost full
+El disco está casi lleno
+
+{} MB is free. The recording ends when nothing is left.
+Quedan {} MB libres. La grabación termina cuando no quede nada.
+
+Recording again
+Se vuelve a grabar
+
+The recording ended
+La grabación ha terminado
+
+{} Everything until then was kept.
+{} Todo lo anterior se ha guardado.
+
+Carbon still records “{}”.
+Carbon sigue grabando «{}».
+
+A call in {}
+Una llamada en {}
+
+“{}” has started
+«{}» ha empezado
+
+“{}” goes on
+«{}» continúa
+
+Go on in the same recording?
+¿Seguir en la misma grabación?
+
+Go on in “{}”, which ended just now?
+¿Seguir en «{}», que acaba de terminar?
+
+Go On
+Seguir
+
+New Recording
+Nueva grabación
+
+The call is over
+La llamada ha terminado
+
+Keep Recording
+Seguir grabando
+
+Is the call over?
+¿Ha terminado la llamada?
+
+Stop Recording
+Detener la grabación
+
+Is this another meeting?
+¿Es otra reunión?
+
+Same Meeting
+La misma reunión
+
+A recording was cut off
+Se cortó una grabación
+
+The computer, or Carbon itself, stopped during “{}”. What was recorded until then is kept.
+El ordenador, o el propio Carbon, se detuvo durante «{}». Se ha guardado lo grabado hasta entonces.
+
+“{}” is recorded
+«{}» está grabada
+
+Choose a Model
+Elegir un modelo
+
+“{}” would pass your limit
+«{}» superaría tu límite
+
+Transcribe Anyway
+Transcribir igualmente
+
+The call isn’t recorded
+La llamada no se está grabando
+
+{} of it could not be transcribed. The places are marked.
+{} no se pudieron transcribir. Los lugares están marcados.
+
+The transcript is ready.
+La transcripción está lista.
+
+“{}” isn’t transcribed yet
+«{}» aún no está transcrita
+
+“{}” isn’t in the folder
+«{}» no está en la carpeta
+
+Set Up {}
+Configurar {}
+
+name or endpoint
+nombre o punto de conexión
+
+Kept. Type another to replace it
+Guardada. Escribe otra para reemplazarla
+
+Key [of a provider]
+Clave
+
+That isn’t the name of a resource on Azure, or its endpoint.
+Eso no es el nombre de un recurso de Azure ni su punto de conexión.
+
+That can’t be a key. A key is one word of at least 8 letters and digits.
+Eso no puede ser una clave. Una clave es una sola palabra de al menos 8 letras y cifras.
+
+No resource answers to that name. Is it spelled as in the Azure portal, and are you online?
+Ningún recurso responde a ese nombre. ¿Está escrito como en el portal de Azure? ¿Tienes conexión?
+
+{} can’t be reached. Are you online?
+No se puede contactar con {}. ¿Tienes conexión?
+
+{} is too busy at the moment. Try again in a minute.
+{} está demasiado ocupado en este momento. Inténtalo de nuevo en un minuto.
+
+{} doesn’t accept the key.
+{} no acepta la clave.
+
+The project that pays, and that your sound is sent to. You sign in with “{}” in Terminal. Carbon keeps no password.
+El proyecto que paga y al que se envía tu sonido. Inicias sesión con «{}» en Terminal. Carbon no guarda ninguna contraseña.
+
+Its name or its endpoint, as the Azure portal shows them.
+Su nombre o su punto de conexión, como los muestra el portal de Azure.
+
+Carbon asks whether the key works before it keeps it, in your login keyring. No sound is sent for that.
+Carbon pregunta si la clave funciona antes de guardarla en tu depósito de claves. Para eso no se envía ningún sonido.
+
+Get a key from {}
+Obtener una clave de {}
+
+Paused: {}, {}
+En pausa: {}, {}
+
+Recording {}
+Grabando {}
+
+Recording {}, {}
+Grabando {}, {}
+
+Don’t Keep This One
+No conservar esta
+
+Delete the Recording
+Eliminar la grabación
+
+Carbon {} is installed. Close Carbon and open it again.
+Carbon {} está instalado. Cierra Carbon y vuelve a abrirlo.
+
+Carbon {} is ready. It is installed when the recording is over.
+Carbon {} está listo. Se instala cuando termine la grabación.
+
+Carbon {} is ready. It is installed when the transcript is written.
+Carbon {} está listo. Se instala cuando la transcripción esté escrita.
+
+Carbon {} is ready. It is installed when the model is downloaded.
+Carbon {} está listo. Se instala cuando el modelo esté descargado.
+
+Carbon {} is ready. It is installed when your voice is learnt.
+Carbon {} está listo. Se instala cuando haya aprendido tu voz.
+
+Carbon {} is ready. It is installed when you close the form.
+Carbon {} está listo. Se instala cuando cierres el formulario.
+
+Your Voice
+Tu voz
+
+Carbon heard too little of you
+Carbon te ha oído muy poco
+
+It needs at least 12 seconds of you talking. Sit closer to the microphone, or use a call in which you say more.
+Necesita al menos 12 segundos en los que hables. Siéntate más cerca del micrófono o usa una llamada en la que digas más.
+
+Carbon heard more than one voice
+Carbon ha oído más de una voz
+
+It can’t be certain which one is yours. Try it where nobody else talks, or use another call.
+No puede estar seguro de cuál es la tuya. Inténtalo donde no hable nadie más o usa otra llamada.
+
+The model couldn’t be downloaded
+No se pudo descargar el modelo
+
+It is 27 MB, and is needed once. Try again when you’re online.
+Ocupa 27 MB y solo hace falta una vez. Inténtalo de nuevo cuando tengas conexión.
+
+Your voice wasn’t learnt
+No se ha aprendido tu voz
+
+The model that knows voices comes first
+Primero va el modelo que conoce las voces
+
+Once. After that, this works without a network.
+Una sola vez. Después, esto funciona sin red.
+
+Carbon is listening
+Carbon está escuchando
+
+Read this aloud, as you would say it in a meeting. Or talk about something else.
+Lee esto en voz alta, como lo dirías en una reunión. O habla de otra cosa.
+
+{} of {} seconds
+{} de {} segundos
+
+Carbon learns your voice
+Carbon aprende tu voz
+
+You talked for it, {}.
+Hablaste para ello, {}.
+
+From your side of “{}”, {}.
+De tu lado de «{}», {}.
+
+Carbon knows your voice
+Carbon conoce tu voz
+
+Carbon doesn’t know your voice
+Carbon no conoce tu voz
+
+In a room, everybody shares one microphone. When Carbon knows your voice, what you say there is written down as “Me”.
+En una sala, todos comparten un micrófono. Cuando Carbon conoce tu voz, lo que dices allí se escribe como «Yo».
+
+Forget It
+Olvidarla
+
+Carbon deletes what it knows of your voice
+Carbon elimina lo que sabe de tu voz
+
+Learn from a Call
+Aprender de una llamada
+
+Your side of “{}”, {}
+Tu lado de «{}», {}
+
+Talk for 30 Seconds
+Hablar 30 segundos
+
+Not while you record
+No mientras grabas
+
+Carbon keeps 256 numbers that describe your voice, on this computer. It doesn’t keep the sound, and it remembers nobody else’s voice.
+Carbon guarda 256 números que describen tu voz, en este ordenador. No guarda el sonido ni recuerda la voz de nadie más.
+
+Records meetings, and writes down who said what.
+Graba reuniones y escribe quién dijo qué.
+
+This would pass your limit
+Esto superaría tu límite
+
+Choose a model first
+Elige primero un modelo
+
+That didn’t work
+No ha funcionado
+
+Recording
+Grabación
+
+Don’t Keep This One…
+No conservar esta…
+
+Copy Transcript
+Copiar la transcripción
+
+Play from Here
+Reproducir desde aquí
+
+Copy Line
+Copiar la línea
+
+Change Name…
+Cambiar el nombre…
+
+Stop, and keep nothing?
+¿Detener y no conservar nada?
+
+Everything recorded of “{}” is deleted.
+Se elimina todo lo grabado de «{}».
+
+Don’t Keep It
+No conservarla
+
+“{}” is deleted, with its sound and its transcript. The file in your folder stays.
+«{}» se elimina, con su sonido y su transcripción. El archivo en tu carpeta se queda.
+
+“{}” is deleted, with its sound and its transcript.
+«{}» se elimina, con su sonido y su transcripción.
+
+Delete this recording?
+¿Eliminar esta grabación?
+
+Folder for Transcripts
+Carpeta para las transcripciones
+
+Olo takes the sound of your speakers out of the microphone it uses, and not out of “{}”. In a call without headphones, what the others say could be written down as yours.
+Olo quita el sonido de tus altavoces del micrófono que usa, y no de «{}». En una llamada sin auriculares, lo que dicen los demás podría escribirse como tuyo.
+
+Wear headphones
+Usa auriculares
+
+Keep Sound
+Conservar el sonido
+
+Put Transcripts in the Folder
+Poner las transcripciones en la carpeta
+
+When They Are Ready
+Cuando estén listas
+
+After I Say They Are Done
+Cuando yo diga que están bien
+
+Choose Folder…
+Elegir carpeta…
+
+Names and Terms…
+Nombres y términos…
+
+Your Voice…
+Tu voz…
+
+Ask to Record Calls
+Preguntar si se graban las llamadas
+
+The One Olo Uses
+El que usa Olo
+
+not connected
+sin conectar
+
+Record in a Room
+Grabar en una sala
+
+Transcript
+Transcripción
+
+Recordings
+Grabaciones
+
+{} of {} this month
+{} de {} este mes
+
+{} this month
+{} este mes
+
+transcribing
+transcribiendo
+
+transcribing {}%
+transcribiendo, {} %
+
+needs attention
+necesita atención
+
+two transcripts
+dos transcripciones
+
+no transcript
+sin transcripción
+
+Carbon can recognise you in the next room by itself. It keeps 256 numbers that describe your voice, on this computer, and no sound.
+Carbon puede reconocerte por sí solo en la próxima sala. Guarda 256 números que describen tu voz, en este ordenador, y nada de sonido.
+
+Remember your voice?
+¿Recordar tu voz?
+
+Remember It
+Recordarla
+
+It can’t be played
+No se puede reproducir
+
+Go on in “{}”, which ended a minute ago?
+¿Seguir en «{}», que terminó hace un minuto?
+
+it was deleted
+se eliminó
+
+nothing comes from the microphone
+no llega nada del micrófono
+
+Carbon can't run it
+Carbon no puede ejecutarlo
+
+it wrote nothing on this computer
+no escribió nada en este ordenador
+
+the recorder crashed
+la grabadora falló
+
+the download is damaged. Try it again
+la descarga está dañada. Vuelve a intentarlo
+
+its sound isn't there any more
+su sonido ya no existe
+
+Carbon’s service doesn’t answer
+el servicio de Carbon no responde
+
+Arabic
+Árabe
+
+Bulgarian
+Búlgaro
+
+Bengali
+Bengalí
+
+Greek
+Griego
+
+English
+Inglés
+
+Estonian
+Estonio
+
+Hindi
+Hindi
+
+Croatian
+Croata
+
+Hungarian
+Húngaro
+
+Indonesian
+Indonesio
+
+Korean
+Coreano
+
+Lithuanian
+Lituano
+
+Latvian
+Letón
+
+Marathi
+Maratí
+
+Maltese
+Maltés
+
+Romanian
+Rumano
+
+Slovak
+Eslovaco
+
+Slovenian
+Esloveno
+
+Tamil
+Tamil
+
+Telugu
+Telugu
+
+Thai
+Tailandés
+
+Turkish
+Turco
+
+Ukrainian
+Ucraniano
+
+Vietnamese
+Vietnamita
+
+Chinese
+Chino
+
+Needs a Google Cloud project of your own
+Necesita un proyecto propio de Google Cloud
+
+Google, FLEURS test, December 2026
+Google, prueba FLEURS, diciembre de 2026
+
+EU
+UE
+
+Microsoft calls it a preview, and its price may go up
+Microsoft lo llama versión preliminar, y su precio puede subir
+
+FLEURS test by Techsy, December 2026, with only 12 sentences for each language
+Prueba FLEURS de Techsy, diciembre de 2026, con solo 12 frases por idioma
+
+Your region
+Tu región
+
+Costs a little more when you have a list of names
+Cuesta un poco más si tienes una lista de nombres
+
+FLEURS test by AssemblyAI, November 2026, of the version for live sound; English by Techsy, of the version before
+Prueba FLEURS de AssemblyAI, noviembre de 2026, de la versión para sonido en directo; inglés de Techsy, de la versión anterior
+
+US
+EE. UU.
+
+Takes about the first 40 of your names, and costs a little more then
+Usa más o menos los 40 primeros de tus nombres, y entonces cuesta un poco más
+
+FLEURS test by AssemblyAI, November 2026, for live sound; English by Techsy
+Prueba FLEURS de AssemblyAI, noviembre de 2026, para sonido en directo; inglés de Techsy
+
+The best on this computer
+El mejor en este ordenador
+
+transcribe.cpp, FLEURS test, December 2026
+transcribe.cpp, prueba FLEURS, diciembre de 2026
+
+Small and fast
+Pequeño y rápido
+
+Takes your list of names
+Usa tu lista de nombres
+
+Your calendar has no meeting around that time.
+Tu calendario no tiene ninguna reunión a esa hora.
+
+Or the meeting it was:
+O la reunión que era:
+
+Quality
+Calidad
+
+An hour costs
+Una hora cuesta
+
+Sound goes to
+El sonido va a
+
+90 min takes
+90 min tardan
+
+In the cloud
+En la nube
+
+Change this name
+Cambiar este nombre
+
+Show the First
+Mostrar la primera
+
+Show the New One
+Mostrar la nueva
+
+It wasn’t transcribed again
+No se transcribió de nuevo
+
+It isn’t in the folder
+No está en la carpeta
+
+No transcript
+Sin transcripción
+
+Recorded, and not transcribed yet
+Grabada y aún sin transcribir
+
+Choose a Model…
+Elegir un modelo…
+
+It isn’t transcribed yet
+Aún no está transcrita
+
+Not transcribed yet
+Aún sin transcribir
+
+Transcribe
+Transcribir
+
+Record This Call
+Grabar esta llamada
+
+Record This in a Room
+Grabar esto en una sala
+
+Room
+Sala
+
+You [level]
+Tú
+
+Your microphone
+Tu micrófono
+
+Call [level]
+Llamada
+
+What the computer plays
+Lo que suena en el ordenador
+
+Google doesn’t train on your sound. A copy may stay in its cache for up to 24 hours, unless you switch that off for your project.
+Google no se entrena con tu sonido. Una copia puede quedar en su caché hasta 24 horas, a menos que lo desactives para tu proyecto.
+
+Microsoft doesn’t train on your sound, and keeps nothing after it has answered. It stays in the region of your resource.
+Microsoft no se entrena con tu sonido y no guarda nada después de responder. El sonido se queda en la región de tu recurso.
+
+Carbon uses AssemblyAI’s servers in the EU, where nothing is used for training. It deletes your sound there as soon as it has the words.
+Carbon usa los servidores de AssemblyAI en la UE, donde nada se usa para entrenar. Elimina allí tu sonido en cuanto tiene las palabras.
+
+Deepgram trains on sound unless it is told not to. Carbon tells it with every request, and then it keeps nothing after it has answered.
+Deepgram se entrena con el sonido a menos que se le diga que no. Carbon se lo dice en cada petición, y entonces Deepgram no guarda nada después de responder.
+
+ElevenLabs trains on your sound unless you switch that off in your account. Carbon can’t do that for you, and can’t see whether you did. On their site, choose Terms and Privacy under your profile, then Data Use, and switch off “Improve the models for everyone”.
+ElevenLabs se entrena con tu sonido a menos que lo desactives en tu cuenta. Carbon no puede hacerlo por ti ni ver si lo has hecho. En su sitio, elige «Terms and Privacy» en tu perfil, luego «Data Use», y desactiva «Improve the models for everyone».
+
+Record it? Carbon doesn’t tell the others. That’s up to you.
+¿Grabarla? Carbon no avisa a los demás. Eso depende de ti.
+
+Record it?
+¿Grabarla?
+
+Speech resource
+Recurso de Speech
+
+Speech resource:
+Recurso de Speech:
+
+Key:
+Clave:
+
+This takes a moment.
+Esto tarda un momento.
+
+It begins when the transcript that is being made is ready.
+Empieza cuando esté lista la transcripción que se está haciendo.
+
+Transcribe Again With
+Transcribir de nuevo con
+
+Transcribe With
+Transcribir con
+
+Until It Is Transcribed
+Hasta que se transcriba
+
+For 1 Day
+1 día
+
+For 2 Days
+2 días
+
+For a Week
+Una semana
+
+For 30 Days
+30 días
+
+Stop Playing
+Detener la reproducción
+
+Recording [now]
+Grabando
+
+{} of sound from {n} meetings
+one: {} de sonido de 1 reunión
+other: {} de sonido de {n} reuniones
+
+Go on in “{}”, which ended {n} minutes ago?
+one: ¿Seguir en «{}», que terminó hace {n} minuto?
+other: ¿Seguir en «{}», que terminó hace {n} minutos?
+
+The recording stops in {n} seconds.
+one: La grabación se detiene en {n} segundo.
+other: La grabación se detiene en {n} segundos.
+
+{}, {}
+{}, {}
+
+Guests
+Invitados
+
+{} refused: {}
+{} lo rechazó: {}
+
+Asking {}…
+Preguntando a {}…
+
+Does your Olo include release {}?
+¿Tu Olo incluye la versión {}?
+
+Carbon {} is made for it. Carbon can’t tell, because your Olo was built from source. Without that release, Carbon may not work properly.
+Carbon {} está hecho para ella. Carbon no puede saberlo, porque tu Olo se compiló desde el código fuente. Sin esa versión, es posible que Carbon no funcione bien.
+
+Carbon {} is available.
+Carbon {} está disponible.
+
+You have the newest Carbon for your Olo ({}).
+Tienes el Carbon más reciente para tu Olo ({}).
+
+There is no Carbon for Olo {} yet. The one you have was made for Olo {}.
+Todavía no hay un Carbon para Olo {}. El que tienes se hizo para Olo {}.
+
+Carbon couldn’t look for a new version: {}.
+Carbon no pudo buscar una versión nueva: {}.
+
+GitHub couldn’t be reached
+no se pudo conectar con GitHub
+
+the download was damaged
+la descarga llegó dañada
+
+the archive doesn’t hold what it should
+el archivo no contiene lo que debería
+
+the new version didn’t start on this computer
+la versión nueva no arrancó en este equipo
+
+the disk is full
+el disco está lleno
+
+it couldn’t write to {}
+no se pudo escribir en {}
+
+Asking GitHub…
+Preguntando a GitHub…
+
+Getting Carbon {}… {}%
+Descargando Carbon {}… {} %
+
+Installing Carbon {}…
+Instalando Carbon {}…
+
+Carbon {} couldn’t be installed: {}. Nothing was changed.
+No se pudo instalar Carbon {}: {}. No se cambió nada.
+
+Check for Updates Automatically
+Buscar actualizaciones automáticamente
+
+What’s New
+Novedades
+
+Always
+Siempre
+
+{} min
+{} min
+
+{} h
+{} h
+
+{} s
+{} s
+
+Download [size]
+Descarga

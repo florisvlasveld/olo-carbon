@@ -1,0 +1,1144 @@
+# Carbon in ja: the words that aren't in Olo's own catalog, or mean something else here. The format: app/src/words.rs.
+
+Costs
+費用
+
+Limit for a month in dollars
+1か月の上限（ドル）
+
+Carbon costs
+Carbonの費用
+
+Save as CSV
+CSVとして保存
+
+Meeting
+ミーティング
+
+Sound Sent
+送信した音声
+
+Deleted recording
+削除された録音
+
+Nothing was sent to a cloud. Models on this computer cost nothing.
+クラウドには何も送信されていません。このコンピューターのモデルに費用はかかりません。
+
+The file wasn’t saved
+ファイルを保存できませんでした
+
+All months
+すべての月
+
+Period
+期間
+
+Save as CSV…
+CSVとして保存…
+
+nothing sent
+送信なし
+
+of your limit of {}
+上限{}のうち
+
+Ask before a month costs more than $
+1か月の費用が次の額を超える前に確認: $
+
+Worked out from the price lists of {}, without tax. The provider’s bill is what counts.
+{}時点の価格表から計算（税別）。実際の金額は提供元の請求書によります。
+
+Rename Recording
+録音の名前を変更
+
+The transcript in your folder gets this title too. Its file keeps its name.
+フォルダの文字起こしにもこのタイトルが付きます。ファイル名は変わりません。
+
+Looking in your calendar…
+カレンダーを検索中…
+
+Every line of {} in this transcript gets this name.
+この文字起こしの{}の発言すべてに、この名前が付きます。
+
+Who Is This?
+これは誰ですか？
+
+Names and Terms
+名前と用語
+
+One on each line: people, products, words that are often misheard. Models that can use them write these correctly more often. A cloud model gets this list with the sound.
+1行に1つずつ：人名、製品名、聞き間違えられやすい言葉。対応するモデルは、これらをより正確に書けるようになります。クラウドのモデルには、このリストが音声と一緒に送られます。
+
+Names and terms
+名前と用語
+
+not measured
+未測定
+
+{} of 5: about {} wrong words in 100 for {}. {}.
+5点中{}点：100語あたり約{}語の誤り（{}）。{}。
+
+Not measured for {}.
+未測定：{}。
+
+Quality of {}
+{}の品質
+
+{} for an hour  ·  sound goes to {}
+1時間あたり{}  ·  音声の送信先：{}
+
+{}  ·  up to {} of memory
+{}  ·  メモリ最大{}
+
+90 min in {}  ·  {}
+90分の音声を{}で  ·  {}
+
+up to {}
+最大{}
+
+May train on your sound.
+音声が学習に使われる可能性があります。
+
+It trains on your sound unless you switch that off in your account there. Carbon can’t do that for you, and can’t see whether you did. Set Up says where the switch is.
+提供元のアカウントで無効にしないかぎり、音声が学習に使われます。Carbonが代わりに無効にすることも、無効になっているか確認することもできません。設定の場所は「設定する」に書かれています。
+
+Measuring how fast it is on this computer…
+このコンピューターでの速さを測定中…
+
+Until you choose, the dots under Quality are for {}. Point at them for the figures.
+選択するまで、「品質」の点は{}のものです。点を指すと数値が表示されます。
+
+The dots under Quality are for these languages. Point at them for the figures.
+「品質」の点はこれらの言語のものです。点を指すと数値が表示されます。
+
+In your meetings:
+ミーティングで使う言語：
+
+Languages
+言語
+
+Prices of {}, for both sides of a call. None trains on your sound unless it says so.
+{}時点の価格（通話の双方の音声）。記載がないかぎり、音声が学習に使われることはありません。
+
+These work without a network, on the processor. The sound stays here.
+ネットワークなしで、プロセッサ上で動作します。音声はここにとどまります。
+
+{} for {} of sound, of a limit of {}
+音声{1}で{0}、上限は{2}
+
+{} for {} of sound
+音声{1}で{0}
+
+Costs…
+費用…
+
+This Month
+今月
+
+{} here could not be transcribed.
+ここの{}は文字起こしできませんでした。
+
+free [price]
+無料
+
+free, {}
+無料、{}
+
+not downloaded
+未ダウンロード
+
+Models…
+モデル…
+
+in a room
+室内
+
+sound deleted
+音声は削除済み
+
+sound kept until {}
+音声は{}まで保存
+
+sound kept until it is transcribed
+音声は文字起こしが終わるまで保存
+
+sound kept
+音声は保存中
+
+Not while you record: it would be in the new recording too
+録音中は再生できません：新しい録音にも入ってしまいます
+
+Transcribe Again
+もう一度文字起こし
+
+Copy the whole transcript
+文字起こし全体をコピー
+
+The names are right: put the transcript in the folder
+名前は正しい：文字起こしをフォルダに入れる
+
+Keep {}
+{}を残す
+
+One by {} and a new one by {}. You see the new one. The other is deleted when you choose.
+{}によるものと、{}による新しいものがあります。表示中なのは新しいほうです。選ぶと、もう一方は削除されます。
+
+One by {} and a new one by {}. You see the first one. The other is deleted when you choose.
+{}によるものと、{}による新しいものがあります。表示中なのは最初のほうです。選ぶと、もう一方は削除されます。
+
+There are two transcripts
+文字起こしが2つあります
+
+With {}
+使用モデル：{}
+
+The sound was deleted before it was transcribed.
+音声は文字起こしの前に削除されました。
+
+Choose what writes the transcript: a model on this computer, or one in the cloud.
+文字起こしに使うものを選んでください：このコンピューターのモデル、またはクラウドのモデル。
+
+{} does it for about {}.
+{}なら約{}でできます。
+
+{} does it here, in about {}.
+{}ならここで、約{}でできます。
+
+{} does it on this computer.
+{}ならこのコンピューターでできます。
+
+playing
+再生中
+
+going on now
+進行中
+
+Something is being recorded already
+すでに録音中です
+
+{} more [guests]
+ほか{}人
+
+The recording gets this title.
+録音にこのタイトルが付きます。
+
+The recording gets this title. When one other person speaks, that is {}, unless you change it.
+録音にこのタイトルが付きます。ほかに話す人が1人だけの場合、変更しないかぎり{}になります。
+
+The recording gets this title, and these names to choose from when you say who is who.
+録音にこのタイトルが付き、誰が誰かを指定するときにこれらの名前から選べます。
+
+Carbon records your microphone and what the computer plays, and writes down who said what. Nothing is sent anywhere unless you choose a cloud model.
+Carbonはマイクとコンピューターで再生される音を録音し、誰が何を言ったかを書き起こします。クラウドのモデルを選ばないかぎり、どこにも送信されません。
+
+No recordings yet
+録音はまだありません
+
+Record a Call
+通話を録音
+
+No recording chosen
+録音が選択されていません
+
+Choose one from the list to read what was said.
+リストから選ぶと、話された内容を読めます。
+
+The transcript is made after you stop. Everything that is heard is on the disk already.
+文字起こしは停止後に作成されます。聞こえた音はすべて、すでにディスクに保存されています。
+
+Nobody says anything in this recording.
+この録音では誰も話していません。
+
+{} paused
+{} 一時停止中
+
+Me
+自分
+
+Speaker {}
+話者{}
+
+less than {}
+{}未満
+
+${}
+${}
+
+{} GB
+{} GB
+
+Waiting for the one before it
+前の処理を待っています
+
+Getting what the model needs: {} of {}
+モデルに必要なものを取得中：{} / {}
+
+Listening for who speaks when: track {} of {}
+誰がいつ話しているかを確認中：トラック{} / {}
+
+Listening for who speaks when
+誰がいつ話しているかを確認中
+
+Writing down what was said: {} of {}
+話された内容を書き起こし中：{} / {}
+
+The provider can’t be reached. Carbon tries again by itself when you’re online.
+提供元に接続できません。オンラインになると、Carbonが自動的に再試行します。
+
+The provider is too busy at the moment. Carbon tries again by itself.
+提供元が現在混み合っています。Carbonが自動的に再試行します。
+
+There is no Google Cloud sign-in on this computer. Run “{}” in Terminal, then try again.
+このコンピューターではGoogle Cloudにサインインしていません。ターミナルで「{}」を実行してから、もう一度お試しください。
+
+Your Google Cloud sign-in has ended. Run “{}” in Terminal, then try again.
+Google Cloudのサインインの有効期限が切れました。ターミナルで「{}」を実行してから、もう一度お試しください。
+
+Carbon can’t use this kind of Google Cloud sign-in ({}). Run “{}” in Terminal to sign in as yourself.
+Carbonでは、この種類のGoogle Cloudサインイン（{}）を使えません。ターミナルで「{}」を実行し、ご自身のアカウントでサインインしてください。
+
+Google Cloud refused. Your account may not use this project, or the project has no Vertex AI. It said: {}
+Google Cloudに拒否されました。アカウントにこのプロジェクトを使う権限がないか、プロジェクトにVertex AIがない可能性があります。応答：{}
+
+The provider refused: {}
+提供元に拒否されました：{}
+
+Carbon has no key for {}. Fill it in under Models, with Set Up.
+Carbonに{}のキーがありません。「モデル」の「設定する」で入力してください。
+
+{} doesn’t accept the key. Fill in another one under Models.
+{}がキーを受け付けません。「モデル」で別のキーを入力してください。
+
+Your credit at {} is used up. Add some in your account there, then try again.
+{}のクレジットを使い切りました。提供元のアカウントで追加してから、もう一度お試しください。
+
+{} couldn’t do it: {}
+{}で処理できませんでした：{}
+
+Carbon can’t use the login keyring, where it keeps keys: {}.
+Carbonは、キーを保管するログインキーリングを使えません：{}。
+
+The model can’t be used: {}.
+モデルを使えません：{}。
+
+The model on this computer failed: {}.
+このコンピューターのモデルでエラーが起きました：{}。
+
+The sound can’t be used: {}.
+音声を使えません：{}。
+
+Carbon can’t write to the disk: {}.
+Carbonはディスクに書き込めません：{}。
+
+This would pass your limit for this month.
+今月の上限を超えてしまいます。
+
+It was stopped.
+停止されました。
+
+Something is being recorded already.
+すでに録音中です。
+
+Nothing is being recorded.
+録音中のものはありません。
+
+That recording isn’t there any more.
+その録音はもうありません。
+
+The sound of this recording was deleted, so it can’t be transcribed again.
+この録音の音声は削除されたため、もう一度文字起こしすることはできません。
+
+No model is chosen yet.
+モデルがまだ選択されていません。
+
+Google needs a project. Fill it in under Models, with Set Up.
+Googleにはプロジェクトが必要です。「モデル」の「設定する」で入力してください。
+
+{} needs the name of your Speech resource. Fill it in under Models, with Set Up.
+{}にはSpeechリソースの名前が必要です。「モデル」の「設定する」で入力してください。
+
+That model is being used right now.
+そのモデルは現在使用中です。
+
+This costs at most {}. You have spent {} this month, and your limit is {}.
+費用は最大{}です。今月はすでに{}を使っていて、上限は{}です。
+
+Your microphone is silent
+マイクが無音です
+
+Carbon hears nothing at all from it. It may be switched off, or another microphone is in use.
+Carbonには、マイクからまったく音が聞こえません。オフになっているか、別のマイクが使われている可能性があります。
+
+The call is silent
+通話が無音です
+
+The computer hasn’t played anything since the recording began.
+録音を始めてから、コンピューターで何も再生されていません。
+
+The microphone is gone
+マイクがなくなりました
+
+Carbon goes on with the call, and with the microphone as soon as it is back.
+Carbonは通話の録音を続けます。マイクが戻りしだい、マイクも録音します。
+
+The sound of the call is gone
+通話の音声がなくなりました
+
+Carbon goes on with your microphone, and with the call as soon as it can.
+Carbonはマイクの録音を続けます。可能になりしだい、通話も録音します。
+
+The microphone you chose isn’t connected
+選択したマイクが接続されていません
+
+Carbon records the one that Olo uses, until yours is back.
+選択したマイクが戻るまで、CarbonはOloが使うマイクを録音します。
+
+The disk is almost full
+ディスクの空きがほとんどありません
+
+{} MB is free. The recording ends when nothing is left.
+空きは{} MBです。空きがなくなると録音は終了します。
+
+Recording again
+録音を再開しました
+
+The recording ended
+録音が終了しました
+
+{} Everything until then was kept.
+{}それまでの分はすべて保存されています。
+
+Carbon still records “{}”.
+Carbonは「{}」をまだ録音しています。
+
+A call in {}
+{}での通話
+
+“{}” has started
+「{}」が始まりました
+
+“{}” goes on
+「{}」が続いています
+
+Go on in the same recording?
+同じ録音で続けますか？
+
+Go on in “{}”, which ended just now?
+終了したばかりの「{}」で続けますか？
+
+Go On
+続ける
+
+New Recording
+新しい録音
+
+The call is over
+通話が終わりました
+
+Keep Recording
+録音を続ける
+
+Is the call over?
+通話は終わりましたか？
+
+Stop Recording
+録音を停止
+
+Is this another meeting?
+別のミーティングですか？
+
+Same Meeting
+同じミーティング
+
+A recording was cut off
+録音が途中で切れました
+
+The computer, or Carbon itself, stopped during “{}”. What was recorded until then is kept.
+「{}」の途中で、コンピューターまたはCarbon自体が停止しました。それまでに録音された分は保存されています。
+
+“{}” is recorded
+「{}」を録音しました
+
+Choose a Model
+モデルを選択
+
+“{}” would pass your limit
+「{}」は上限を超えます
+
+Transcribe Anyway
+それでも文字起こし
+
+The call isn’t recorded
+通話は録音されていません
+
+{} of it could not be transcribed. The places are marked.
+そのうち{}は文字起こしできませんでした。該当する箇所に印があります。
+
+The transcript is ready.
+文字起こしの準備ができました。
+
+“{}” isn’t transcribed yet
+「{}」はまだ文字起こしされていません
+
+“{}” isn’t in the folder
+「{}」はフォルダにありません
+
+Set Up {}
+{}の設定
+
+name or endpoint
+名前またはエンドポイント
+
+Kept. Type another to replace it
+保存済み。別のキーを入力すると置き換わります
+
+Key [of a provider]
+キー
+
+That isn’t the name of a resource on Azure, or its endpoint.
+Azureのリソース名でも、そのエンドポイントでもありません。
+
+That can’t be a key. A key is one word of at least 8 letters and digits.
+これはキーではありません。キーは8文字以上の英数字からなる1語です。
+
+No resource answers to that name. Is it spelled as in the Azure portal, and are you online?
+その名前のリソースから応答がありません。Azureポータルと同じつづりですか？オンラインですか？
+
+{} can’t be reached. Are you online?
+{}に接続できません。オンラインですか？
+
+{} is too busy at the moment. Try again in a minute.
+{}は現在混み合っています。1分後にもう一度お試しください。
+
+{} doesn’t accept the key.
+{}がキーを受け付けません。
+
+The project that pays, and that your sound is sent to. You sign in with “{}” in Terminal. Carbon keeps no password.
+支払いを行い、音声の送信先となるプロジェクトです。ターミナルの「{}」でサインインします。Carbonはパスワードを保存しません。
+
+Its name or its endpoint, as the Azure portal shows them.
+Azureポータルに表示される名前またはエンドポイント。
+
+Carbon asks whether the key works before it keeps it, in your login keyring. No sound is sent for that.
+Carbonは、キーが使えるか確認してからログインキーリングに保存します。そのために音声が送られることはありません。
+
+Get a key from {}
+{}でキーを取得
+
+Paused: {}, {}
+一時停止中：{}、{}
+
+Recording {}
+{}を録音中
+
+Recording {}, {}
+{}を録音中、{}
+
+Don’t Keep This One
+この録音を残さない
+
+Delete the Recording
+録音を削除
+
+Carbon {} is installed. Close Carbon and open it again.
+Carbon {}をインストールしました。Carbonを閉じて、もう一度開いてください。
+
+Carbon {} is ready. It is installed when the recording is over.
+Carbon {}の準備ができました。録音が終わるとインストールされます。
+
+Carbon {} is ready. It is installed when the transcript is written.
+Carbon {}の準備ができました。文字起こしが書き終わるとインストールされます。
+
+Carbon {} is ready. It is installed when the model is downloaded.
+Carbon {}の準備ができました。モデルのダウンロードが終わるとインストールされます。
+
+Carbon {} is ready. It is installed when your voice is learnt.
+Carbon {}の準備ができました。声の学習が終わるとインストールされます。
+
+Carbon {} is ready. It is installed when you close the form.
+Carbon {}の準備ができました。フォームを閉じるとインストールされます。
+
+Your Voice
+自分の声
+
+Carbon heard too little of you
+Carbonは声を十分に聞き取れませんでした
+
+It needs at least 12 seconds of you talking. Sit closer to the microphone, or use a call in which you say more.
+12秒以上話している必要があります。マイクに近づくか、もっと話している通話を使ってください。
+
+Carbon heard more than one voice
+Carbonに複数の声が聞こえました
+
+It can’t be certain which one is yours. Try it where nobody else talks, or use another call.
+どれがあなたの声か確信が持てません。ほかに話す人がいない場所で試すか、別の通話を使ってください。
+
+The model couldn’t be downloaded
+モデルをダウンロードできませんでした
+
+It is 27 MB, and is needed once. Try again when you’re online.
+27 MBで、必要なのは1回だけです。オンラインのときにもう一度お試しください。
+
+Your voice wasn’t learnt
+声を学習できませんでした
+
+The model that knows voices comes first
+まず、声を聞き分けるモデルを用意します
+
+Once. After that, this works without a network.
+1回だけです。その後はネットワークなしで動作します。
+
+Carbon is listening
+Carbonが聞いています
+
+Read this aloud, as you would say it in a meeting. Or talk about something else.
+ミーティングで話すように、これを声に出して読んでください。別のことを話してもかまいません。
+
+{} of {} seconds
+{} / {}秒
+
+Carbon learns your voice
+Carbonが声を学習しています
+
+You talked for it, {}.
+このために話した日時：{}。
+
+From your side of “{}”, {}.
+「{}」のあなた側の音声から、{}。
+
+Carbon knows your voice
+Carbonはあなたの声を知っています
+
+Carbon doesn’t know your voice
+Carbonはあなたの声を知りません
+
+In a room, everybody shares one microphone. When Carbon knows your voice, what you say there is written down as “Me”.
+室内では全員が1つのマイクを共有します。Carbonがあなたの声を知っていると、そこでの発言は「自分」として書き起こされます。
+
+Forget It
+忘れる
+
+Carbon deletes what it knows of your voice
+あなたの声についての情報をCarbonから削除します
+
+Learn from a Call
+通話から学習
+
+Your side of “{}”, {}
+「{}」のあなた側の音声、{}
+
+Talk for 30 Seconds
+30秒間話す
+
+Not while you record
+録音中は使えません
+
+Carbon keeps 256 numbers that describe your voice, on this computer. It doesn’t keep the sound, and it remembers nobody else’s voice.
+Carbonは、あなたの声を表す256個の数値をこのコンピューターに保存します。音声は保存せず、ほかの人の声も記憶しません。
+
+Records meetings, and writes down who said what.
+ミーティングを録音し、誰が何を言ったかを書き起こします。
+
+This would pass your limit
+上限を超えてしまいます
+
+Choose a model first
+先にモデルを選んでください
+
+That didn’t work
+うまくいきませんでした
+
+Recording
+録音
+
+Don’t Keep This One…
+この録音を残さない…
+
+Copy Transcript
+文字起こしをコピー
+
+Play from Here
+ここから再生
+
+Copy Line
+行をコピー
+
+Change Name…
+名前を変更…
+
+Stop, and keep nothing?
+停止して、何も残しませんか？
+
+Everything recorded of “{}” is deleted.
+「{}」で録音した内容はすべて削除されます。
+
+Don’t Keep It
+残さない
+
+“{}” is deleted, with its sound and its transcript. The file in your folder stays.
+「{}」を、音声と文字起こしとともに削除します。フォルダ内のファイルは残ります。
+
+“{}” is deleted, with its sound and its transcript.
+「{}」を、音声と文字起こしとともに削除します。
+
+Delete this recording?
+この録音を削除しますか？
+
+Folder for Transcripts
+文字起こしのフォルダ
+
+Olo takes the sound of your speakers out of the microphone it uses, and not out of “{}”. In a call without headphones, what the others say could be written down as yours.
+Oloは自分が使うマイクからスピーカーの音を取り除きますが、「{}」からは取り除きません。ヘッドホンなしの通話では、ほかの人の発言があなたの発言として書き起こされる可能性があります。
+
+Wear headphones
+ヘッドホンを使用してください
+
+Keep Sound
+音声の保存期間
+
+Put Transcripts in the Folder
+文字起こしをフォルダに入れる
+
+When They Are Ready
+準備ができたとき
+
+After I Say They Are Done
+完了と指定した後
+
+Choose Folder…
+フォルダを選択…
+
+Names and Terms…
+名前と用語…
+
+Your Voice…
+自分の声…
+
+Ask to Record Calls
+通話の録音を確認する
+
+The One Olo Uses
+Oloが使うマイク
+
+not connected
+未接続
+
+Record in a Room
+室内で録音
+
+Transcript
+文字起こし
+
+Recordings
+録音
+
+{} of {} this month
+今月{} / {}
+
+{} this month
+今月{}
+
+transcribing
+文字起こし中
+
+transcribing {}%
+文字起こし中 {}%
+
+needs attention
+確認が必要です
+
+two transcripts
+文字起こしが2つ
+
+no transcript
+文字起こしなし
+
+Carbon can recognise you in the next room by itself. It keeps 256 numbers that describe your voice, on this computer, and no sound.
+Carbonは、次に室内で録音するとき自動的にあなたを認識できます。あなたの声を表す256個の数値をこのコンピューターに保存し、音声は保存しません。
+
+Remember your voice?
+声を記憶しますか？
+
+Remember It
+記憶する
+
+It can’t be played
+再生できません
+
+Go on in “{}”, which ended a minute ago?
+1分前に終了した「{}」で続けますか？
+
+it was deleted
+削除されました
+
+nothing comes from the microphone
+マイクから何も届きません
+
+Carbon can't run it
+Carbonで実行できません
+
+it wrote nothing on this computer
+このコンピューターでは何も書き出しませんでした
+
+the recorder crashed
+録音プログラムが異常終了しました
+
+the download is damaged. Try it again
+ダウンロードしたファイルが壊れています。もう一度お試しください
+
+its sound isn't there any more
+音声がもうありません
+
+Carbon’s service doesn’t answer
+Carbonのサービスが応答しません
+
+Arabic
+アラビア語
+
+Bulgarian
+ブルガリア語
+
+Bengali
+ベンガル語
+
+Greek
+ギリシャ語
+
+English
+英語
+
+Estonian
+エストニア語
+
+Hindi
+ヒンディー語
+
+Croatian
+クロアチア語
+
+Hungarian
+ハンガリー語
+
+Indonesian
+インドネシア語
+
+Korean
+韓国語
+
+Lithuanian
+リトアニア語
+
+Latvian
+ラトビア語
+
+Marathi
+マラーティー語
+
+Maltese
+マルタ語
+
+Romanian
+ルーマニア語
+
+Slovak
+スロバキア語
+
+Slovenian
+スロベニア語
+
+Tamil
+タミル語
+
+Telugu
+テルグ語
+
+Thai
+タイ語
+
+Turkish
+トルコ語
+
+Ukrainian
+ウクライナ語
+
+Vietnamese
+ベトナム語
+
+Chinese
+中国語
+
+Needs a Google Cloud project of your own
+ご自身のGoogle Cloudプロジェクトが必要です
+
+Google, FLEURS test, December 2026
+Google、FLEURSテスト、2026年12月
+
+EU
+EU
+
+Microsoft calls it a preview, and its price may go up
+Microsoftによればプレビュー版で、価格が上がる可能性があります
+
+FLEURS test by Techsy, December 2026, with only 12 sentences for each language
+TechsyによるFLEURSテスト、2026年12月、各言語わずか12文
+
+Your region
+ご利用のリージョン
+
+Costs a little more when you have a list of names
+名前のリストがあると、費用が少し増えます
+
+FLEURS test by AssemblyAI, November 2026, of the version for live sound; English by Techsy, of the version before
+AssemblyAIによるFLEURSテスト、2026年11月、ライブ音声用のバージョン。英語はTechsyによる前のバージョンの結果
+
+US
+米国
+
+Takes about the first 40 of your names, and costs a little more then
+名前のうち最初の約40個を使い、その場合は費用が少し増えます
+
+FLEURS test by AssemblyAI, November 2026, for live sound; English by Techsy
+AssemblyAIによるFLEURSテスト、2026年11月、ライブ音声用。英語はTechsyによる
+
+The best on this computer
+このコンピューターで最も高品質
+
+transcribe.cpp, FLEURS test, December 2026
+transcribe.cpp、FLEURSテスト、2026年12月
+
+Small and fast
+小さくて高速
+
+Takes your list of names
+名前のリストを使います
+
+Your calendar has no meeting around that time.
+カレンダーのその時間帯にミーティングはありません。
+
+Or the meeting it was:
+または、該当するミーティング：
+
+Quality
+品質
+
+An hour costs
+1時間の費用
+
+Sound goes to
+音声の送信先
+
+90 min takes
+90分の処理
+
+In the cloud
+クラウド
+
+Change this name
+この名前を変更
+
+Show the First
+最初のものを表示
+
+Show the New One
+新しいものを表示
+
+It wasn’t transcribed again
+もう一度文字起こしできませんでした
+
+It isn’t in the folder
+フォルダにありません
+
+No transcript
+文字起こしなし
+
+Recorded, and not transcribed yet
+録音済み、文字起こしはまだです
+
+Choose a Model…
+モデルを選択…
+
+It isn’t transcribed yet
+まだ文字起こしされていません
+
+Not transcribed yet
+まだ文字起こしされていません
+
+Transcribe
+文字起こし
+
+Record This Call
+この通話を録音
+
+Record This in a Room
+これを室内で録音
+
+Room
+室内
+
+You [level]
+あなた
+
+Your microphone
+マイク
+
+Call [level]
+通話
+
+What the computer plays
+コンピューターで再生される音
+
+Google doesn’t train on your sound. A copy may stay in its cache for up to 24 hours, unless you switch that off for your project.
+Googleが音声を学習に使うことはありません。プロジェクトで無効にしないかぎり、コピーが最大24時間キャッシュに残ることがあります。
+
+Microsoft doesn’t train on your sound, and keeps nothing after it has answered. It stays in the region of your resource.
+Microsoftが音声を学習に使うことはなく、応答後は何も保存しません。音声はリソースのリージョンにとどまります。
+
+Carbon uses AssemblyAI’s servers in the EU, where nothing is used for training. It deletes your sound there as soon as it has the words.
+Carbonは、学習には何も使われないEUのAssemblyAIのサーバーを使います。文字を受け取りしだい、そこにある音声を削除します。
+
+Deepgram trains on sound unless it is told not to. Carbon tells it with every request, and then it keeps nothing after it has answered.
+Deepgramは、使わないよう指示されないかぎり音声を学習に使います。Carbonはリクエストごとにそう指示するので、Deepgramは応答後に何も保存しません。
+
+ElevenLabs trains on your sound unless you switch that off in your account. Carbon can’t do that for you, and can’t see whether you did. On their site, choose Terms and Privacy under your profile, then Data Use, and switch off “Improve the models for everyone”.
+ElevenLabsは、アカウントで無効にしないかぎり音声を学習に使います。Carbonが代わりに無効にすることも、無効になっているか確認することもできません。サイトのプロフィールで「Terms and Privacy」、次に「Data Use」を選び、「Improve the models for everyone」をオフにしてください。
+
+Record it? Carbon doesn’t tell the others. That’s up to you.
+録音しますか？Carbonは相手に知らせません。伝えるかどうかはご自身で判断してください。
+
+Record it?
+録音しますか？
+
+Speech resource
+Speechリソース
+
+Speech resource:
+Speechリソース：
+
+Key:
+キー：
+
+This takes a moment.
+少し時間がかかります。
+
+It begins when the transcript that is being made is ready.
+作成中の文字起こしが終わると始まります。
+
+Transcribe Again With
+次のモデルでもう一度文字起こし
+
+Transcribe With
+次のモデルで文字起こし
+
+Until It Is Transcribed
+文字起こしが終わるまで
+
+For 1 Day
+1日間
+
+For 2 Days
+2日間
+
+For a Week
+1週間
+
+For 30 Days
+30日間
+
+Stop Playing
+再生を停止
+
+Recording [now]
+録音中
+
+{} of sound from {n} meetings
+other: {n}件のミーティングの音声{}
+
+Go on in “{}”, which ended {n} minutes ago?
+other: {n}分前に終了した「{}」で続けますか？
+
+The recording stops in {n} seconds.
+other: 録音は{n}秒後に停止します。
+
+{}, {}
+{}、{}
+
+Guests
+ゲスト
+
+{} refused: {}
+{}が拒否しました：{}
+
+Asking {}…
+{}に問い合わせ中…
+
+Does your Olo include release {}?
+お使いのOloにはリリース{}が含まれていますか？
+
+Carbon {} is made for it. Carbon can’t tell, because your Olo was built from source. Without that release, Carbon may not work properly.
+Carbon {}はそのリリース用です。お使いのOloはソースからビルドされているため、Carbonでは判別できません。そのリリースがないと、Carbonが正しく動作しないことがあります。
+
+Carbon {} is available.
+Carbon {}を利用できます。
+
+You have the newest Carbon for your Olo ({}).
+お使いのOloで使える最新のCarbonです（{}）。
+
+There is no Carbon for Olo {} yet. The one you have was made for Olo {}.
+Olo {}用のCarbonはまだありません。お使いのものはOlo {}用です。
+
+Carbon couldn’t look for a new version: {}.
+Carbonは新しいバージョンを確認できませんでした: {}。
+
+GitHub couldn’t be reached
+GitHubに接続できませんでした
+
+the download was damaged
+ダウンロードしたファイルが壊れていました
+
+the archive doesn’t hold what it should
+アーカイブの中身が正しくありません
+
+the new version didn’t start on this computer
+新しいバージョンがこのコンピュータで起動しませんでした
+
+the disk is full
+ディスクがいっぱいです
+
+it couldn’t write to {}
+{}に書き込めませんでした
+
+Asking GitHub…
+GitHubに問い合わせ中…
+
+Getting Carbon {}… {}%
+Carbon {}をダウンロード中… {}%
+
+Installing Carbon {}…
+Carbon {}をインストール中…
+
+Carbon {} couldn’t be installed: {}. Nothing was changed.
+Carbon {}をインストールできませんでした: {}。何も変更されていません。
+
+Check for Updates Automatically
+アップデートを自動的に確認
+
+What’s New
+新機能
+
+Always
+常に
+
+{} min
+{}分
+
+{} h
+{}時間
+
+{} s
+{}秒
+
+Cost
+費用
+
+Download [size]
+ダウンロード

@@ -58,11 +58,16 @@ A line at the foot of the window, only while there is something to say.
 | --- | --- |
 | A newer Carbon for this Olo | "Carbon 2026.12.25-4 is available." with Later, What's New and Install |
 | The same, where Carbon can't replace itself | The same without Install |
-| One for a newer Olo, beside an Olo built from source | "Carbon 2026.12.30-1 is available for Olo 2026.12.30." with OK and What's New, once for each version |
+| One for a newer Olo, where nothing tells which Olo is here | The same as for a newer Carbon, and Install asks first |
 | Check for Updates… is asking | "Asking GitHub…" with Stop |
 | It is on its way | "Getting Carbon 2026.12.25-4… 40%" with Stop, then "Installing Carbon 2026.12.25-4…" |
 | Something else has to be over first | "Carbon 2026.12.25-4 is ready. It is installed when the recording is over." Or the transcript, a model's download, learning your voice, or an open form |
 | It failed | "Carbon 2026.12.25-4 couldn't be installed: the disk is full. Nothing was changed." with Later and Try Again |
+
+An Olo built from source can leave Carbon without an answer. Install then opens an alert:
+"Does your Olo include release 2026.12.30?" It says that Carbon may not work properly
+without that release. Its buttons are Install and Cancel, in that order. Return, Escape and
+closing the alert are all Cancel.
 
 Later is until the next day. A window narrower than 500 points has no room for the buttons
 of the first three, and doesn't show them. Carbon ▸ Check for Updates… always answers, in

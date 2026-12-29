@@ -12,22 +12,29 @@ use carbon_core::{
 use olo_kit::{
     ClickEvent, Cx, Element, InteractiveElement as _, IntoElement as _, ParentElement as _, ScrollHandle, SharedString, Styled as _, View, WindowCx, WindowHandle, WindowOptions, canvas, div, metrics as m, point, px, style, theme,
     tip,
-    widgets::{Banner, Button, MenuField, RadioButton, ScrollView, StatusBar, StringView, Tone, heading},
+    widgets::{Banner, Button, MenuField, RadioButton, ScrollView, StatusBar, StringView, Tone, button_width_of, heading},
 };
 
 use crate::{
     hub::{Book, Ear, hub},
     say, setup,
     win::MIN,
+    words::w,
 };
 
 /// The meeting that the times are for.
 const LONG: i64 = 90 * 60_000;
 /// The columns after the name: quality, cost or time, where or how big, and
 /// the memory.
+/// The columns' titles in the two tables.
+const CLOUD: [&str; 4] = ["Quality", "An hour costs", "Sound goes to", ""];
+const HERE: [&str; 4] = ["Quality", "90 min takes", "Download [size]", "Memory"];
+/// The least that a column takes, and what its longest title takes more.
 const COLUMNS: [f32; 4] = [76.0, 92.0, 72.0, 88.0];
+/// The least width of a button, and what is left for a name.
 const BUTTON: f32 = 92.0;
-/// Under this width a model's figures stand under its name.
+/// Under this width a model's figures stand under its name. For columns as
+/// wide as they are at least.
 const WIDE: f32 = 660.0;
 
 pub enum Msg {
@@ -48,13 +55,28 @@ thread_local! {
 }
 
 pub fn open() {
-    KEPT.with_borrow_mut(|kept| olo_kit::open_or_raise(kept, WindowOptions::new("Models", 664.0, 600.0).min_size(MIN.0, MIN.1).keep_size("models").child(), Models::new));
+    KEPT.with_borrow_mut(|kept| olo_kit::open_or_raise(kept, WindowOptions::new(w("Models"), whole().max(660.0) + 4.0, 600.0).min_size(MIN.0, MIN.1).keep_size("models").child(), Models::new));
+}
+
+/// The columns and the buttons, wide enough for their words in every
+/// language.
+fn widths() -> ([f32; 4], f32) {
+    let title = |t: &'static str| if t.is_empty() { 0.0 } else { say::wide(&w(t), style::SMALL_SIZE) + m::TIGHT };
+    let columns = [0, 1, 2, 3].map(|i| COLUMNS[i].max(title(CLOUD[i])).max(title(HERE[i])));
+    let button = ["Set Up…", "Change…", "Cancel", "Remove", "Download"].map(|b| button_width_of(w(b), false));
+    (columns, button.into_iter().fold(BUTTON, f32::max))
+}
+
+/// How wide the window is where a model is one row.
+fn whole() -> f32 {
+    let (columns, button) = widths();
+    WIDE + columns.iter().sum::<f32>() - COLUMNS.iter().sum::<f32>() + button - BUTTON
 }
 
 /// Five dots, so many of them filled.
-fn dots(model: &Model, spoken: &[String]) -> Element {
+fn dots(model: &'static Model, spoken: &[String]) -> Element {
     let Some(q) = model.quality(spoken) else {
-        return StringView::new(if spoken.is_empty() { "" } else { "not measured" }).small(true).dim(true).into_element();
+        return StringView::new(if spoken.is_empty() { SharedString::default() } else { w("not measured") }).small(true).dim(true).into_element();
     };
     let n = q.dots;
     let row = canvas(move |g, b| {
@@ -68,14 +90,15 @@ fn dots(model: &Model, spoken: &[String]) -> Element {
     .paint_key(u64::from(n))
     .w(px(66.0))
     .h(px(m::CONTROL_HEIGHT));
-    let names: Vec<&str> = spoken.iter().filter(|l| !q.unknown.contains(l)).map(|l| say::language(l)).collect();
-    let mut said = format!("{n} of 5: about {:.1} wrong words in 100 for {}. {}.", q.wrong, say::all_of(&names), model.source);
+    let names: Vec<SharedString> = spoken.iter().filter(|l| !q.unknown.contains(l)).map(|l| say::language(l)).collect();
+    let mut said = say!("{} of 5: about {} wrong words in 100 for {}. {}.", n, style::fixed(q.wrong, 1), say::all_of(&names), w(&model.source));
     if !q.unknown.is_empty() {
-        let names: Vec<&str> = q.unknown.iter().map(|l| say::language(l)).collect();
-        said += &format!(" Not measured for {}.", say::all_of(&names));
+        let names: Vec<SharedString> = q.unknown.iter().map(|l| say::language(l)).collect();
+        said.push(' ');
+        said += &say!("Not measured for {}.", say::all_of(&names));
     }
     // (A tip hears presses, and it would pass for something to press.)
-    let row = row.agent("Status", format!("Quality of {}", model.name)).agent_value(said.clone()).agent_clickable(false);
+    let row = row.agent("Status", say!("Quality of {}", model.name)).agent_value(said.clone()).agent_clickable(false);
     tip::on(row.into_element(), format!("dots-{}", model.id), said)
 }
 
@@ -104,15 +127,16 @@ impl Models {
         if !wide {
             return row.children(button).into_element();
         }
+        let (columns, button_wide) = widths();
         for (i, c) in cells.into_iter().enumerate() {
-            row = row.child(div().w(px(COLUMNS[i])).flex_shrink_0().child(c));
+            row = row.child(div().w(px(columns[i])).flex_shrink_0().child(c));
         }
-        row.child(div().w(px(BUTTON)).flex_shrink_0().children(button)).into_element()
+        row.child(div().w(px(button_wide)).flex_shrink_0().children(button)).into_element()
     }
 
     fn titles(wide: bool, first: &'static str, titles: [&'static str; 4]) -> Element {
-        let cell = |t: &'static str| StringView::new(t).small(true).dim(true).beside(olo_kit::style::PLAIN_SIZE).into_element();
-        Self::row(wide, StringView::new(first).bold(true).into_element(), titles.map(cell), None)
+        let cell = |t: &'static str| StringView::new(if t.is_empty() { SharedString::default() } else { w(t) }).small(true).dim(true).cut(true).beside(style::PLAIN_SIZE).into_element();
+        Self::row(wide, StringView::new(w(first)).bold(true).into_element(), titles.map(cell), None)
     }
 
     fn model(&self, model: &'static Model, wide: bool, cx: &mut Cx<Self>) -> Element {
@@ -134,34 +158,35 @@ impl Models {
         let takes = files.speeds.get(&model.id).map(|s| say::length(s.takes(LONG)));
         // (The same in words, for a narrow window.)
         let facts = match (&model.cloud, &model.local) {
-            (Some(c), _) => format!("{} for an hour  ·  sound goes to {}", say::dollars(model.cost(2 * 3_600_000, !s.names.is_empty())), c.place),
+            (Some(c), _) => say!("{} for an hour  ·  sound goes to {}", say::dollars(model.cost(2 * 3_600_000, !s.names.is_empty())), w(&c.place)),
             (_, Some(l)) => {
-                let size = format!("{}  ·  up to {} of memory", say::bytes(l.download.bytes), say::bytes(l.memory_mb * 1_000_000));
-                takes.as_ref().map_or_else(|| size.clone(), |t| format!("90 min in {t}  ·  {size}"))
+                let size = say!("{}  ·  up to {} of memory", say::bytes(l.download.bytes), say::bytes(l.memory_mb * 1_000_000));
+                takes.as_ref().map_or_else(|| size.clone(), |t| say!("90 min in {}  ·  {}", t, size))
             }
             _ => String::new(),
         };
         let (cells, button) = match (&model.cloud, &model.local) {
-            (Some(c), _) => ([dots(model, &spoken), text(say::dollars(model.cost(2 * 3_600_000, !s.names.is_empty()))), text(c.place.clone()), text(String::new())], {
-                let (who, label) = (c.provider, if missing.is_some() { "Set Up…" } else { "Change…" });
-                Some(Button::new(label).id(format!("set-up-{}", model.id)).agent_value(model.name.clone()).min_width(BUTTON).on_click(move |_: &ClickEvent, _| setup::open(who)).into_element())
+            (Some(c), _) => ([dots(model, &spoken), text(say::dollars(model.cost(2 * 3_600_000, !s.names.is_empty()))), text(w(&c.place).into()), text(String::new())], {
+                let (who, label) = (c.provider, w(if missing.is_some() { "Set Up…" } else { "Change…" }));
+                Some(Button::new(label).id(format!("set-up-{}", model.id)).agent_value(model.name.clone()).min_width(widths().1).on_click(move |_: &ClickEvent, _| setup::open(who)).into_element())
             }),
             (_, Some(l)) => {
-                let cells = [dots(model, &spoken), text(takes.unwrap_or_else(|| "–".into())), text(say::bytes(l.download.bytes)), text(format!("up to {}", say::bytes(l.memory_mb * 1_000_000)))];
+                let cells = [dots(model, &spoken), text(takes.unwrap_or_else(|| "–".into())), text(say::bytes(l.download.bytes)), text(say!("up to {}", say::bytes(l.memory_mb * 1_000_000)))];
                 let id = model.id.clone();
                 let b = match (fetch.is_some_and(|f| f.fault.is_none()), there) {
-                    (true, _) => Button::new("Cancel").on_click(does(cx, Ask::CancelDownload(id))),
-                    (_, true) => Button::new("Remove").on_click(does(cx, Ask::Remove(id))),
-                    _ => Button::new("Download").on_click(does(cx, Ask::Download(id))),
+                    (true, _) => Button::new(w("Cancel")).on_click(does(cx, Ask::CancelDownload(id))),
+                    (_, true) => Button::new(w("Remove")).on_click(does(cx, Ask::Remove(id))),
+                    _ => Button::new(w("Download")).on_click(does(cx, Ask::Download(id))),
                 };
-                (cells, Some(b.id(format!("get-{}", model.id)).agent_value(model.name.clone()).min_width(BUTTON).into_element()))
+                (cells, Some(b.id(format!("get-{}", model.id)).agent_value(model.name.clone()).min_width(widths().1).into_element()))
             }
             _ => ([(); 4].map(|()| text(String::new())), None),
         };
         // (In full once it is chosen. Before that, enough to know it.)
         let trains = model.cloud.as_ref().is_some_and(|c| c.provider.training() == Training::Unseen);
         let chosen = s.model.as_ref() == Some(&model.id);
-        let about = format!("{}{}.", if trains && !chosen { "May train on your sound. " } else { "" }, model.about.trim_end_matches('.'));
+        let about = say!("{}.", w(&model.about));
+        let about = if trains && !chosen { format!("{} {about}", w("May train on your sound.")) } else { about };
         let about = StringView::new(about).small(true).dim(true).wrap(true);
         let mut all = div().w_full().flex().flex_col().child(Self::row(wide, name, cells, button));
         if !wide {
@@ -171,14 +196,14 @@ impl Models {
         }
         all = all.child(div().w_full().pl(px(m::MARK_SIZE + m::MARK_GAP)).child(about));
         if trains && chosen {
-            let said = "It trains on your sound unless you switch that off in your account there. Carbon can’t do that for you, and can’t see whether you did. Set Up says where the switch is.";
+            let said = w("It trains on your sound unless you switch that off in your account there. Carbon can’t do that for you, and can’t see whether you did. Set Up says where the switch is.");
             all = all.child(div().w_full().pl(px(m::MARK_SIZE + m::MARK_GAP)).pt(px(m::TIGHT)).child(Banner::inline(Tone::Warning, "", said)));
         }
         if let Some(f) = fetch {
             let e = match &f.fault {
                 Some(fault) => StringView::new(say::fault(fault)).small(true).wrap(true).into_element(),
-                None if f.measuring => StringView::new("Measuring how fast it is on this computer…").small(true).into_element(),
-                None => StatusBar::new(f.done as f32 / f.of.max(1) as f32).trailing(format!("{} of {}", say::bytes(f.done), say::bytes(f.of))).into_element(),
+                None if f.measuring => StringView::new(w("Measuring how fast it is on this computer…")).small(true).into_element(),
+                None => StatusBar::new(f.done as f32 / f.of.max(1) as f32).trailing(say!("{} of {}", say::bytes(f.done), say::bytes(f.of))).into_element(),
             };
             all = all.child(div().w_full().pt(px(m::TIGHT)).child(e));
         }
@@ -207,46 +232,49 @@ impl View for Models {
 
     fn body(&mut self, cx: &mut Cx<Self>) -> Element {
         let p = theme::palette();
-        let wide = f32::from(cx.viewport_size().width) >= WIDE;
+        let wide = f32::from(cx.viewport_size().width) >= whole();
         let files = self.book.files.clone();
         let spoken = &files.settings.languages;
         let about = if spoken.is_empty() {
-            format!("Until you choose, the dots under Quality are for {}. Point at them for the figures.", say::all_of(&files.spoken().iter().map(|l| say::language(l)).collect::<Vec<_>>()))
+            say!("Until you choose, the dots under Quality are for {}. Point at them for the figures.", say::all_of(&files.spoken().iter().map(|l| say::language(l)).collect::<Vec<_>>()))
         } else {
-            "The dots under Quality are for these languages. Point at them for the figures.".into()
+            w("The dots under Quality are for these languages. Point at them for the figures.").into()
         };
         let codes = languages();
-        let mut named: Vec<(&str, &str)> = codes.iter().map(|c| (*c, say::language(c))).collect();
-        named.sort_by_key(|l| l.1);
+        let mut named: Vec<(&str, SharedString)> = codes.iter().map(|c| (*c, say::language(c))).collect();
+        named.sort_by(|a, b| a.1.cmp(&b.1));
         let codes: Vec<String> = named.iter().map(|l| l.0.to_owned()).collect();
-        let field = MenuField::many("languages", named.iter().map(|l| SharedString::from(l.1.to_owned())).collect(), codes.iter().map(|c| spoken.contains(c)).collect(), "Choose…")
-            .label("In your meetings:")
+        let field = MenuField::many("languages", named.iter().map(|l| l.1.clone()).collect(), codes.iter().map(|c| spoken.contains(c)).collect(), w("Choose…"))
+            .label(w("In your meetings:"))
             .said(say::all_of(&spoken.iter().map(|l| say::language(l)).collect::<Vec<_>>()))
             .on_chosen(move |on, _| {
                 let chosen = codes.iter().zip(on).filter(|(_, on)| **on).map(|(c, _)| c.clone()).collect();
                 hub().set(|s| s.languages = chosen);
             });
-        let mut all = div().w_full().flex().flex_col().gap(px(m::STACK)).p(px(m::WINDOW_INSET)).child(heading("Languages")).child(field);
+        let mut all = div().w_full().flex().flex_col().gap(px(m::STACK)).p(px(m::WINDOW_INSET)).child(heading(w("Languages"))).child(field);
         all = all.child(StringView::new(about).small(true).dim(true).wrap(true));
-        all = all.child(div().h(px(m::TIGHT))).child(Self::titles(wide, "In the cloud", ["Quality", "An hour costs", "Sound goes to", ""]));
+        all = all.child(div().h(px(m::TIGHT))).child(Self::titles(wide, "In the cloud", CLOUD));
         for model in catalogue().models.iter().filter(|m| m.cloud.is_some()) {
             all = all.child(self.model(model, wide, cx));
         }
-        all = all.child(StringView::new(format!("Prices of {}, for both sides of a call. None trains on your sound unless it says so.", say::day(say::unix(&format!("{}T12:00:00Z", catalogue().prices_of))))).small(true).dim(true).wrap(true));
-        all = all.child(div().h(px(m::TIGHT))).child(Self::titles(wide, "On this computer", ["Quality", "90 min takes", "Download", "Memory"]));
+        all = all.child(StringView::new(say!("Prices of {}, for both sides of a call. None trains on your sound unless it says so.", say::day(say::unix(&format!("{}T12:00:00Z", catalogue().prices_of))))).small(true).dim(true).wrap(true));
+        all = all.child(div().h(px(m::TIGHT))).child(Self::titles(wide, "On this computer", HERE));
         for model in catalogue().models.iter().filter(|m| m.local.is_some()) {
             all = all.child(self.model(model, wide, cx));
         }
-        all = all.child(StringView::new("These work without a network, on the processor. The sound stays here.").small(true).dim(true).wrap(true));
+        all = all.child(StringView::new(w("These work without a network, on the processor. The sound stays here.")).small(true).dim(true).wrap(true));
         if let Some(no) = &self.no {
             all = all.child(StringView::new(no.clone()).wrap(true));
         }
         let (spent, sent) = files.spent();
-        let of = files.settings.limit.map_or(String::new(), |l| format!(", of a limit of {}", say::dollars(l)));
-        let month = format!("{} for {} of sound{of}", say::dollars(spent), say::length(sent));
-        let costs = Button::new("Costs…").id("costs").on_click(|_, _| crate::costs::open());
+        let (dollars, sound) = (say::dollars(spent), say::length(sent));
+        let month = match files.settings.limit {
+            Some(l) => say!("{} for {} of sound, of a limit of {}", dollars, sound, say::dollars(l)),
+            None => say!("{} for {} of sound", dollars, sound),
+        };
+        let costs = Button::new(w("Costs…")).id("costs").on_click(|_, _| crate::costs::open());
         let row = div().w_full().flex().flex_row().items_center().gap(px(m::SPACING)).child(div().flex_1().min_w_0().child(StringView::new(month).wrap(true))).child(costs);
-        all = all.child(div().h(px(m::TIGHT))).child(heading("This Month")).child(row);
+        all = all.child(div().h(px(m::TIGHT))).child(heading(w("This Month"))).child(row);
         div().size_full().bg(style::c(p.panel_background)).child(ScrollView::new(&self.scroll).border(false).background(p.panel_background).child(all)).into_element()
     }
 }

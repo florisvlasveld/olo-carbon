@@ -16,6 +16,7 @@ mod tray;
 mod update;
 mod voice;
 mod win;
+mod words;
 
 use std::{cell::RefCell, process::ExitCode};
 

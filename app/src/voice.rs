@@ -10,21 +10,22 @@ use carbon_core::{
     transcript::ME,
 };
 use olo_kit::{
-    ClickEvent, Cx, Element, InteractiveElement as _, IntoElement as _, KeyDownEvent, ParentElement as _, Styled as _, View, WindowHandle, WindowOptions, div, metrics as m, px, style, theme,
+    ClickEvent, Cx, Element, InteractiveElement as _, IntoElement as _, KeyDownEvent, ParentElement as _, SharedString, Styled as _, View, WindowHandle, WindowOptions, div, metrics as m, px, style, theme,
     widgets::{Button, StatusBar, StringView, alert_card_plain, banner::Tone},
 };
 
 use crate::{
     hub::{Book, Ear, hub},
     page, say,
+    words::w,
 };
 
 const WIDE: f32 = 460.0;
 
 /// What there is to say when somebody doesn't know what: about half a
 /// minute, in the languages they speak in meetings.
-const DUTCH: &str = "Goedemorgen allemaal. Ik loop de agenda kort met jullie door. Eerst kijken we naar de planning, daarna naar de vragen van vorige week. Als er iets onduidelijk is, zeg het dan gerust meteen.";
-const ENGLISH: [&str; 2] = [
+pub const DUTCH: &str = "Goedemorgen allemaal. Ik loop de agenda kort met jullie door. Eerst kijken we naar de planning, daarna naar de vragen van vorige week. Als er iets onduidelijk is, zeg het dan gerust meteen.";
+pub const ENGLISH: [&str; 2] = [
     "Good morning, everybody. I’ll go through the agenda with you first. We begin with the planning, and then we look at the questions from last week. If anything isn’t clear, please say so right away.",
     "Then we’ll talk about the new release. It should be ready on Thursday, unless somebody finds another problem. Does anyone want to add something before we start? If not, I’ll share my screen and show you where we are.",
 ];
@@ -39,7 +40,7 @@ thread_local! {
 }
 
 pub fn open() {
-    KEPT.with_borrow_mut(|kept| olo_kit::open_or_raise(kept, WindowOptions { fixed: true, ..WindowOptions::new("Your Voice", WIDE, 60.0).dialog() }.child(), YourVoice::new));
+    KEPT.with_borrow_mut(|kept| olo_kit::open_or_raise(kept, WindowOptions { fixed: true, ..WindowOptions::new(w("Your Voice"), WIDE, 60.0).dialog() }.child(), YourVoice::new));
 }
 
 /// Asks the service, and hears of it through the hub.
@@ -56,12 +57,12 @@ fn call(book: &Book) -> Option<&Recording> {
     book.files.recordings.iter().find(|r| !r.room && !r.silent && r.state != State::Recording && r.ms >= 60_000)
 }
 
-fn failed(why: &Unlearned) -> (&'static str, String) {
+fn failed(why: &Unlearned) -> (SharedString, String) {
     match why {
-        Unlearned::TooLittle => ("Carbon heard too little of you", "It needs at least 12 seconds of you talking. Sit closer to the microphone, or use a call in which you say more.".into()),
-        Unlearned::Several => ("Carbon heard more than one voice", "It can’t be certain which one is yours. Try it where nobody else talks, or use another call.".into()),
-        Unlearned::Fault(Fault::Offline(_) | Fault::Later(_)) => ("The model couldn’t be downloaded", "It is 27 MB, and is needed once. Try again when you’re online.".into()),
-        Unlearned::Fault(f) => ("Your voice wasn’t learnt", say::fault(f)),
+        Unlearned::TooLittle => (w("Carbon heard too little of you"), w("It needs at least 12 seconds of you talking. Sit closer to the microphone, or use a call in which you say more.").into()),
+        Unlearned::Several => (w("Carbon heard more than one voice"), w("It can’t be certain which one is yours. Try it where nobody else talks, or use another call.").into()),
+        Unlearned::Fault(Fault::Offline(_) | Fault::Later(_)) => (w("The model couldn’t be downloaded"), w("It is 27 MB, and is needed once. Try again when you’re online.").into()),
+        Unlearned::Fault(f) => (w("Your voice wasn’t learnt"), say::fault(f)),
     }
 }
 
@@ -98,8 +99,8 @@ impl Drop for YourVoice {
     }
 }
 
-fn button(cx: &mut Cx<YourVoice>, label: &str, command: &'static str) -> Button {
-    Button::new(label.to_owned()).id(command).on_click(cx.listener(move |v: &mut YourVoice, _: &ClickEvent, cx| _ = v.does(command, cx)))
+fn button(cx: &mut Cx<YourVoice>, label: SharedString, command: &'static str) -> Button {
+    Button::new(label).id(command).on_click(cx.listener(move |v: &mut YourVoice, _: &ClickEvent, cx| _ = v.does(command, cx)))
 }
 
 fn row() -> Element {
@@ -133,10 +134,10 @@ impl View for YourVoice {
             Some(Learning::Fetching { done, of }) => {
                 let part = if of == 0 { 0.0 } else { done as f32 / of as f32 };
                 all = all
-                    .child(title("The model that knows voices comes first"))
-                    .child(StatusBar::new(part).label(format!("{} of {}", say::bytes(done), say::bytes(of))))
-                    .child(small("Once. After that, this works without a network."))
-                    .child(row().child(button(cx, "Cancel", "cancel")));
+                    .child(title(&w("The model that knows voices comes first")))
+                    .child(StatusBar::new(part).label(say!("{} of {}", say::bytes(done), say::bytes(of))))
+                    .child(small(&w("Once. After that, this works without a network.")))
+                    .child(row().child(button(cx, w("Cancel"), "cancel")));
             }
             Some(Learning::Listening { ms, of, level }) => {
                 let dutch = self.book.files.spoken().iter().any(|l| l == "nl");
@@ -144,14 +145,14 @@ impl View for YourVoice {
                 let read = div().w_full().p(px(m::SPACING)).flex().flex_col().gap(px(m::SPACING)).bg(style::c(p.document_background)).child(text(first)).child(text(ENGLISH[1]));
                 let (now, whole) = (ms.min(of) / 1000, of / 1000);
                 all = all
-                    .child(title("Carbon is listening"))
-                    .child(text("Read this aloud, as you would say it in a meeting. Or talk about something else."))
+                    .child(title(&w("Carbon is listening")))
+                    .child(text(&w("Read this aloud, as you would say it in a meeting. Or talk about something else.")))
                     .child(read)
-                    .child(StatusBar::new(ms as f32 / of.max(1) as f32).label(format!("{now} of {whole} seconds")))
-                    .child(row().justify_between().child(page::level(0, level, Some("You"), "Your microphone")).child(button(cx, "Cancel", "cancel")));
+                    .child(StatusBar::new(ms as f32 / of.max(1) as f32).label(say!("{} of {} seconds", now, whole)))
+                    .child(row().justify_between().child(page::level(0, level, Some("You [level]"), "Your microphone")).child(button(cx, w("Cancel"), "cancel")));
             }
             Some(Learning::Comparing) => {
-                all = all.child(title("Carbon learns your voice")).child(text(if self.book.now.tasks.is_empty() { "This takes a moment." } else { "It begins when the transcript that is being made is ready." })).child(row().child(button(cx, "Cancel", "cancel")));
+                all = all.child(title(&w("Carbon learns your voice"))).child(text(&w(if self.book.now.tasks.is_empty() { "This takes a moment." } else { "It begins when the transcript that is being made is ready." }))).child(row().child(button(cx, w("Cancel"), "cancel")));
             }
             now => {
                 if let Some(Learning::Failed(why)) = &now {
@@ -162,24 +163,24 @@ impl View for YourVoice {
                 all = match &known {
                     Some(v) => {
                         let when = say::moment(v.made);
-                        let from = v.from.as_ref().map_or_else(|| format!("You talked for it, {when}."), |t| format!("From your side of “{t}”, {when}."));
-                        all.child(title("Carbon knows your voice")).child(text(&from))
+                        let from = v.from.as_ref().map_or_else(|| say!("You talked for it, {}.", when), |t| say!("From your side of “{}”, {}.", say::title(t), when));
+                        all.child(title(&w("Carbon knows your voice"))).child(text(&from))
                     }
-                    None => all.child(title("Carbon doesn’t know your voice")),
+                    None => all.child(title(&w("Carbon doesn’t know your voice"))),
                 };
-                all = all.child(text("In a room, everybody shares one microphone. When Carbon knows your voice, what you say there is written down as “Me”."));
+                all = all.child(text(&w("In a room, everybody shares one microphone. When Carbon knows your voice, what you say there is written down as “Me”.")));
                 let mut buttons = row();
                 if known.is_some() {
-                    buttons = buttons.child(button(cx, "Forget It", "forget").tip("Carbon deletes what it knows of your voice")).child(div().flex_1());
+                    buttons = buttons.child(button(cx, w("Forget It"), "forget").tip(w("Carbon deletes what it knows of your voice"))).child(div().flex_1());
                 }
                 // (Its own voice in a recording that goes on: not now.)
                 let live = self.book.now.live.is_some();
                 if let Some(r) = call(&self.book) {
-                    buttons = buttons.child(button(cx, "Learn from a Call", "call").tip(format!("Your side of “{}”, {}", r.title, say::moment(say::unix(&r.started)))));
+                    buttons = buttons.child(button(cx, w("Learn from a Call"), "call").tip(say!("Your side of “{}”, {}", say::title(&r.title), say::moment(say::unix(&r.started)))));
                 }
-                let talk = button(cx, "Talk for 30 Seconds", "talk").default(known.is_none()).enabled(!live);
-                buttons = buttons.child(if live { talk.tip("Not while you record") } else { talk });
-                all = all.child(buttons).child(small("Carbon keeps 256 numbers that describe your voice, on this computer. It doesn’t keep the sound, and it remembers nobody else’s voice."));
+                let talk = button(cx, w("Talk for 30 Seconds"), "talk").default(known.is_none()).enabled(!live);
+                buttons = buttons.child(if live { talk.tip(w("Not while you record")) } else { talk });
+                all = all.child(buttons).child(small(&w("Carbon keeps 256 numbers that describe your voice, on this computer. It doesn’t keep the sound, and it remembers nobody else’s voice.")));
             }
         }
         all.into_element()

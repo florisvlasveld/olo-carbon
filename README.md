@@ -74,7 +74,10 @@ transcribes, the new version waits until that is over. Carbon ▸ Check for Upda
 at once, and Check for Updates Automatically turns the daily look off.
 
 After an update of Olo itself, Carbon looks for the one that fits it. If Carbon doesn't
-open any more, run `carbon --update`, or install the new archive by hand as above.
+open any more, run `carbon --update`, or install the new archive by hand as above. When you
+built Olo from source, Carbon asks `git` which release is in the folder you built it in. If
+that doesn't tell, because the folder is gone for example, Install first asks you whether
+your Olo includes the release.
 
 ## Use
 
@@ -112,6 +115,13 @@ open any more, run `carbon --update`, or install the new archive by hand as abov
   A right click on a recording in the list has what you can do with it.
 - Delete… there, or in the menu Transcript, deletes a recording with its sound and its
   transcript. The files in your folder stay.
+
+Carbon's windows and notifications are in the language Olo is set to, for the thirteen
+languages Olo has. The translations were made by a language model. Somebody who speaks Dutch has
+read the Dutch, and nobody has read the others yet. Someone who knows a language better is
+welcome to improve them: they are in `app/words`. What Carbon writes in your folder and in Terminal stays in English around what
+was said, because other programs read it. Which languages it can transcribe depends on the
+model.
 
 Carbon doesn't tell the others in a call that you record. That is up to you, and in
 many places they have to agree.

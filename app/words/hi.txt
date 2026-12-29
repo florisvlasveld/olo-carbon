@@ -1,0 +1,1144 @@
+# Carbon in hi: the words that aren't in Olo's own catalog, or mean something else here. The format: app/src/words.rs.
+
+Costs
+ख़र्च
+
+Limit for a month in dollars
+एक महीने की सीमा, डॉलर में
+
+Carbon costs
+Carbon का ख़र्च
+
+Save as CSV
+CSV के रूप में सहेजें
+
+Meeting
+मीटिंग
+
+Sound Sent
+भेजी गई आवाज़
+
+Deleted recording
+हटाई गई रिकॉर्डिंग
+
+Nothing was sent to a cloud. Models on this computer cost nothing.
+क्लाउड पर कुछ नहीं भेजा गया। इस कंप्यूटर के मॉडल का कोई ख़र्च नहीं है।
+
+The file wasn’t saved
+फ़ाइल सहेजी नहीं गई
+
+All months
+सभी महीने
+
+Period
+अवधि
+
+Save as CSV…
+CSV के रूप में सहेजें…
+
+nothing sent
+कुछ नहीं भेजा गया
+
+of your limit of {}
+आपकी सीमा {} में से
+
+Ask before a month costs more than $
+महीने का ख़र्च इससे ज़्यादा होने से पहले पूछें: $
+
+Worked out from the price lists of {}, without tax. The provider’s bill is what counts.
+{} की मूल्य सूचियों से निकाला गया, कर के बिना। प्रदाता का बिल ही मान्य है।
+
+Rename Recording
+रिकॉर्डिंग का नाम बदलें
+
+The transcript in your folder gets this title too. Its file keeps its name.
+आपके फ़ोल्डर के ट्रांसक्रिप्ट को भी यही शीर्षक मिलता है। उसकी फ़ाइल का नाम वही रहता है।
+
+Looking in your calendar…
+आपके कैलेंडर में खोजा जा रहा है…
+
+Every line of {} in this transcript gets this name.
+इस ट्रांसक्रिप्ट में {} की हर पंक्ति को यह नाम मिलता है।
+
+Who Is This?
+यह कौन है?
+
+Names and Terms
+नाम और शब्द
+
+One on each line: people, products, words that are often misheard. Models that can use them write these correctly more often. A cloud model gets this list with the sound.
+हर पंक्ति में एक: लोग, उत्पाद, अक्सर ग़लत सुने जाने वाले शब्द। जो मॉडल इनका उपयोग कर सकते हैं, वे इन्हें ज़्यादा बार सही लिखते हैं। क्लाउड मॉडल को यह सूची आवाज़ के साथ मिलती है।
+
+Names and terms
+नाम और शब्द
+
+not measured
+मापा नहीं गया
+
+{} of 5: about {} wrong words in 100 for {}. {}.
+5 में से {}: 100 में से लगभग {} शब्द ग़लत ({})। {}।
+
+Not measured for {}.
+{} के लिए मापा नहीं गया।
+
+Quality of {}
+{} की गुणवत्ता
+
+{} for an hour  ·  sound goes to {}
+एक घंटे के {}  ·  आवाज़ यहाँ जाती है: {}
+
+{}  ·  up to {} of memory
+{}  ·  {} तक मेमोरी
+
+90 min in {}  ·  {}
+90 मिनट {} में  ·  {}
+
+up to {}
+{} तक
+
+May train on your sound.
+आपकी आवाज़ से प्रशिक्षण ले सकता है।
+
+It trains on your sound unless you switch that off in your account there. Carbon can’t do that for you, and can’t see whether you did. Set Up says where the switch is.
+यह आपकी आवाज़ से प्रशिक्षण लेता है, जब तक आप वहाँ अपने खाते में इसे बंद न करें। Carbon आपके लिए यह नहीं कर सकता और न ही देख सकता है कि आपने किया या नहीं। स्विच कहाँ है, यह “सेट अप करें” में लिखा है।
+
+Measuring how fast it is on this computer…
+मापा जा रहा है कि यह इस कंप्यूटर पर कितना तेज़ है…
+
+Until you choose, the dots under Quality are for {}. Point at them for the figures.
+जब तक आप नहीं चुनते, “गुणवत्ता” के बिंदु {} के लिए हैं। आँकड़ों के लिए उन पर पॉइंटर ले जाएँ।
+
+The dots under Quality are for these languages. Point at them for the figures.
+“गुणवत्ता” के बिंदु इन भाषाओं के लिए हैं। आँकड़ों के लिए उन पर पॉइंटर ले जाएँ।
+
+In your meetings:
+आपकी मीटिंग में:
+
+Languages
+भाषाएँ
+
+Prices of {}, for both sides of a call. None trains on your sound unless it says so.
+{} की क़ीमतें, कॉल के दोनों पक्षों के लिए। जब तक लिखा न हो, कोई भी आपकी आवाज़ से प्रशिक्षण नहीं लेता।
+
+These work without a network, on the processor. The sound stays here.
+ये नेटवर्क के बिना, प्रोसेसर पर काम करते हैं। आवाज़ यहीं रहती है।
+
+{} for {} of sound, of a limit of {}
+{1} आवाज़ के {0}, सीमा {2}
+
+{} for {} of sound
+{1} आवाज़ के {0}
+
+Costs…
+ख़र्च…
+
+This Month
+यह महीना
+
+{} here could not be transcribed.
+यहाँ {} का ट्रांसक्रिप्शन नहीं हो सका।
+
+free [price]
+मुफ़्त
+
+free, {}
+मुफ़्त, {}
+
+not downloaded
+डाउनलोड नहीं हुआ
+
+Models…
+मॉडल…
+
+in a room
+कमरे में
+
+sound deleted
+आवाज़ हटाई गई
+
+sound kept until {}
+आवाज़ {} तक रखी जाएगी
+
+sound kept until it is transcribed
+ट्रांसक्रिप्शन होने तक आवाज़ रखी जाएगी
+
+sound kept
+आवाज़ रखी गई है
+
+Not while you record: it would be in the new recording too
+रिकॉर्ड करते समय नहीं: यह नई रिकॉर्डिंग में भी आ जाएगी
+
+Transcribe Again
+फिर से ट्रांसक्राइब करें
+
+Copy the whole transcript
+पूरा ट्रांसक्रिप्ट कॉपी करें
+
+The names are right: put the transcript in the folder
+नाम सही हैं: ट्रांसक्रिप्ट को फ़ोल्डर में रखें
+
+Keep {}
+{} रखें
+
+One by {} and a new one by {}. You see the new one. The other is deleted when you choose.
+एक {} का और एक नया {} का। आप नया देख रहे हैं। आपके चुनने पर दूसरा हटा दिया जाता है।
+
+One by {} and a new one by {}. You see the first one. The other is deleted when you choose.
+एक {} का और एक नया {} का। आप पहला देख रहे हैं। आपके चुनने पर दूसरा हटा दिया जाता है।
+
+There are two transcripts
+दो ट्रांसक्रिप्ट हैं
+
+With {}
+{} के साथ
+
+The sound was deleted before it was transcribed.
+ट्रांसक्रिप्शन से पहले ही आवाज़ हटा दी गई।
+
+Choose what writes the transcript: a model on this computer, or one in the cloud.
+चुनें कि ट्रांसक्रिप्ट कौन लिखे: इस कंप्यूटर का मॉडल या क्लाउड का।
+
+{} does it for about {}.
+{} इसे लगभग {} में करता है।
+
+{} does it here, in about {}.
+{} इसे यहीं, लगभग {} में करता है।
+
+{} does it on this computer.
+{} इसे इस कंप्यूटर पर करता है।
+
+playing
+चल रहा है
+
+going on now
+अभी जारी है
+
+Something is being recorded already
+पहले से कुछ रिकॉर्ड हो रहा है
+
+{} more [guests]
+{} और
+
+The recording gets this title.
+रिकॉर्डिंग को यह शीर्षक मिलता है।
+
+The recording gets this title. When one other person speaks, that is {}, unless you change it.
+रिकॉर्डिंग को यह शीर्षक मिलता है। जब कोई एक और व्यक्ति बोलता है, तो वह {} है, जब तक आप इसे न बदलें।
+
+The recording gets this title, and these names to choose from when you say who is who.
+रिकॉर्डिंग को यह शीर्षक मिलता है, और जब आप बताते हैं कि कौन कौन है, तो चुनने के लिए ये नाम।
+
+Carbon records your microphone and what the computer plays, and writes down who said what. Nothing is sent anywhere unless you choose a cloud model.
+Carbon आपका माइक्रोफ़ोन और कंप्यूटर पर चलने वाली आवाज़ रिकॉर्ड करता है, और लिखता है कि किसने क्या कहा। जब तक आप क्लाउड मॉडल न चुनें, कहीं कुछ नहीं भेजा जाता।
+
+No recordings yet
+अभी कोई रिकॉर्डिंग नहीं
+
+Record a Call
+कॉल रिकॉर्ड करें
+
+No recording chosen
+कोई रिकॉर्डिंग नहीं चुनी गई
+
+Choose one from the list to read what was said.
+क्या कहा गया, यह पढ़ने के लिए सूची में से एक चुनें।
+
+The transcript is made after you stop. Everything that is heard is on the disk already.
+ट्रांसक्रिप्ट आपके रोकने के बाद बनता है। जो कुछ सुनाई देता है, वह पहले से डिस्क पर है।
+
+Nobody says anything in this recording.
+इस रिकॉर्डिंग में कोई कुछ नहीं कहता।
+
+{} paused
+{} रुकी हुई
+
+Me
+मैं
+
+Speaker {}
+वक्ता {}
+
+less than {}
+{} से कम
+
+${}
+${}
+
+{} GB
+{} GB
+
+Waiting for the one before it
+पिछले के पूरा होने की प्रतीक्षा
+
+Getting what the model needs: {} of {}
+मॉडल के लिए ज़रूरी चीज़ें लाई जा रही हैं: {} / {}
+
+Listening for who speaks when: track {} of {}
+सुना जा रहा है कि कौन कब बोलता है: ट्रैक {} / {}
+
+Listening for who speaks when
+सुना जा रहा है कि कौन कब बोलता है
+
+Writing down what was said: {} of {}
+जो कहा गया वह लिखा जा रहा है: {} / {}
+
+The provider can’t be reached. Carbon tries again by itself when you’re online.
+प्रदाता से संपर्क नहीं हो पा रहा। आपके ऑनलाइन होने पर Carbon अपने आप फिर कोशिश करता है।
+
+The provider is too busy at the moment. Carbon tries again by itself.
+प्रदाता इस समय बहुत व्यस्त है। Carbon अपने आप फिर कोशिश करता है।
+
+There is no Google Cloud sign-in on this computer. Run “{}” in Terminal, then try again.
+इस कंप्यूटर पर Google Cloud का कोई साइन-इन नहीं है। टर्मिनल में “{}” चलाएँ, फिर दोबारा कोशिश करें।
+
+Your Google Cloud sign-in has ended. Run “{}” in Terminal, then try again.
+आपका Google Cloud साइन-इन समाप्त हो गया है। टर्मिनल में “{}” चलाएँ, फिर दोबारा कोशिश करें।
+
+Carbon can’t use this kind of Google Cloud sign-in ({}). Run “{}” in Terminal to sign in as yourself.
+Carbon इस तरह के Google Cloud साइन-इन ({}) का उपयोग नहीं कर सकता। ख़ुद के रूप में साइन इन करने के लिए टर्मिनल में “{}” चलाएँ।
+
+Google Cloud refused. Your account may not use this project, or the project has no Vertex AI. It said: {}
+Google Cloud ने मना कर दिया। हो सकता है कि आपके खाते को इस प्रोजेक्ट के उपयोग की अनुमति न हो, या प्रोजेक्ट में Vertex AI न हो। जवाब था: {}
+
+The provider refused: {}
+प्रदाता ने मना कर दिया: {}
+
+Carbon has no key for {}. Fill it in under Models, with Set Up.
+Carbon के पास {} की कोई कुंजी नहीं है। इसे “मॉडल” में “सेट अप करें” से भरें।
+
+{} doesn’t accept the key. Fill in another one under Models.
+{} यह कुंजी स्वीकार नहीं करता। “मॉडल” में दूसरी भरें।
+
+Your credit at {} is used up. Add some in your account there, then try again.
+{} में आपका क्रेडिट ख़त्म हो गया है। वहाँ अपने खाते में और जोड़ें, फिर दोबारा कोशिश करें।
+
+{} couldn’t do it: {}
+{} यह नहीं कर सका: {}
+
+Carbon can’t use the login keyring, where it keeps keys: {}.
+Carbon लॉगिन कीरिंग का उपयोग नहीं कर सकता, जहाँ वह कुंजियाँ रखता है: {}।
+
+The model can’t be used: {}.
+मॉडल का उपयोग नहीं हो सकता: {}।
+
+The model on this computer failed: {}.
+इस कंप्यूटर का मॉडल विफल रहा: {}।
+
+The sound can’t be used: {}.
+आवाज़ का उपयोग नहीं हो सकता: {}।
+
+Carbon can’t write to the disk: {}.
+Carbon डिस्क पर नहीं लिख सकता: {}।
+
+This would pass your limit for this month.
+यह इस महीने की आपकी सीमा से ज़्यादा हो जाएगा।
+
+It was stopped.
+इसे रोक दिया गया।
+
+Something is being recorded already.
+पहले से कुछ रिकॉर्ड हो रहा है।
+
+Nothing is being recorded.
+कुछ भी रिकॉर्ड नहीं हो रहा है।
+
+That recording isn’t there any more.
+वह रिकॉर्डिंग अब नहीं है।
+
+The sound of this recording was deleted, so it can’t be transcribed again.
+इस रिकॉर्डिंग की आवाज़ हटा दी गई है, इसलिए इसका फिर से ट्रांसक्रिप्शन नहीं हो सकता।
+
+No model is chosen yet.
+अभी तक कोई मॉडल नहीं चुना गया है।
+
+Google needs a project. Fill it in under Models, with Set Up.
+Google को एक प्रोजेक्ट चाहिए। इसे “मॉडल” में “सेट अप करें” से भरें।
+
+{} needs the name of your Speech resource. Fill it in under Models, with Set Up.
+{} को आपके Speech संसाधन का नाम चाहिए। इसे “मॉडल” में “सेट अप करें” से भरें।
+
+That model is being used right now.
+वह मॉडल अभी उपयोग में है।
+
+This costs at most {}. You have spent {} this month, and your limit is {}.
+इसका ख़र्च ज़्यादा से ज़्यादा {} है। इस महीने आप {} ख़र्च कर चुके हैं, और आपकी सीमा {} है।
+
+Your microphone is silent
+आपका माइक्रोफ़ोन ख़ामोश है
+
+Carbon hears nothing at all from it. It may be switched off, or another microphone is in use.
+Carbon को उससे कुछ भी सुनाई नहीं देता। हो सकता है कि वह बंद हो, या कोई दूसरा माइक्रोफ़ोन उपयोग में हो।
+
+The call is silent
+कॉल ख़ामोश है
+
+The computer hasn’t played anything since the recording began.
+रिकॉर्डिंग शुरू होने के बाद से कंप्यूटर पर कुछ नहीं चला है।
+
+The microphone is gone
+माइक्रोफ़ोन चला गया
+
+Carbon goes on with the call, and with the microphone as soon as it is back.
+Carbon कॉल रिकॉर्ड करता रहता है, और माइक्रोफ़ोन वापस आते ही उसे भी।
+
+The sound of the call is gone
+कॉल की आवाज़ चली गई
+
+Carbon goes on with your microphone, and with the call as soon as it can.
+Carbon आपका माइक्रोफ़ोन रिकॉर्ड करता रहता है, और संभव होते ही कॉल को भी।
+
+The microphone you chose isn’t connected
+आपका चुना हुआ माइक्रोफ़ोन कनेक्ट नहीं है
+
+Carbon records the one that Olo uses, until yours is back.
+जब तक आपका वापस नहीं आता, Carbon वह रिकॉर्ड करता है जिसे Olo उपयोग करता है।
+
+The disk is almost full
+डिस्क लगभग भर गई है
+
+{} MB is free. The recording ends when nothing is left.
+{} MB ख़ाली है। जब कुछ नहीं बचता, तो रिकॉर्डिंग समाप्त हो जाती है।
+
+Recording again
+फिर से रिकॉर्ड हो रहा है
+
+The recording ended
+रिकॉर्डिंग समाप्त हो गई
+
+{} Everything until then was kept.
+{} तब तक का सब कुछ रखा गया है।
+
+Carbon still records “{}”.
+Carbon अभी भी “{}” रिकॉर्ड कर रहा है।
+
+A call in {}
+{} में एक कॉल
+
+“{}” has started
+“{}” शुरू हो गई है
+
+“{}” goes on
+“{}” जारी है
+
+Go on in the same recording?
+उसी रिकॉर्डिंग में जारी रखें?
+
+Go on in “{}”, which ended just now?
+“{}” में जारी रखें, जो अभी-अभी समाप्त हुई?
+
+Go On
+जारी रखें
+
+New Recording
+नई रिकॉर्डिंग
+
+The call is over
+कॉल समाप्त हो गई
+
+Keep Recording
+रिकॉर्ड करते रहें
+
+Is the call over?
+क्या कॉल समाप्त हो गई?
+
+Stop Recording
+रिकॉर्डिंग रोकें
+
+Is this another meeting?
+क्या यह दूसरी मीटिंग है?
+
+Same Meeting
+वही मीटिंग
+
+A recording was cut off
+एक रिकॉर्डिंग बीच में कट गई
+
+The computer, or Carbon itself, stopped during “{}”. What was recorded until then is kept.
+“{}” के दौरान कंप्यूटर या Carbon ख़ुद बंद हो गया। तब तक जो रिकॉर्ड हुआ, वह रखा गया है।
+
+“{}” is recorded
+“{}” रिकॉर्ड हो गई
+
+Choose a Model
+मॉडल चुनें
+
+“{}” would pass your limit
+“{}” आपकी सीमा से ज़्यादा हो जाएगी
+
+Transcribe Anyway
+फिर भी ट्रांसक्राइब करें
+
+The call isn’t recorded
+कॉल रिकॉर्ड नहीं हो रही है
+
+{} of it could not be transcribed. The places are marked.
+इसमें से {} का ट्रांसक्रिप्शन नहीं हो सका। वे जगहें चिह्नित हैं।
+
+The transcript is ready.
+ट्रांसक्रिप्ट तैयार है।
+
+“{}” isn’t transcribed yet
+“{}” का ट्रांसक्रिप्शन अभी नहीं हुआ है
+
+“{}” isn’t in the folder
+“{}” फ़ोल्डर में नहीं है
+
+Set Up {}
+{} सेट अप करें
+
+name or endpoint
+नाम या एंडपॉइंट
+
+Kept. Type another to replace it
+रखी गई है। बदलने के लिए दूसरी लिखें
+
+Key [of a provider]
+कुंजी
+
+That isn’t the name of a resource on Azure, or its endpoint.
+यह Azure के किसी संसाधन का नाम या उसका एंडपॉइंट नहीं है।
+
+That can’t be a key. A key is one word of at least 8 letters and digits.
+यह कुंजी नहीं हो सकती। कुंजी कम से कम 8 अक्षरों और अंकों का एक शब्द होती है।
+
+No resource answers to that name. Is it spelled as in the Azure portal, and are you online?
+इस नाम का कोई संसाधन जवाब नहीं देता। क्या वर्तनी Azure पोर्टल जैसी है, और क्या आप ऑनलाइन हैं?
+
+{} can’t be reached. Are you online?
+{} से संपर्क नहीं हो पा रहा। क्या आप ऑनलाइन हैं?
+
+{} is too busy at the moment. Try again in a minute.
+{} इस समय बहुत व्यस्त है। एक मिनट में फिर कोशिश करें।
+
+{} doesn’t accept the key.
+{} यह कुंजी स्वीकार नहीं करता।
+
+The project that pays, and that your sound is sent to. You sign in with “{}” in Terminal. Carbon keeps no password.
+वह प्रोजेक्ट जो भुगतान करता है और जहाँ आपकी आवाज़ भेजी जाती है। आप टर्मिनल में “{}” से साइन इन करते हैं। Carbon कोई पासवर्ड नहीं रखता।
+
+Its name or its endpoint, as the Azure portal shows them.
+इसका नाम या एंडपॉइंट, जैसा Azure पोर्टल दिखाता है।
+
+Carbon asks whether the key works before it keeps it, in your login keyring. No sound is sent for that.
+Carbon पहले पूछता है कि कुंजी काम करती है या नहीं, फिर उसे आपके लॉगिन कीरिंग में रखता है। इसके लिए कोई आवाज़ नहीं भेजी जाती।
+
+Get a key from {}
+{} से कुंजी पाएँ
+
+Paused: {}, {}
+रुकी हुई: {}, {}
+
+Recording {}
+{} रिकॉर्ड हो रही है
+
+Recording {}, {}
+{} रिकॉर्ड हो रही है, {}
+
+Don’t Keep This One
+इसे न रखें
+
+Delete the Recording
+रिकॉर्डिंग हटाएँ
+
+Carbon {} is installed. Close Carbon and open it again.
+Carbon {} इंस्टॉल हो गया है। Carbon बंद करें और फिर से खोलें।
+
+Carbon {} is ready. It is installed when the recording is over.
+Carbon {} तैयार है। रिकॉर्डिंग समाप्त होने पर यह इंस्टॉल होगा।
+
+Carbon {} is ready. It is installed when the transcript is written.
+Carbon {} तैयार है। ट्रांसक्रिप्ट लिखे जाने पर यह इंस्टॉल होगा।
+
+Carbon {} is ready. It is installed when the model is downloaded.
+Carbon {} तैयार है। मॉडल डाउनलोड होने पर यह इंस्टॉल होगा।
+
+Carbon {} is ready. It is installed when your voice is learnt.
+Carbon {} तैयार है। आपकी आवाज़ सीख लेने पर यह इंस्टॉल होगा।
+
+Carbon {} is ready. It is installed when you close the form.
+Carbon {} तैयार है। आपके फ़ॉर्म बंद करने पर यह इंस्टॉल होगा।
+
+Your Voice
+आपकी आवाज़
+
+Carbon heard too little of you
+Carbon ने आपको बहुत कम सुना
+
+It needs at least 12 seconds of you talking. Sit closer to the microphone, or use a call in which you say more.
+इसे कम से कम 12 सेकंड आपका बोलना चाहिए। माइक्रोफ़ोन के पास बैठें, या ऐसी कॉल चुनें जिसमें आप ज़्यादा बोलते हैं।
+
+Carbon heard more than one voice
+Carbon ने एक से ज़्यादा आवाज़ें सुनीं
+
+It can’t be certain which one is yours. Try it where nobody else talks, or use another call.
+इसे पक्का पता नहीं कि आपकी कौन-सी है। वहाँ कोशिश करें जहाँ कोई और न बोले, या दूसरी कॉल चुनें।
+
+The model couldn’t be downloaded
+मॉडल डाउनलोड नहीं हो सका
+
+It is 27 MB, and is needed once. Try again when you’re online.
+यह 27 MB का है और एक ही बार चाहिए। ऑनलाइन होने पर फिर कोशिश करें।
+
+Your voice wasn’t learnt
+आपकी आवाज़ सीखी नहीं गई
+
+The model that knows voices comes first
+पहले वह मॉडल आता है जो आवाज़ें पहचानता है
+
+Once. After that, this works without a network.
+एक बार। उसके बाद यह नेटवर्क के बिना काम करता है।
+
+Carbon is listening
+Carbon सुन रहा है
+
+Read this aloud, as you would say it in a meeting. Or talk about something else.
+इसे ज़ोर से पढ़ें, जैसे आप मीटिंग में बोलते हैं। या किसी और बारे में बात करें।
+
+{} of {} seconds
+{} / {} सेकंड
+
+Carbon learns your voice
+Carbon आपकी आवाज़ सीख रहा है
+
+You talked for it, {}.
+इसके लिए आपने बात की, {}।
+
+From your side of “{}”, {}.
+“{}” में आपके पक्ष से, {}।
+
+Carbon knows your voice
+Carbon आपकी आवाज़ पहचानता है
+
+Carbon doesn’t know your voice
+Carbon आपकी आवाज़ नहीं पहचानता
+
+In a room, everybody shares one microphone. When Carbon knows your voice, what you say there is written down as “Me”.
+कमरे में सब एक ही माइक्रोफ़ोन साझा करते हैं। जब Carbon आपकी आवाज़ पहचानता है, तो वहाँ आपकी कही बात “मैं” के नाम से लिखी जाती है।
+
+Forget It
+भूल जाएँ
+
+Carbon deletes what it knows of your voice
+Carbon आपकी आवाज़ के बारे में जो जानता है, उसे हटा देता है
+
+Learn from a Call
+कॉल से सीखें
+
+Your side of “{}”, {}
+“{}” में आपका पक्ष, {}
+
+Talk for 30 Seconds
+30 सेकंड बोलें
+
+Not while you record
+रिकॉर्ड करते समय नहीं
+
+Carbon keeps 256 numbers that describe your voice, on this computer. It doesn’t keep the sound, and it remembers nobody else’s voice.
+Carbon इस कंप्यूटर पर 256 संख्याएँ रखता है जो आपकी आवाज़ का वर्णन करती हैं। यह आवाज़ को नहीं रखता, और किसी और की आवाज़ याद नहीं रखता।
+
+Records meetings, and writes down who said what.
+मीटिंग रिकॉर्ड करता है और लिखता है कि किसने क्या कहा।
+
+This would pass your limit
+यह आपकी सीमा से ज़्यादा हो जाएगा
+
+Choose a model first
+पहले एक मॉडल चुनें
+
+That didn’t work
+यह नहीं हो सका
+
+Recording
+रिकॉर्डिंग
+
+Don’t Keep This One…
+इसे न रखें…
+
+Copy Transcript
+ट्रांसक्रिप्ट कॉपी करें
+
+Play from Here
+यहाँ से चलाएँ
+
+Copy Line
+पंक्ति कॉपी करें
+
+Change Name…
+नाम बदलें…
+
+Stop, and keep nothing?
+रोकें और कुछ न रखें?
+
+Everything recorded of “{}” is deleted.
+“{}” का जो कुछ रिकॉर्ड हुआ, सब हटा दिया जाता है।
+
+Don’t Keep It
+न रखें
+
+“{}” is deleted, with its sound and its transcript. The file in your folder stays.
+“{}” को उसकी आवाज़ और ट्रांसक्रिप्ट के साथ हटा दिया जाता है। आपके फ़ोल्डर की फ़ाइल रहती है।
+
+“{}” is deleted, with its sound and its transcript.
+“{}” को उसकी आवाज़ और ट्रांसक्रिप्ट के साथ हटा दिया जाता है।
+
+Delete this recording?
+यह रिकॉर्डिंग हटाएँ?
+
+Folder for Transcripts
+ट्रांसक्रिप्ट का फ़ोल्डर
+
+Olo takes the sound of your speakers out of the microphone it uses, and not out of “{}”. In a call without headphones, what the others say could be written down as yours.
+Olo जिस माइक्रोफ़ोन का उपयोग करता है, उससे आपके स्पीकर की आवाज़ हटा देता है, पर “{}” से नहीं। हेडफ़ोन के बिना कॉल में दूसरों की कही बात आपकी मानकर लिखी जा सकती है।
+
+Wear headphones
+हेडफ़ोन पहनें
+
+Keep Sound
+आवाज़ रखें
+
+Put Transcripts in the Folder
+ट्रांसक्रिप्ट फ़ोल्डर में रखें
+
+When They Are Ready
+जब वे तैयार हों
+
+After I Say They Are Done
+जब मैं कहूँ कि वे पूरे हैं
+
+Choose Folder…
+फ़ोल्डर चुनें…
+
+Names and Terms…
+नाम और शब्द…
+
+Your Voice…
+आपकी आवाज़…
+
+Ask to Record Calls
+कॉल रिकॉर्ड करने के लिए पूछें
+
+The One Olo Uses
+जिसे Olo उपयोग करता है
+
+not connected
+कनेक्ट नहीं है
+
+Record in a Room
+कमरे में रिकॉर्ड करें
+
+Transcript
+ट्रांसक्रिप्ट
+
+Recordings
+रिकॉर्डिंग
+
+{} of {} this month
+इस महीने {} / {}
+
+{} this month
+इस महीने {}
+
+transcribing
+ट्रांसक्राइब हो रही है
+
+transcribing {}%
+ट्रांसक्राइब हो रही है {}%
+
+needs attention
+ध्यान चाहिए
+
+two transcripts
+दो ट्रांसक्रिप्ट
+
+no transcript
+ट्रांसक्रिप्ट नहीं
+
+Carbon can recognise you in the next room by itself. It keeps 256 numbers that describe your voice, on this computer, and no sound.
+Carbon अगले कमरे में आपको अपने आप पहचान सकता है। यह इस कंप्यूटर पर 256 संख्याएँ रखता है जो आपकी आवाज़ का वर्णन करती हैं, और कोई आवाज़ नहीं रखता।
+
+Remember your voice?
+आपकी आवाज़ याद रखें?
+
+Remember It
+याद रखें
+
+It can’t be played
+इसे चलाया नहीं जा सकता
+
+Go on in “{}”, which ended a minute ago?
+“{}” में जारी रखें, जो एक मिनट पहले समाप्त हुई?
+
+it was deleted
+इसे हटा दिया गया
+
+nothing comes from the microphone
+माइक्रोफ़ोन से कुछ नहीं आता
+
+Carbon can't run it
+Carbon इसे नहीं चला सकता
+
+it wrote nothing on this computer
+इसने इस कंप्यूटर पर कुछ नहीं लिखा
+
+the recorder crashed
+रिकॉर्डर क्रैश हो गया
+
+the download is damaged. Try it again
+डाउनलोड ख़राब है। फिर कोशिश करें
+
+its sound isn't there any more
+इसकी आवाज़ अब नहीं है
+
+Carbon’s service doesn’t answer
+Carbon की सेवा जवाब नहीं देती
+
+Arabic
+अरबी
+
+Bulgarian
+बुल्गारियाई
+
+Bengali
+बांग्ला
+
+Greek
+यूनानी
+
+English
+अंग्रेज़ी
+
+Estonian
+एस्टोनियाई
+
+Hindi
+हिन्दी
+
+Croatian
+क्रोएशियाई
+
+Hungarian
+हंगेरियाई
+
+Indonesian
+इंडोनेशियाई
+
+Korean
+कोरियाई
+
+Lithuanian
+लिथुआनियाई
+
+Latvian
+लातवियाई
+
+Marathi
+मराठी
+
+Maltese
+माल्टीज़
+
+Romanian
+रोमानियाई
+
+Slovak
+स्लोवाक
+
+Slovenian
+स्लोवेनियाई
+
+Tamil
+तमिल
+
+Telugu
+तेलुगु
+
+Thai
+थाई
+
+Turkish
+तुर्की
+
+Ukrainian
+यूक्रेनी
+
+Vietnamese
+वियतनामी
+
+Chinese
+चीनी
+
+Needs a Google Cloud project of your own
+आपका अपना Google Cloud प्रोजेक्ट चाहिए
+
+Google, FLEURS test, December 2026
+Google, FLEURS परीक्षण, दिसंबर 2026
+
+EU
+EU
+
+Microsoft calls it a preview, and its price may go up
+Microsoft इसे प्रीव्यू कहता है, और इसकी क़ीमत बढ़ सकती है
+
+FLEURS test by Techsy, December 2026, with only 12 sentences for each language
+Techsy का FLEURS परीक्षण, दिसंबर 2026, हर भाषा के केवल 12 वाक्यों के साथ
+
+Your region
+आपका क्षेत्र
+
+Costs a little more when you have a list of names
+नामों की सूची होने पर ख़र्च थोड़ा ज़्यादा होता है
+
+FLEURS test by AssemblyAI, November 2026, of the version for live sound; English by Techsy, of the version before
+AssemblyAI का FLEURS परीक्षण, नवंबर 2026, लाइव आवाज़ वाले संस्करण का; अंग्रेज़ी Techsy का, पिछले संस्करण का
+
+US
+US
+
+Takes about the first 40 of your names, and costs a little more then
+आपके लगभग पहले 40 नाम लेता है, और तब ख़र्च थोड़ा ज़्यादा होता है
+
+FLEURS test by AssemblyAI, November 2026, for live sound; English by Techsy
+AssemblyAI का FLEURS परीक्षण, नवंबर 2026, लाइव आवाज़ के लिए; अंग्रेज़ी Techsy का
+
+The best on this computer
+इस कंप्यूटर पर सबसे अच्छा
+
+transcribe.cpp, FLEURS test, December 2026
+transcribe.cpp, FLEURS परीक्षण, दिसंबर 2026
+
+Small and fast
+छोटा और तेज़
+
+Takes your list of names
+आपके नामों की सूची लेता है
+
+Your calendar has no meeting around that time.
+आपके कैलेंडर में उस समय के आसपास कोई मीटिंग नहीं है।
+
+Or the meeting it was:
+या वह मीटिंग जो यह थी:
+
+Quality
+गुणवत्ता
+
+An hour costs
+एक घंटे का ख़र्च
+
+Sound goes to
+आवाज़ कहाँ जाती है
+
+90 min takes
+90 मिनट में समय
+
+In the cloud
+क्लाउड में
+
+Change this name
+यह नाम बदलें
+
+Show the First
+पहला दिखाएँ
+
+Show the New One
+नया दिखाएँ
+
+It wasn’t transcribed again
+इसका फिर से ट्रांसक्रिप्शन नहीं हुआ
+
+It isn’t in the folder
+यह फ़ोल्डर में नहीं है
+
+No transcript
+कोई ट्रांसक्रिप्ट नहीं
+
+Recorded, and not transcribed yet
+रिकॉर्ड हुई, अभी ट्रांसक्रिप्शन नहीं हुआ
+
+Choose a Model…
+मॉडल चुनें…
+
+It isn’t transcribed yet
+इसका ट्रांसक्रिप्शन अभी नहीं हुआ है
+
+Not transcribed yet
+अभी ट्रांसक्रिप्शन नहीं हुआ
+
+Transcribe
+ट्रांसक्राइब करें
+
+Record This Call
+यह कॉल रिकॉर्ड करें
+
+Record This in a Room
+इसे कमरे में रिकॉर्ड करें
+
+Room
+कमरा
+
+You [level]
+आप
+
+Your microphone
+आपका माइक्रोफ़ोन
+
+Call [level]
+कॉल
+
+What the computer plays
+कंप्यूटर पर जो चलता है
+
+Google doesn’t train on your sound. A copy may stay in its cache for up to 24 hours, unless you switch that off for your project.
+Google आपकी आवाज़ से प्रशिक्षण नहीं लेता। एक प्रति 24 घंटे तक उसके कैश में रह सकती है, जब तक आप अपने प्रोजेक्ट के लिए इसे बंद न करें।
+
+Microsoft doesn’t train on your sound, and keeps nothing after it has answered. It stays in the region of your resource.
+Microsoft आपकी आवाज़ से प्रशिक्षण नहीं लेता, और जवाब देने के बाद कुछ नहीं रखता। आवाज़ आपके संसाधन के क्षेत्र में ही रहती है।
+
+Carbon uses AssemblyAI’s servers in the EU, where nothing is used for training. It deletes your sound there as soon as it has the words.
+Carbon EU में AssemblyAI के सर्वर उपयोग करता है, जहाँ प्रशिक्षण के लिए कुछ भी उपयोग नहीं होता। शब्द मिलते ही यह वहाँ से आपकी आवाज़ हटा देता है।
+
+Deepgram trains on sound unless it is told not to. Carbon tells it with every request, and then it keeps nothing after it has answered.
+मना न किया जाए तो Deepgram आवाज़ से प्रशिक्षण लेता है। Carbon हर अनुरोध के साथ मना करता है, और तब Deepgram जवाब देने के बाद कुछ नहीं रखता।
+
+ElevenLabs trains on your sound unless you switch that off in your account. Carbon can’t do that for you, and can’t see whether you did. On their site, choose Terms and Privacy under your profile, then Data Use, and switch off “Improve the models for everyone”.
+ElevenLabs आपकी आवाज़ से प्रशिक्षण लेता है, जब तक आप अपने खाते में इसे बंद न करें। Carbon आपके लिए यह नहीं कर सकता और न ही देख सकता है कि आपने किया या नहीं। उनकी साइट पर अपनी प्रोफ़ाइल में “Terms and Privacy” चुनें, फिर “Data Use”, और “Improve the models for everyone” बंद करें।
+
+Record it? Carbon doesn’t tell the others. That’s up to you.
+इसे रिकॉर्ड करें? Carbon दूसरों को नहीं बताता। यह आप पर है।
+
+Record it?
+इसे रिकॉर्ड करें?
+
+Speech resource
+Speech संसाधन
+
+Speech resource:
+Speech संसाधन:
+
+Key:
+कुंजी:
+
+This takes a moment.
+इसमें थोड़ा समय लगता है।
+
+It begins when the transcript that is being made is ready.
+जो ट्रांसक्रिप्ट अभी बन रहा है, उसके तैयार होने पर यह शुरू होता है।
+
+Transcribe Again With
+इससे फिर ट्रांसक्राइब करें
+
+Transcribe With
+इससे ट्रांसक्राइब करें
+
+Until It Is Transcribed
+ट्रांसक्रिप्शन होने तक
+
+For 1 Day
+1 दिन
+
+For 2 Days
+2 दिन
+
+For a Week
+एक हफ़्ता
+
+For 30 Days
+30 दिन
+
+Stop Playing
+चलाना रोकें
+
+Recording [now]
+रिकॉर्ड हो रहा है
+
+{} of sound from {n} meetings
+one: {n} मीटिंग की {} आवाज़
+other: {n} मीटिंग की {} आवाज़
+
+Go on in “{}”, which ended {n} minutes ago?
+one: “{}” में जारी रखें, जो {n} मिनट पहले समाप्त हुई?
+other: “{}” में जारी रखें, जो {n} मिनट पहले समाप्त हुई?
+
+The recording stops in {n} seconds.
+one: रिकॉर्डिंग {n} सेकंड में रुकती है।
+other: रिकॉर्डिंग {n} सेकंड में रुकती है।
+
+{}, {}
+{}, {}
+
+Guests
+अतिथि
+
+{} refused: {}
+{} ने अस्वीकार किया: {}
+
+Asking {}…
+{} से पूछा जा रहा है…
+
+Does your Olo include release {}?
+क्या आपके Olo में रिलीज़ {} शामिल है?
+
+Carbon {} is made for it. Carbon can’t tell, because your Olo was built from source. Without that release, Carbon may not work properly.
+Carbon {} उसी के लिए बना है। Carbon यह पता नहीं लगा सकता, क्योंकि आपका Olo सोर्स कोड से बनाया गया है। उस रिलीज़ के बिना Carbon शायद ठीक से काम न करे।
+
+Carbon {} is available.
+Carbon {} उपलब्ध है।
+
+You have the newest Carbon for your Olo ({}).
+आपके पास अपने Olo के लिए सबसे नया Carbon है ({})।
+
+There is no Carbon for Olo {} yet. The one you have was made for Olo {}.
+Olo {} के लिए अभी कोई Carbon नहीं है। आपका Carbon Olo {} के लिए बना है।
+
+Carbon couldn’t look for a new version: {}.
+Carbon नया वर्शन नहीं ढूँढ सका: {}।
+
+GitHub couldn’t be reached
+GitHub तक नहीं पहुँचा जा सका
+
+the download was damaged
+डाउनलोड ख़राब था
+
+the archive doesn’t hold what it should
+आर्काइव में वह नहीं है जो होना चाहिए
+
+the new version didn’t start on this computer
+नया वर्शन इस कंप्यूटर पर शुरू नहीं हुआ
+
+the disk is full
+डिस्क भर गई है
+
+it couldn’t write to {}
+{} में लिखा नहीं जा सका
+
+Asking GitHub…
+GitHub से पूछा जा रहा है…
+
+Getting Carbon {}… {}%
+Carbon {} डाउनलोड हो रहा है… {}%
+
+Installing Carbon {}…
+Carbon {} इंस्टॉल हो रहा है…
+
+Carbon {} couldn’t be installed: {}. Nothing was changed.
+Carbon {} इंस्टॉल नहीं हो सका: {}। कुछ भी नहीं बदला गया।
+
+Check for Updates Automatically
+अपडेट अपने-आप जाँचें
+
+What’s New
+नया क्या है
+
+Always
+हमेशा
+
+{} min
+{} मिनट
+
+{} h
+{} घंटे
+
+{} s
+{} सेकंड
+
+Download [size]
+डाउनलोड

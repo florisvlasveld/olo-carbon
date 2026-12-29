@@ -1,0 +1,1147 @@
+# Carbon in ru: the words that aren't in Olo's own catalog, or mean something else here. The format: app/src/words.rs.
+
+Costs
+Расходы
+
+Limit for a month in dollars
+Лимит на месяц в долларах
+
+Carbon costs
+Расходы Carbon
+
+Save as CSV
+Сохранить как CSV
+
+Meeting
+Встреча
+
+Sound Sent
+Отправлено звука
+
+Deleted recording
+Удалённая запись
+
+Nothing was sent to a cloud. Models on this computer cost nothing.
+В облако ничего не отправлялось. Модели на этом компьютере ничего не стоят.
+
+The file wasn’t saved
+Файл не сохранён
+
+All months
+Все месяцы
+
+Period
+Период
+
+Save as CSV…
+Сохранить как CSV…
+
+nothing sent
+ничего не отправлено
+
+of your limit of {}
+из вашего лимита {}
+
+Ask before a month costs more than $
+Спрашивать, прежде чем месяц обойдётся дороже $
+
+Worked out from the price lists of {}, without tax. The provider’s bill is what counts.
+Рассчитано по прайс-листам на {}, без налогов. Окончательна сумма в счёте поставщика.
+
+Rename Recording
+Переименовать запись
+
+The transcript in your folder gets this title too. Its file keeps its name.
+Расшифровка в вашей папке тоже получит это название. Имя файла останется прежним.
+
+Looking in your calendar…
+Поиск в вашем календаре…
+
+Every line of {} in this transcript gets this name.
+Каждая реплика «{}» в этой расшифровке получит это имя.
+
+Who Is This?
+Кто это?
+
+Names and Terms
+Имена и термины
+
+One on each line: people, products, words that are often misheard. Models that can use them write these correctly more often. A cloud model gets this list with the sound.
+По одному в строке: люди, продукты, слова, которые часто слышат неверно. Модели, которые умеют их использовать, чаще пишут их правильно. Облачная модель получает этот список вместе со звуком.
+
+Names and terms
+Имена и термины
+
+not measured
+не измерено
+
+{} of 5: about {} wrong words in 100 for {}. {}.
+{} из 5: примерно {} неверных слов на 100 ({}). {}.
+
+Not measured for {}.
+Не измерено: {}.
+
+Quality of {}
+Качество: {}
+
+{} for an hour  ·  sound goes to {}
+{} за час  ·  звук отправляется: {}
+
+{}  ·  up to {} of memory
+{}  ·  до {} памяти
+
+90 min in {}  ·  {}
+90 мин за {}  ·  {}
+
+up to {}
+до {}
+
+May train on your sound.
+Может обучаться на вашем звуке.
+
+It trains on your sound unless you switch that off in your account there. Carbon can’t do that for you, and can’t see whether you did. Set Up says where the switch is.
+Она обучается на вашем звуке, если вы не отключите это в своей учётной записи там. Carbon не может сделать это за вас и не видит, сделали ли вы это. Где находится переключатель, сказано в окне «Настроить».
+
+Measuring how fast it is on this computer…
+Измеряется скорость на этом компьютере…
+
+Until you choose, the dots under Quality are for {}. Point at them for the figures.
+Пока вы не выбрали, точки в столбце «Качество» показаны для: {}. Наведите на них, чтобы увидеть цифры.
+
+The dots under Quality are for these languages. Point at them for the figures.
+Точки в столбце «Качество» показаны для этих языков. Наведите на них, чтобы увидеть цифры.
+
+In your meetings:
+На ваших встречах:
+
+Languages
+Языки
+
+Prices of {}, for both sides of a call. None trains on your sound unless it says so.
+Цены на {}, за обе стороны звонка. Ни одна не обучается на вашем звуке, если не указано иное.
+
+These work without a network, on the processor. The sound stays here.
+Эти работают без сети, на процессоре. Звук остаётся здесь.
+
+{} for {} of sound, of a limit of {}
+{} за {} звука, из лимита {}
+
+{} for {} of sound
+{} за {} звука
+
+Costs…
+Расходы…
+
+This Month
+Этот месяц
+
+{} here could not be transcribed.
+Здесь не удалось расшифровать {}.
+
+free [price]
+бесплатно
+
+free, {}
+бесплатно, {}
+
+not downloaded
+не загружена
+
+Models…
+Модели…
+
+in a room
+в комнате
+
+sound deleted
+звук удалён
+
+sound kept until {}
+звук хранится до {}
+
+sound kept until it is transcribed
+звук хранится до расшифровки
+
+sound kept
+звук хранится
+
+Not while you record: it would be in the new recording too
+Не во время записи: это попало бы и в новую запись
+
+Transcribe Again
+Расшифровать снова
+
+Copy the whole transcript
+Скопировать всю расшифровку
+
+The names are right: put the transcript in the folder
+Имена верны: поместить расшифровку в папку
+
+Keep {}
+Оставить {}
+
+One by {} and a new one by {}. You see the new one. The other is deleted when you choose.
+Одна от {} и новая от {}. Вы видите новую. Другая будет удалена, когда вы выберете.
+
+One by {} and a new one by {}. You see the first one. The other is deleted when you choose.
+Одна от {} и новая от {}. Вы видите первую. Другая будет удалена, когда вы выберете.
+
+There are two transcripts
+Есть две расшифровки
+
+With {}
+С {}
+
+The sound was deleted before it was transcribed.
+Звук был удалён до расшифровки.
+
+Choose what writes the transcript: a model on this computer, or one in the cloud.
+Выберите, что будет писать расшифровку: модель на этом компьютере или в облаке.
+
+{} does it for about {}.
+{} сделает это примерно за {}.
+
+{} does it here, in about {}.
+{} сделает это здесь, примерно за {}.
+
+{} does it on this computer.
+{} сделает это на этом компьютере.
+
+playing
+воспроизводится
+
+going on now
+идёт сейчас
+
+Something is being recorded already
+Что-то уже записывается
+
+{} more [guests]
+ещё {}
+
+The recording gets this title.
+Запись получит это название.
+
+The recording gets this title. When one other person speaks, that is {}, unless you change it.
+Запись получит это название. Если говорит ещё только один человек, это {}, если вы не измените.
+
+The recording gets this title, and these names to choose from when you say who is who.
+Запись получит это название и эти имена на выбор, когда вы укажете, кто есть кто.
+
+Carbon records your microphone and what the computer plays, and writes down who said what. Nothing is sent anywhere unless you choose a cloud model.
+Carbon записывает ваш микрофон и то, что воспроизводит компьютер, и пишет, кто что сказал. Ничего никуда не отправляется, если вы не выберете облачную модель.
+
+No recordings yet
+Записей пока нет
+
+Record a Call
+Записать звонок
+
+No recording chosen
+Запись не выбрана
+
+Choose one from the list to read what was said.
+Выберите запись из списка, чтобы прочитать, что было сказано.
+
+The transcript is made after you stop. Everything that is heard is on the disk already.
+Расшифровка делается после остановки. Всё, что слышно, уже на диске.
+
+Nobody says anything in this recording.
+В этой записи никто ничего не говорит.
+
+{} paused
+{} на паузе
+
+Me
+Я
+
+Speaker {}
+Участник {}
+
+less than {}
+менее {}
+
+${}
+{} $
+
+{} GB
+{} ГБ
+
+Waiting for the one before it
+Ожидает предыдущую
+
+Getting what the model needs: {} of {}
+Загружается то, что нужно модели: {} из {}
+
+Listening for who speaks when: track {} of {}
+Определяется, кто когда говорит: дорожка {} из {}
+
+Listening for who speaks when
+Определяется, кто когда говорит
+
+Writing down what was said: {} of {}
+Записывается, что было сказано: {} из {}
+
+The provider can’t be reached. Carbon tries again by itself when you’re online.
+Поставщик недоступен. Carbon сам повторит попытку, когда вы будете в сети.
+
+The provider is too busy at the moment. Carbon tries again by itself.
+Поставщик сейчас перегружен. Carbon сам повторит попытку.
+
+There is no Google Cloud sign-in on this computer. Run “{}” in Terminal, then try again.
+На этом компьютере не выполнен вход в Google Cloud. Выполните «{}» в Терминале и попробуйте снова.
+
+Your Google Cloud sign-in has ended. Run “{}” in Terminal, then try again.
+Срок вашего входа в Google Cloud истёк. Выполните «{}» в Терминале и попробуйте снова.
+
+Carbon can’t use this kind of Google Cloud sign-in ({}). Run “{}” in Terminal to sign in as yourself.
+Carbon не может использовать такой вид входа в Google Cloud ({}). Выполните «{}» в Терминале, чтобы войти от своего имени.
+
+Google Cloud refused. Your account may not use this project, or the project has no Vertex AI. It said: {}
+Google Cloud отказал. Возможно, вашей учётной записи нельзя использовать этот проект или в проекте нет Vertex AI. Ответ: {}
+
+The provider refused: {}
+Поставщик отказал: {}
+
+Carbon has no key for {}. Fill it in under Models, with Set Up.
+У Carbon нет ключа для {}. Введите его в окне «Модели», кнопкой «Настроить».
+
+{} doesn’t accept the key. Fill in another one under Models.
+{} не принимает ключ. Введите другой в окне «Модели».
+
+Your credit at {} is used up. Add some in your account there, then try again.
+Ваш баланс в {} исчерпан. Пополните его там в своей учётной записи и попробуйте снова.
+
+{} couldn’t do it: {}
+{} не удалось это сделать: {}
+
+Carbon can’t use the login keyring, where it keeps keys: {}.
+Carbon не может использовать связку ключей, в которой хранит ключи: {}.
+
+The model can’t be used: {}.
+Модель нельзя использовать: {}.
+
+The model on this computer failed: {}.
+Сбой модели на этом компьютере: {}.
+
+The sound can’t be used: {}.
+Звук нельзя использовать: {}.
+
+Carbon can’t write to the disk: {}.
+Carbon не может записать на диск: {}.
+
+This would pass your limit for this month.
+Это превысило бы ваш лимит на этот месяц.
+
+It was stopped.
+Остановлено.
+
+Something is being recorded already.
+Что-то уже записывается.
+
+Nothing is being recorded.
+Ничего не записывается.
+
+That recording isn’t there any more.
+Этой записи больше нет.
+
+The sound of this recording was deleted, so it can’t be transcribed again.
+Звук этой записи удалён, поэтому её нельзя расшифровать снова.
+
+No model is chosen yet.
+Модель ещё не выбрана.
+
+Google needs a project. Fill it in under Models, with Set Up.
+Google нужен проект. Введите его в окне «Модели», кнопкой «Настроить».
+
+{} needs the name of your Speech resource. Fill it in under Models, with Set Up.
+{} нужно имя вашего ресурса Speech. Введите его в окне «Модели», кнопкой «Настроить».
+
+That model is being used right now.
+Эта модель сейчас используется.
+
+This costs at most {}. You have spent {} this month, and your limit is {}.
+Это стоит не больше {}. В этом месяце вы потратили {}, а ваш лимит {}.
+
+Your microphone is silent
+Ваш микрофон молчит
+
+Carbon hears nothing at all from it. It may be switched off, or another microphone is in use.
+Carbon совсем ничего от него не слышит. Возможно, он выключен или используется другой микрофон.
+
+The call is silent
+Звонок молчит
+
+The computer hasn’t played anything since the recording began.
+Компьютер ничего не воспроизводил с начала записи.
+
+The microphone is gone
+Микрофон пропал
+
+Carbon goes on with the call, and with the microphone as soon as it is back.
+Carbon продолжает записывать звонок, а микрофон снова запишет, как только он вернётся.
+
+The sound of the call is gone
+Звук звонка пропал
+
+Carbon goes on with your microphone, and with the call as soon as it can.
+Carbon продолжает записывать ваш микрофон, а звонок снова запишет, как только сможет.
+
+The microphone you chose isn’t connected
+Выбранный вами микрофон не подключён
+
+Carbon records the one that Olo uses, until yours is back.
+Carbon записывает тот, который использует Olo, пока ваш не вернётся.
+
+The disk is almost full
+Диск почти заполнен
+
+{} MB is free. The recording ends when nothing is left.
+Свободно {} МБ. Запись закончится, когда места не останется.
+
+Recording again
+Запись снова идёт
+
+The recording ended
+Запись закончилась
+
+{} Everything until then was kept.
+{} Всё до этого момента сохранено.
+
+Carbon still records “{}”.
+Carbon всё ещё записывает «{}».
+
+A call in {}
+Звонок в {}
+
+“{}” has started
+Началась встреча «{}»
+
+“{}” goes on
+Встреча «{}» продолжается
+
+Go on in the same recording?
+Продолжить в той же записи?
+
+Go on in “{}”, which ended just now?
+Продолжить в записи «{}», которая только что закончилась?
+
+Go On
+Продолжить
+
+New Recording
+Новая запись
+
+The call is over
+Звонок закончился
+
+Keep Recording
+Записывать дальше
+
+Is the call over?
+Звонок закончился?
+
+Stop Recording
+Остановить запись
+
+Is this another meeting?
+Это другая встреча?
+
+Same Meeting
+Та же встреча
+
+A recording was cut off
+Запись прервалась
+
+The computer, or Carbon itself, stopped during “{}”. What was recorded until then is kept.
+Компьютер или сам Carbon остановился во время записи «{}». Всё записанное до этого сохранено.
+
+“{}” is recorded
+Запись «{}» готова
+
+Choose a Model
+Выбрать модель
+
+“{}” would pass your limit
+«{}» превысит ваш лимит
+
+Transcribe Anyway
+Всё равно расшифровать
+
+The call isn’t recorded
+Звонок не записывается
+
+{} of it could not be transcribed. The places are marked.
+Не удалось расшифровать {}. Эти места отмечены.
+
+The transcript is ready.
+Расшифровка готова.
+
+“{}” isn’t transcribed yet
+Запись «{}» ещё не расшифрована
+
+“{}” isn’t in the folder
+Расшифровки «{}» нет в папке
+
+Set Up {}
+Настроить {}
+
+name or endpoint
+имя или конечная точка
+
+Kept. Type another to replace it
+Сохранён. Введите другой, чтобы заменить
+
+Key [of a provider]
+Ключ
+
+That isn’t the name of a resource on Azure, or its endpoint.
+Это не имя ресурса в Azure и не его конечная точка.
+
+That can’t be a key. A key is one word of at least 8 letters and digits.
+Это не может быть ключом. Ключ состоит из одного слова не короче 8 букв и цифр.
+
+No resource answers to that name. Is it spelled as in the Azure portal, and are you online?
+Ни один ресурс не отвечает на это имя. Оно написано так же, как на портале Azure, и вы в сети?
+
+{} can’t be reached. Are you online?
+{}: нет связи. Вы в сети?
+
+{} is too busy at the moment. Try again in a minute.
+{}: сервис сейчас перегружен. Попробуйте снова через минуту.
+
+{} doesn’t accept the key.
+{} не принимает ключ.
+
+The project that pays, and that your sound is sent to. You sign in with “{}” in Terminal. Carbon keeps no password.
+Проект, который платит и в который отправляется ваш звук. Вход выполняется командой «{}» в Терминале. Carbon не хранит пароль.
+
+Its name or its endpoint, as the Azure portal shows them.
+Его имя или конечная точка, как их показывает портал Azure.
+
+Carbon asks whether the key works before it keeps it, in your login keyring. No sound is sent for that.
+Carbon спрашивает, работает ли ключ, прежде чем сохранить его в вашей связке ключей. Звук для этого не отправляется.
+
+Get a key from {}
+Получить ключ в {}
+
+Paused: {}, {}
+Пауза: {}, {}
+
+Recording {}
+Записывается {}
+
+Recording {}, {}
+Записывается {}, {}
+
+Don’t Keep This One
+Не сохранять эту запись
+
+Delete the Recording
+Удалить запись
+
+Carbon {} is installed. Close Carbon and open it again.
+Carbon {} установлен. Закройте Carbon и откройте его снова.
+
+Carbon {} is ready. It is installed when the recording is over.
+Carbon {} готов. Он установится, когда закончится запись.
+
+Carbon {} is ready. It is installed when the transcript is written.
+Carbon {} готов. Он установится, когда расшифровка будет написана.
+
+Carbon {} is ready. It is installed when the model is downloaded.
+Carbon {} готов. Он установится, когда модель будет загружена.
+
+Carbon {} is ready. It is installed when your voice is learnt.
+Carbon {} готов. Он установится, когда ваш голос будет изучен.
+
+Carbon {} is ready. It is installed when you close the form.
+Carbon {} готов. Он установится, когда вы закроете форму.
+
+Your Voice
+Ваш голос
+
+Carbon heard too little of you
+Carbon слышал вас слишком мало
+
+It needs at least 12 seconds of you talking. Sit closer to the microphone, or use a call in which you say more.
+Нужно не меньше 12 секунд вашей речи. Сядьте ближе к микрофону или возьмите звонок, в котором вы говорите больше.
+
+Carbon heard more than one voice
+Carbon слышал больше одного голоса
+
+It can’t be certain which one is yours. Try it where nobody else talks, or use another call.
+Он не может точно знать, какой из них ваш. Попробуйте там, где больше никто не говорит, или возьмите другой звонок.
+
+The model couldn’t be downloaded
+Не удалось загрузить модель
+
+It is 27 MB, and is needed once. Try again when you’re online.
+Она занимает 27 МБ и нужна один раз. Попробуйте снова, когда будете в сети.
+
+Your voice wasn’t learnt
+Ваш голос не изучен
+
+The model that knows voices comes first
+Сначала загружается модель, которая знает голоса
+
+Once. After that, this works without a network.
+Один раз. После этого всё работает без сети.
+
+Carbon is listening
+Carbon слушает
+
+Read this aloud, as you would say it in a meeting. Or talk about something else.
+Прочитайте это вслух так, как сказали бы на встрече. Или говорите о чём-нибудь другом.
+
+{} of {} seconds
+{} из {} секунд
+
+Carbon learns your voice
+Carbon изучает ваш голос
+
+You talked for it, {}.
+Вы говорили для этого, {}.
+
+From your side of “{}”, {}.
+Из вашей части записи «{}», {}.
+
+Carbon knows your voice
+Carbon знает ваш голос
+
+Carbon doesn’t know your voice
+Carbon не знает ваш голос
+
+In a room, everybody shares one microphone. When Carbon knows your voice, what you say there is written down as “Me”.
+В комнате у всех один микрофон. Когда Carbon знает ваш голос, сказанное вами там подписывается «Я».
+
+Forget It
+Забыть
+
+Carbon deletes what it knows of your voice
+Carbon удалит всё, что знает о вашем голосе
+
+Learn from a Call
+Изучить по звонку
+
+Your side of “{}”, {}
+Ваша часть записи «{}», {}
+
+Talk for 30 Seconds
+Говорить 30 секунд
+
+Not while you record
+Не во время записи
+
+Carbon keeps 256 numbers that describe your voice, on this computer. It doesn’t keep the sound, and it remembers nobody else’s voice.
+Carbon хранит на этом компьютере 256 чисел, которые описывают ваш голос. Он не хранит звук и не запоминает ничьих других голосов.
+
+Records meetings, and writes down who said what.
+Записывает встречи и пишет, кто что сказал.
+
+This would pass your limit
+Это превысило бы ваш лимит
+
+Choose a model first
+Сначала выберите модель
+
+That didn’t work
+Не получилось
+
+Recording
+Запись
+
+Don’t Keep This One…
+Не сохранять эту запись…
+
+Copy Transcript
+Скопировать расшифровку
+
+Play from Here
+Воспроизвести отсюда
+
+Copy Line
+Скопировать строку
+
+Change Name…
+Изменить имя…
+
+Stop, and keep nothing?
+Остановить и ничего не сохранять?
+
+Everything recorded of “{}” is deleted.
+Всё, что записано для «{}», будет удалено.
+
+Don’t Keep It
+Не сохранять
+
+“{}” is deleted, with its sound and its transcript. The file in your folder stays.
+«{}» будет удалена вместе со звуком и расшифровкой. Файл в вашей папке останется.
+
+“{}” is deleted, with its sound and its transcript.
+«{}» будет удалена вместе со звуком и расшифровкой.
+
+Delete this recording?
+Удалить эту запись?
+
+Folder for Transcripts
+Папка для расшифровок
+
+Olo takes the sound of your speakers out of the microphone it uses, and not out of “{}”. In a call without headphones, what the others say could be written down as yours.
+Olo убирает звук ваших динамиков из микрофона, который использует сам, но не из «{}». В звонке без наушников слова других могут быть записаны как ваши.
+
+Wear headphones
+Наденьте наушники
+
+Keep Sound
+Хранить звук
+
+Put Transcripts in the Folder
+Помещать расшифровки в папку
+
+When They Are Ready
+Когда они готовы
+
+After I Say They Are Done
+Когда я скажу, что они верны
+
+Choose Folder…
+Выбрать папку…
+
+Names and Terms…
+Имена и термины…
+
+Your Voice…
+Ваш голос…
+
+Ask to Record Calls
+Предлагать записывать звонки
+
+The One Olo Uses
+Тот, который использует Olo
+
+not connected
+не подключён
+
+Record in a Room
+Записать в комнате
+
+Transcript
+Расшифровка
+
+Recordings
+Записи
+
+{} of {} this month
+{} из {} в этом месяце
+
+{} this month
+{} в этом месяце
+
+transcribing
+расшифровывается
+
+transcribing {}%
+расшифровывается, {} %
+
+needs attention
+требует внимания
+
+two transcripts
+две расшифровки
+
+no transcript
+нет расшифровки
+
+Carbon can recognise you in the next room by itself. It keeps 256 numbers that describe your voice, on this computer, and no sound.
+Carbon сможет сам узнать вас в следующей комнате. Он хранит на этом компьютере 256 чисел, которые описывают ваш голос, и не хранит звук.
+
+Remember your voice?
+Запомнить ваш голос?
+
+Remember It
+Запомнить
+
+It can’t be played
+Не удаётся воспроизвести
+
+Go on in “{}”, which ended a minute ago?
+Продолжить в записи «{}», которая закончилась минуту назад?
+
+it was deleted
+он удалён
+
+nothing comes from the microphone
+с микрофона ничего не поступает
+
+Carbon can't run it
+Carbon не может её запустить
+
+it wrote nothing on this computer
+она ничего не написала на этом компьютере
+
+the recorder crashed
+программа записи завершилась сбоем
+
+the download is damaged. Try it again
+загруженный файл повреждён. Попробуйте снова
+
+its sound isn't there any more
+звука больше нет
+
+Carbon’s service doesn’t answer
+служба Carbon не отвечает
+
+Arabic
+Арабский
+
+Bulgarian
+Болгарский
+
+Bengali
+Бенгальский
+
+Greek
+Греческий
+
+English
+Английский
+
+Estonian
+Эстонский
+
+Hindi
+Хинди
+
+Croatian
+Хорватский
+
+Hungarian
+Венгерский
+
+Indonesian
+Индонезийский
+
+Korean
+Корейский
+
+Lithuanian
+Литовский
+
+Latvian
+Латышский
+
+Marathi
+Маратхи
+
+Maltese
+Мальтийский
+
+Romanian
+Румынский
+
+Slovak
+Словацкий
+
+Slovenian
+Словенский
+
+Tamil
+Тамильский
+
+Telugu
+Телугу
+
+Thai
+Тайский
+
+Turkish
+Турецкий
+
+Ukrainian
+Украинский
+
+Vietnamese
+Вьетнамский
+
+Chinese
+Китайский
+
+Needs a Google Cloud project of your own
+Нужен ваш собственный проект Google Cloud
+
+Google, FLEURS test, December 2026
+Google, тест FLEURS, декабрь 2026 г.
+
+EU
+ЕС
+
+Microsoft calls it a preview, and its price may go up
+Microsoft называет её предварительной версией, и цена может вырасти
+
+FLEURS test by Techsy, December 2026, with only 12 sentences for each language
+Тест FLEURS от Techsy, декабрь 2026 г., всего 12 предложений на каждый язык
+
+Your region
+Ваш регион
+
+Costs a little more when you have a list of names
+Стоит немного дороже, если у вас есть список имён
+
+FLEURS test by AssemblyAI, November 2026, of the version for live sound; English by Techsy, of the version before
+Тест FLEURS от AssemblyAI, ноябрь 2026 г., версия для живого звука; английский от Techsy, предыдущая версия
+
+US
+США
+
+Takes about the first 40 of your names, and costs a little more then
+Использует примерно первые 40 ваших имён и тогда стоит немного дороже
+
+FLEURS test by AssemblyAI, November 2026, for live sound; English by Techsy
+Тест FLEURS от AssemblyAI, ноябрь 2026 г., для живого звука; английский от Techsy
+
+The best on this computer
+Лучшая на этом компьютере
+
+transcribe.cpp, FLEURS test, December 2026
+transcribe.cpp, тест FLEURS, декабрь 2026 г.
+
+Small and fast
+Небольшая и быстрая
+
+Takes your list of names
+Использует ваш список имён
+
+Your calendar has no meeting around that time.
+В вашем календаре нет встреч около этого времени.
+
+Or the meeting it was:
+Или встреча, которая это была:
+
+Quality
+Качество
+
+An hour costs
+Час стоит
+
+Sound goes to
+Куда идёт звук
+
+90 min takes
+90 мин займут
+
+In the cloud
+В облаке
+
+Change this name
+Изменить это имя
+
+Show the First
+Показать первую
+
+Show the New One
+Показать новую
+
+It wasn’t transcribed again
+Снова расшифровать не удалось
+
+It isn’t in the folder
+Её нет в папке
+
+No transcript
+Нет расшифровки
+
+Recorded, and not transcribed yet
+Записано и ещё не расшифровано
+
+Choose a Model…
+Выбрать модель…
+
+It isn’t transcribed yet
+Ещё не расшифровано
+
+Not transcribed yet
+Ещё не расшифровано
+
+Transcribe
+Расшифровать
+
+Record This Call
+Записать этот звонок
+
+Record This in a Room
+Записать это в комнате
+
+Room
+Комната
+
+You [level]
+Вы
+
+Your microphone
+Ваш микрофон
+
+Call [level]
+Звонок
+
+What the computer plays
+Что воспроизводит компьютер
+
+Google doesn’t train on your sound. A copy may stay in its cache for up to 24 hours, unless you switch that off for your project.
+Google не обучается на вашем звуке. Копия может оставаться в кэше до 24 часов, если вы не отключите это для своего проекта.
+
+Microsoft doesn’t train on your sound, and keeps nothing after it has answered. It stays in the region of your resource.
+Microsoft не обучается на вашем звуке и ничего не хранит после ответа. Звук остаётся в регионе вашего ресурса.
+
+Carbon uses AssemblyAI’s servers in the EU, where nothing is used for training. It deletes your sound there as soon as it has the words.
+Carbon использует серверы AssemblyAI в ЕС, где ничего не используется для обучения. Он удаляет там ваш звук, как только получает слова.
+
+Deepgram trains on sound unless it is told not to. Carbon tells it with every request, and then it keeps nothing after it has answered.
+Deepgram обучается на звуке, если это не запретить. Carbon запрещает это в каждом запросе, и тогда Deepgram ничего не хранит после ответа.
+
+ElevenLabs trains on your sound unless you switch that off in your account. Carbon can’t do that for you, and can’t see whether you did. On their site, choose Terms and Privacy under your profile, then Data Use, and switch off “Improve the models for everyone”.
+ElevenLabs обучается на вашем звуке, если вы не отключите это в своей учётной записи. Carbon не может сделать это за вас и не видит, сделали ли вы это. На их сайте выберите в своём профиле «Terms and Privacy», затем «Data Use» и отключите «Improve the models for everyone».
+
+Record it? Carbon doesn’t tell the others. That’s up to you.
+Записать? Carbon не сообщает другим. Решать вам.
+
+Record it?
+Записать?
+
+Speech resource
+Ресурс Speech
+
+Speech resource:
+Ресурс Speech:
+
+Key:
+Ключ:
+
+This takes a moment.
+Это займёт немного времени.
+
+It begins when the transcript that is being made is ready.
+Начнётся, когда будет готова расшифровка, которая делается сейчас.
+
+Transcribe Again With
+Расшифровать снова с помощью
+
+Transcribe With
+Расшифровать с помощью
+
+Until It Is Transcribed
+До расшифровки
+
+For 1 Day
+1 день
+
+For 2 Days
+2 дня
+
+For a Week
+Неделю
+
+For 30 Days
+30 дней
+
+Stop Playing
+Остановить воспроизведение
+
+Recording [now]
+Идёт запись
+
+{} of sound from {n} meetings
+one: {} звука с {n} встречи
+few: {} звука с {n} встреч
+many: {} звука с {n} встреч
+
+Go on in “{}”, which ended {n} minutes ago?
+one: Продолжить в записи «{}», которая закончилась {n} минуту назад?
+few: Продолжить в записи «{}», которая закончилась {n} минуты назад?
+many: Продолжить в записи «{}», которая закончилась {n} минут назад?
+
+The recording stops in {n} seconds.
+one: Запись остановится через {n} секунду.
+few: Запись остановится через {n} секунды.
+many: Запись остановится через {n} секунд.
+
+{}, {}
+{}, {}
+
+Guests
+Гости
+
+{} refused: {}
+Отказ от {}: {}
+
+Asking {}…
+Запрос к {}…
+
+Does your Olo include release {}?
+Ваш Olo включает выпуск {}?
+
+Carbon {} is made for it. Carbon can’t tell, because your Olo was built from source. Without that release, Carbon may not work properly.
+Carbon {} сделан для него. Carbon не может это определить, потому что ваш Olo собран из исходного кода. Без этого выпуска Carbon может работать неправильно.
+
+Carbon {} is available.
+Доступен Carbon {}.
+
+You have the newest Carbon for your Olo ({}).
+У вас новейший Carbon для вашего Olo ({}).
+
+There is no Carbon for Olo {} yet. The one you have was made for Olo {}.
+Для Olo {} ещё нет Carbon. Ваш сделан для Olo {}.
+
+Carbon couldn’t look for a new version: {}.
+Не удалось проверить, есть ли новая версия Carbon: {}.
+
+GitHub couldn’t be reached
+GitHub недоступен
+
+the download was damaged
+загруженный файл повреждён
+
+the archive doesn’t hold what it should
+в архиве нет того, что должно быть
+
+the new version didn’t start on this computer
+новая версия не запустилась на этом компьютере
+
+the disk is full
+диск заполнен
+
+it couldn’t write to {}
+не удалось записать в {}
+
+Asking GitHub…
+Запрос к GitHub…
+
+Getting Carbon {}… {}%
+Загружается Carbon {}… {} %
+
+Installing Carbon {}…
+Устанавливается Carbon {}…
+
+Carbon {} couldn’t be installed: {}. Nothing was changed.
+Не удалось установить Carbon {}: {}. Ничего не изменено.
+
+Check for Updates Automatically
+Проверять обновления автоматически
+
+What’s New
+Что нового
+
+Always
+Всегда
+
+{} min
+{} мин
+
+{} h
+{} ч
+
+{} s
+{} с
+
+Download [size]
+Загрузка

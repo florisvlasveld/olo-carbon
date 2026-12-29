@@ -14,6 +14,7 @@ use crate::{
     filled::{Size, filled},
     hub::hub,
     say,
+    words::w,
 };
 
 /// So many names are on offer at once, each so high.
@@ -87,14 +88,14 @@ struct Text {
     /// The likeliest first.
     offers: Vec<Offer>,
     /// What stands over them.
-    over: Option<&'static str>,
+    over: Option<SharedString>,
     looking: bool,
     done: Done,
     _counted: Counted,
 }
 
 impl Text {
-    fn new(cx: &mut Cx<Text>, name: &'static str, note: SharedString, text: &str, (many, bare): (bool, bool), done: Done) -> Text {
+    fn new(cx: &mut Cx<Text>, name: SharedString, note: SharedString, text: &str, (many, bare): (bool, bool), done: Done) -> Text {
         let field = text_field(cx, |f| if many { f.name(name).multiline(false).max_len(8000) } else { f.name(name).max_len(120) });
         field.update(cx, |f, cx| {
             f.set_text(text, cx);
@@ -139,7 +140,7 @@ impl View for Text {
 
     fn message(&mut self, found: Vec<Offer>, cx: &mut Cx<Self>) {
         self.looking = false;
-        self.over = Some(if found.is_empty() { "Your calendar has no meeting around that time." } else { "Or the meeting it was:" });
+        self.over = Some(w(if found.is_empty() { "Your calendar has no meeting around that time." } else { "Or the meeting it was:" }));
         self.offers = found;
         cx.invalidate();
     }
@@ -164,7 +165,7 @@ impl View for Text {
             .gap(px(m::SPACING))
             .child(Button::new("Cancel").id("cancel").min_width(least).on_click(cx.listener(|_: &mut Text, _: &ClickEvent, cx| cx.close_window())))
             .child(if self.many {
-                filled("done", "Save".into(), Size::Usual, least, save).enabled(ready).into_element()
+                filled("done", w("Save"), Size::Usual, least, save).enabled(ready).into_element()
             } else {
                 Button::new("Save").id("done").default(true).enabled(ready).min_width(least).on_click(save).into_element()
             });
@@ -173,7 +174,7 @@ impl View for Text {
         // (As high as at first, whatever is typed: the window doesn't jump.)
         let rows = if self.looking { LOOKING } else { self.offers.len().min(OFFERS) };
         let mut offers = div().w_full().flex().flex_col().items_start().gap(px(m::TIGHT));
-        if let Some(over) = self.over {
+        if let Some(over) = self.over.clone() {
             offers = offers.child(StringView::new(over).small(true).dim(true));
         }
         for i in 0..rows {
@@ -230,10 +231,10 @@ fn that_day((began, ended): (i64, i64)) -> Vec<Offer> {
 
 /// A recording's title, or the meeting that it was. `while_on`: when it began and ended, in seconds since 1970.
 pub fn title(was: String, while_on: (i64, i64), done: impl Fn(String, Option<Meeting>) + Send + 'static) {
-    open("Rename Recording", 320.0, move |cx| {
-        let mut v = Text::new(cx, "Title", "The transcript in your folder gets this title too. Its file keeps its name.".into(), &was, (false, false), Box::new(done));
+    open(w("Rename Recording"), 320.0, move |cx| {
+        let mut v = Text::new(cx, w("Title"), w("The transcript in your folder gets this title too. Its file keeps its name."), &was, (false, false), Box::new(done));
         if calendar::there() {
-            (v.looking, v.over) = (true, Some("Looking in your calendar…"));
+            (v.looking, v.over) = (true, Some(w("Looking in your calendar…")));
             cx.work(move || that_day(while_on), |found| found);
         }
         v
@@ -243,11 +244,11 @@ pub fn title(was: String, while_on: (i64, i64), done: impl Fn(String, Option<Mee
 /// Who somebody in a transcript is. `offers`: who was invited and has no lines
 /// yet.
 pub fn speaker(was: String, offers: Vec<String>, done: impl Fn(String) + Send + 'static) {
-    let note = format!("Every line of {was} in this transcript gets this name.");
+    let note = say!("Every line of {} in this transcript gets this name.", say::person(&was));
     // (A number says nothing about who it is.)
-    let text = if was.starts_with("Speaker ") { String::new() } else { was };
-    open("Who Is This?", 320.0, move |cx| {
-        let mut v = Text::new(cx, "Name", note.into(), &text, (false, false), Box::new(move |name, _| done(name)));
+    let text = if say::numbered(&was) { String::new() } else { say::person(&was).to_string() };
+    open(w("Who Is This?"), 320.0, move |cx| {
+        let mut v = Text::new(cx, w("Name"), note.into(), &text, (false, false), Box::new(move |name, _| done(name)));
         v.offers = offers.into_iter().map(|text| Offer { text, meeting: None }).collect();
         v
     });
@@ -260,8 +261,8 @@ pub fn names() {
         let names = text.lines().map(str::trim).filter(|l| !l.is_empty()).map(str::to_owned).collect();
         hub().set(move |s| s.names = names);
     };
-    open("Names and Terms", 380.0, move |cx| {
-        let note = "One on each line: people, products, words that are often misheard. Models that can use them write these correctly more often. A cloud model gets this list with the sound.";
-        Text::new(cx, "Names and terms", note.into(), &now, (true, true), Box::new(done))
+    open(w("Names and Terms"), 380.0, move |cx| {
+        let note = w("One on each line: people, products, words that are often misheard. Models that can use them write these correctly more often. A cloud model gets this list with the sound.");
+        Text::new(cx, w("Names and terms"), note, &now, (true, true), Box::new(done))
     });
 }

@@ -10,7 +10,7 @@ window does, [MEASURED.md](MEASURED.md) what was measured.
 - `engine/`: `carbon-engine`, which runs the local models. A process of its own
   for each job.
 - `app/`: `carbon`. The windows, the service's notifications and its sign in the
-  Deskbar, the command line.
+  Deskbar, the command line. Its words in twelve languages are in `app/words`.
 - `data/`: the desktop entry and the icon, which `tools/icon` draws.
 - `research/`: the scripts that measured the models.
 - `work/`: ignored by Git. The Olo checkout, the models for tests, pictures of
@@ -48,6 +48,35 @@ which the kit's own controls fill. What Carbon draws itself says what it is with
 levels, and the names and lines of a transcript. Without that it isn't in the tree. A
 figure that only a tip has isn't there either. Buttons with the same words, such as
 Download, have the model as their value.
+
+## Words
+
+Each word a person reads is an English literal in `w("…")`, `say!("…")` or
+`count(n, "…", "…")`, or in a list whose items go through `w`. To add one, write its
+translation in each of the twelve files in `app/words`. `app/src/words.rs` has the format. The
+app's tests name every word that a language lacks, and every translation that lost a `{}`.
+They also find a capitalised word in a list, the reasons in `say::REASONS` and what
+`core/src/models.json` says about a model. `every-menu-is-in-every-language` looks up what
+the menus show.
+
+The name Carbon is never translated or left out: a test compares every sentence.
+
+`cli.rs`, the log, and what is saved or copied stay in English. What Carbon itself calls a
+recording or a speaker ("Meeting", "Me", "Speaker 1") is kept in English, and a window shows it
+with `say::title` and `say::person`.
+
+Our own files come first, and Olo's own words after them. A word that Olo's catalog has with
+another meaning needs a line of its own, and a place in `OUR_MEANING` in the tests: Olo's
+"Stop Recording" is about the screen. When one English word means two things of ours, write
+what it is about behind it: `Call [level]`. Nobody sees the part in brackets.
+
+`CARBON_WORDS=marks` in a debug build puts ⟦⟧ around every word that comes from a catalog.
+What a window then shows without them, and isn't a name or what somebody said, can't be
+translated.
+
+Look at a new window in German, Russian and Japanese before it is done, and run
+`tools/ui-lint --language de`. German and Russian have the longest words. A column or a label
+that holds a word takes its width from it (`say::wide`).
 
 ## Another provider
 
@@ -94,6 +123,7 @@ tools/release-test work/release/carbon-2026.12.23-1-aarch64.tar.zst
 | A finished release, with real downloads of 670 MB | `tools/release-test ARCHIVE` |
 | The layout of the windows | `tools/ui-lint --review --screen 2560x1600 --scales 1,1.25,1.5,1.75,2` |
 | The tiled layouts | `tools/ui-lint --tiles --screen 2560x1600 --scales 2` |
+| The layout in the longest languages | `tools/ui-lint --language de`, and `ru` and `ja` |
 
 The last four need some of Olo's own programs and the examples, built in
 the same checkout: `cargo build -p app_server -p olo-bus -p olo-session

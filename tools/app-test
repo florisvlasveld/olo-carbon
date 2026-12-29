@@ -16,7 +16,7 @@ skipped, and the last line says so.
 A wait looks for what should have happened and gives up after its
 deadline. How long something took is never a result.
 """
-import concurrent.futures, contextlib, importlib.machinery, importlib.util, io, json, os, shutil, signal, subprocess, sys, time, traceback
+import concurrent.futures, contextlib, importlib.machinery, importlib.util, io, json, os, re, shutil, signal, subprocess, sys, time, traceback
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
@@ -136,6 +136,11 @@ class T:
 
     def service(self):
         return self.wait("the service", lambda: self.d.services())
+
+    def speak(self, code):
+        """Sets the desktop's language."""
+        kept = json.loads(self.ts("ipc", '{"type":"get_settings"}'))["settings"]
+        self.ts("ipc", json.dumps({"type": "set_settings", "settings": kept | {"language": code}}))
 
     # What a person does.
 
@@ -678,6 +683,103 @@ def a_speaker_gets_a_name_everywhere():
 
 
 @test
+def every_menu_is_in_every_language():
+    """What the program shows, however its code puts a menu together: the
+    test beside the catalogs reads the code, and could miss a word that is
+    made of parts."""
+    t = yield T("menus", "--google", "--meetings")
+    t.app()
+    t.sees("Weekly Standup")
+    said = set()
+    def look():
+        w = t.d.window("Carbon")
+        for e in t.d.ask(w["pid"], {"menus_in": w["surface"]})["entries"]:
+            said.update([*e["path"], e["label"]])
+    look()
+    for row in ("Weekly Standup", "Coffee with Sanne"):
+        t.press("Row", row)
+        t.wait("it in the window", lambda: t.node("Label", row))
+        look()
+        t.press("Row", row, button=("right",))
+        said.update(t.wait("its menu", t.menu))
+        t.key(ESC)
+        t.wait("no menu", lambda: not t.menu())
+    t.do("record")
+    t.sees("Stop")
+    look()
+    assert len(said) > 45, said
+    kept = lambda f: set(f.read_text().splitlines())
+    own = {f.stem: kept(f) for f in (HERE / "app/words").glob("*.txt")}
+    olo = {c: kept(desk.TREE / f"data/words/{c}.txt") for c in own}
+    models = {m["name"] for m in json.loads((HERE / "core/src/models.json").read_text())["models"]}
+    def there(word, words):
+        # ("About Carbon" is "About {}" with the name in it.)
+        return any(x in words for x in (word, word.removesuffix("…"), re.sub(r"\d+", "{}", word), word.replace("Carbon", "{}")))
+    # (The microphone of a test desktop has a name, as a model has.)
+    theirs = models | {"Carbon", "Test Microphone"}
+    missing = sorted(f"{c}: {word}" for word in said if re.search("[A-Za-z]{2}", word) and word not in theirs for c in own if not there(word, own[c] | olo[c]))
+    assert len(own) == 12 and not missing, missing
+
+
+@test
+def an_open_window_takes_another_language():
+    """What is on the screen follows, and Carbon's name never does. What is
+    written in a file, copied and said in Terminal stays in English: other
+    programs read it."""
+    t = yield T("language", "--local")
+    t.app()
+    t.sees("Speaker 1", "Transcribe Again")
+    before, listed = t.written(), t.cli("--list")
+    t.speak("ja")
+    t.sees("自分", "話者1", "もう一度文字起こし")
+    t.misses("Speaker 1")
+    t.speak("nl")
+    t.sees("Spreker 1", "Opnieuw transcriberen")
+    t.misses("話者1")
+    w = t.d.window("Carbon")
+    assert w and {e["path"][0] for e in t.d.ask(w["pid"], {"menus_in": w["surface"]})["entries"] if e["path"]} >= {"Carbon", "Opnemen"}
+    t.press("Button", "Kopiëren")
+    # (Pasted in the English window, which `pasted` knows.)
+    t.speak("en")
+    t.sees("Speaker 1")
+    said = t.pasted()
+    t.speak("nl")
+    t.sees("Spreker 1")
+    assert "\nMe: " in said and "\nSpeaker 1: " in said and "Spreker" not in said, said
+    t.press("Button", "Spreker 1")
+    t.wait("the form", lambda: t.d.window("Wie is dit?"))
+    t.drawn(t.d.window("Wie is dit?"))
+    t.ts("type", "Sanne")
+    t.key(ENTER)
+    t.misses("Spreker 1")
+    now = t.wait("the name in the file", lambda: (w := t.written()) != before and w)
+    text = next(w for n, w in now.items() if "Weekly Standup" in n)
+    assert "\nSanne: " in text and "\nMe: " in text and "\nSpeaker 2: " in text and "Spreker" not in text, text
+    assert set(now) == set(before) and t.cli("--list") == listed
+
+
+@test
+def a_question_is_in_the_language_of_the_desktop():
+    """The service has no window, and asks in the language that is set by
+    then. What it calls the recording is kept in English."""
+    t = yield T("asks-dutch", "--empty")
+    t.notifications()
+    t.start("--service")
+    t.wait("the service", t.service)
+    t.speak("nl")
+    ends = t.calls()
+    n = t.asked("Een gesprek in Google Chrome")
+    assert "Carbon" in n["text"], n
+    t.answer(n, "Opnemen")
+    t.wait("the recording", lambda: [r[2] for r in t.recordings()] == ["recording"])
+    ends()
+    t.speak("de")
+    t.asked("Der Anruf ist vorbei")
+    t.wait("the end", lambda: t.recordings()[0][2] == "no transcript", 40)
+    assert t.recordings()[0][3] == "Meeting", t.recordings()
+
+
+@test
 def the_limit_is_asked_about_and_the_cost_kept():
     t = yield T("limit", "--google", models=True, google=True)
     t.app()
@@ -1200,6 +1302,76 @@ def new_versions_can_be_left_alone():
     (t.github / "fails").write_text("503")
     t.do("check-updates")
     t.sees("Carbon couldn’t look for a new version: GitHub couldn’t be reached.", title="Check for Updates")
+
+
+@test
+def an_olo_that_doesnt_say_which_it_is_is_asked_about():
+    """The new version is for another Olo than this one was made for, and
+    nothing tells whether that is the one here. Only a click on Install says
+    so: every other way out of the question leaves all as it was."""
+    t = yield T("new-which", "--empty", updates=True)
+    desk.olo(t.d.dir)
+    t.carbon = own = desk.installed(t.d.dir / "prefix", "v2026.12.25-4")
+    desk.published(t.github, "v2026.12.27-1", whole=True)
+    offer, asks, title = "Carbon 2026.12.27-1 is available.", "Does your Olo include release 2026.12.27?", "Check for Updates"
+    p, was = t.app(), own.stat()
+    t.sees(offer, "Later", "What’s New")
+    def asked(where="Carbon"):
+        t.press("Button", "Install", title=where)
+        t.sees(asks, "because your Olo was built from source", title=title)
+    def left(how):
+        how()
+        t.wait("no alert", lambda: not t.d.window(title))
+        t.sees(offer)
+    asked()
+    row = sorted((n for n in t.nodes(title) if n["role"] == "Button"), key=lambda n: n["x"])
+    assert [n["name"] for n in row] == ["Install", "Cancel"], row
+    left(lambda: t.key(ENTER))
+    asked()
+    left(lambda: t.key(ESC))
+    asked()
+    left(lambda: t.close(title))
+    # As if an older Carbon had told of it, with its OK. Who asks hears of it.
+    kept = Path(t.env().get("XDG_STATE_HOME") or Path(t.env()["HOME"]) / ".local/state") / "carbon/updates.json"
+    assert kept.is_relative_to(t.d.dir), kept
+    t.close()
+    t.wait("no window", lambda: not t.d.windows())
+    kept.write_text(json.dumps(json.loads(kept.read_text()) | {"told": ["v2026.12.27-1"]}))
+    p = t.app()
+    t.sees("No recordings yet")
+    t.do("check-updates")
+    t.sees(offer, title=title)
+    assert ".tar.zst" not in (t.github / "asked").read_text() and own.stat() == was, "it was fetched without an answer"
+    asked(title)
+    t.press("Button", "Install", title=title)
+    t.wait("the new program", lambda: own.stat().st_ino != was.st_ino and os.readlink(f"/proc/{p.pid}/exe") == str(own), 60)
+    assert p.poll() is None and t.cli("--version") == "carbon 2026.12.27-1"
+
+
+@test
+def an_olo_from_source_is_known_by_its_source():
+    """Olo says in which folder it was built, and git which release is in it.
+    The Carbon for that one goes in without a question."""
+    if not shutil.which("git"):
+        raise Skip
+    t = yield T("new-source", "--empty", updates=True)
+    desk.olo(t.d.dir, source="v2026.12.27")
+    t.carbon = own = desk.installed(t.d.dir / "prefix", "v2026.12.25-4")
+    for tag in ("v2026.12.25-5", "v2026.12.30-1"):
+        desk.published(t.github, tag)
+    desk.published(t.github, "v2026.12.27-1", whole=True)
+    said = json.loads(t.cli("--check-update"))
+    assert (said["olo"], said["offered"]["version"], said["for_a_newer_olo"]["version"]) == ("2026.12.27", "2026.12.27-1", "2026.12.30-1"), said
+    p, was = t.app(), own.stat()
+    t.sees("Carbon 2026.12.27-1 is available.")
+    t.press("Button", "Install")
+    t.wait("the new program", lambda: own.stat().st_ino != was.st_ino and os.readlink(f"/proc/{p.pid}/exe") == str(own), 60)
+    assert p.poll() is None and not t.d.window("Check for Updates")
+    # The one for the Olo after it isn't spoken of.
+    t.sees("No recordings yet")
+    t.misses("is available")
+    t.do("check-updates")
+    t.sees("You have the newest Carbon for your Olo (2026.12.27-1).", title="Check for Updates")
 
 
 @test
