@@ -106,6 +106,17 @@ Nano (670 MB together), under the file names in `core/src/models.json`, which al
 has the addresses. Without them those tests
 are skipped and the last line says so.
 
+A finished release can go through the window tests on another Olo than it was built
+for, such as one with changes of its own, without a build. Make a folder with that
+Olo's `tools`, `data` and `LICENSE`. In its `target/release` go copies of
+`olo-app-server`, `olo-bus`, `olo-session`, `olo-notifications` and `olo-deskbar`, what
+the archive has in `bin`, its `LICENSE-TRANSCRIBE-CPP`, and `examples` with `standin`,
+`invent`, `speech` and `github` from a checkout of `tools/build`. Then run
+`tools/app-test` with `OLO_TREE` naming the folder and `TSESSION_PROFILE=release`.
+
+Don't run the window tests with `nice`. The engine lowers its own priority already, and
+lower still on a busy computer it doesn't finish before a test's deadline.
+
 The engine's test of voices compares with the reference values in
 `engine/src/voice.txt` when `CARBON_VOICE_MODEL` is the path of that model.
 
