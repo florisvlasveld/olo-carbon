@@ -3,6 +3,13 @@
 The newest first. The top part also stands with each release, where What’s New in
 Carbon leads.
 
+## The sixth release
+
+- Carbon no longer asks whether to record a call while you use Mike.
+- Some laptops, such as Apple’s, have sound filters of their own. Carbon took those for a
+  program in a call. It then asked about “A call in a program” when something else used
+  the microphone, also without a call. It no longer does.
+
 ## The fifth release
 
 - Carbon’s windows, menus and notifications are now in the language that Olo is set to:

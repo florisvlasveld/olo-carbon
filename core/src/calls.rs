@@ -391,11 +391,15 @@ fn prop(props: &Props, key: &str) -> Option<String> {
 }
 
 /// Olo's and Carbon's own: dictation, a recording of the screen, the
-/// microphone without its noise, this recording. Or what the computer
-/// plays, recorded by whoever.
+/// microphone without its noise, this recording. Mike, which listens for
+/// commands and answers. A filter between the programs and the hardware:
+/// on some laptops the speakers and the microphone each have one, without a
+/// name, and the microphone's runs whenever anything listens. Or what the
+/// computer plays, recorded by whoever.
 fn ours(p: &Props) -> bool {
     prop(p, "stream.capture.sink").as_deref() == Some("true")
-        || prop(p, "node.name").is_some_and(|n| n.starts_with("olo_voice"))
+        || prop(p, "node.link-group").is_some()
+        || prop(p, "node.name").is_some_and(|n| n.starts_with("olo_voice") || n == "mike" || n == "mike-voice")
         || prop(p, "application.name").is_some_and(|n| n == "Olo" || n == "Carbon")
         || prop(p, "application.process.binary").is_some_and(|b| b.starts_with("olo-") || b.starts_with("olo_"))
         || prop(p, "application.process.id") == Some(std::process::id().to_string())
@@ -535,6 +539,24 @@ mod tests {
         d.record("a", false, Some(1));
         assert_eq!(d.until(100.0), [(10.0, Event::Left { call: 1 })]);
         d
+    }
+
+    /// As the sound server of a laptop gave them on 30 December 2026.
+    #[test]
+    fn mike_and_the_filters_of_a_laptop_are_no_call() {
+        let is = |all: &[(&str, &str)]| {
+            let mut p = Props::new();
+            for (k, v) in all {
+                p.set_bytes(CString::new(*k).unwrap(), CString::new(*v).unwrap().as_bytes_with_nul());
+            }
+            ours(&p)
+        };
+        assert!(is(&[("node.name", "mike"), ("media.name", "Mike"), ("media.role", "phone")]));
+        assert!(is(&[("node.name", "mike-voice"), ("application.name", "Mike"), ("media.role", "event")]));
+        assert!(is(&[("node.name", "audio_effect.laptop-mic"), ("node.link-group", "filter-chain-18")]));
+        assert!(is(&[("node.name", "effect_output.laptop-convolver"), ("node.link-group", "filter-chain-19")]));
+        assert!(!is(&[("node.name", "Google Chrome input"), ("application.name", "Google Chrome input"), ("media.role", "phone")]));
+        assert!(!is(&[("node.name", "mikes-phone"), ("media.role", "phone")]));
     }
 
     #[test]

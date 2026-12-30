@@ -164,8 +164,11 @@ So a call is over when both are gone for 2 seconds. When only the microphone is
 gone for 90 seconds, Carbon asks and records on. What Google Meet itself does while
 you are muted is still to be seen in a real meeting. Both ways are covered.
 
-A program that always listens, such as a filter for the microphone, is asked about
-once, and hides no call in another program.
+Left out are Olo's and Carbon's own streams, Mike's, and every filter between the
+programs and the hardware (`node.link-group`). Some laptops have such a filter for the
+microphone and one for the speakers. Neither has a name, and together they look like a
+program in a call. Another program that always listens is asked about once, and hides no
+call in another program.
 
 Carbon doesn't tell the others that you record. That stays up to you, and the
 notification says so the first time.
