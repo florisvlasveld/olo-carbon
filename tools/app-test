@@ -814,6 +814,9 @@ def a_question_is_in_the_language_of_the_desktop():
 @test
 def the_limit_is_asked_about_and_the_cost_kept():
     t = yield T("limit", "--google", models=True, google=True)
+    # (On the first days of a month, the invented meetings are in the one before.)
+    with (t.folder() / "spent.jsonl").open("a") as spent:
+        spent.write(json.dumps({"at": int(time.time()), "id": "gone", "model": "google-transcribe-1", "ms": 18_000_000, "dollars": 0.95}) + "\n")
     t.app()
     t.do("costs")
     t.sees("of your limit of $20.00", title="Costs")
@@ -910,12 +913,12 @@ def a_provider_is_set_up_with_a_key():
     t.press("RadioButton", "Deepgram Nova-3", title="Models")
     t.misses(full, title="Models")
     t.sees("Carbon tells it with every request", title=window)
-    t.press("TextInput", "Key", title=window)
+    t.press("PasswordInput", "Key", title=window)
     t.ts("type", "another-key")
     t.press("Button", "Save", title=window)
     t.sees("doesn’t accept the key", title=window)
     assert not (keys / "deepgram").exists()
-    t.press("TextInput", "Key", title=window)
+    t.press("PasswordInput", "Key", title=window)
     t.key(29, 30)
     t.ts("type", key)
     assert key not in t.text(window), "a key is never shown"
@@ -942,7 +945,7 @@ def a_provider_is_set_up_with_a_key():
     window = "Set Up Azure"
     t.press("TextInput", "Speech resource", title=window)
     t.ts("type", "my-speech.example.com")
-    t.press("TextInput", "Key", title=window)
+    t.press("PasswordInput", "Key", title=window)
     t.ts("type", key)
     t.press("Button", "Save", title=window)
     t.sees("isn’t the name of a resource", title=window)
