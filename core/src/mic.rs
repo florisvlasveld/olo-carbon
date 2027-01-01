@@ -57,7 +57,16 @@ mod tests {
     use super::*;
 
     fn device(name: &str, is_default: bool) -> Device {
-        Device { name: name.into(), description: name.to_uppercase(), volume: olo_system::audio::Volume { level: 1.0, muted: false }, channels: 1, is_default, bluetooth: None, private: false }
+        Device {
+            name: name.into(),
+            description: name.to_uppercase(),
+            volume: olo_system::audio::Volume { level: 1.0, muted: false },
+            channels: 1,
+            is_default,
+            bluetooth: None,
+            private: false,
+            input_unavailable: false,
+        }
     }
 
     #[test]
